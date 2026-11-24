@@ -116,6 +116,10 @@ The consent engine's second slice (2026-11-17; ops decision D24, FS09-064, PS-29
 `consent-request.v1.json`, a relicensing-consent campaign as one of its contributors reads it, with their own record and the
 sentence they are asked to approve, never published — forty-six schemas in all.
 
+The SBOM-compatible listing (2026-11-24; FS-04 FS04-067, URS APP-061) adds one more, with its own section below:
+`purpose-licenses-cyclonedx.v1.json`, the lines of `purpose-licenses.csv` as a CycloneDX 1.6 JSON file, one component per
+line, never published — forty-seven schemas in all.
+
 ### Contracts published beyond the initially-scoped ten
 
 Seven schemas were added because another repository's acceptance test names a schema
@@ -1241,6 +1245,55 @@ value inside `v1` is not additive (versioning policy 1).*
   a formula's first character among them) and admits what a real Licences page holds (17
   admissions). Each holds where `format` is asserted and where it is an annotation, as draft 2020-12
   has it by default, so a day's form rests on its pattern; only 30 February needs `format`.
+
+- 2026-11-24, wording only: the description names the contract of FS04-067's other file,
+  `purpose-licenses-cyclonedx.v1`, where it said that file had none here yet. No member, pattern,
+  rule, example or count changed, so `specVersion` stays 1.0.0.
+
+## purpose-licenses-cyclonedx.v1.json
+
+### 1.0.0 — unreleased (2026-11-24; FS-04 FS04-067, URS APP-061 and TRN-043)
+
+- New. The SBOM-compatible listing FS04-067 names beside `purpose-licenses.csv`: `GET
+  /v1/orgs/{co_id}/exports/sbom`, a file an organisation downloads from its own dashboard, behind
+  its session, saved as `purpose-licenses.cdx.json`, for the software composition and compliance
+  tools it already runs. FS04-067 makes it "SBOM-compatible" and "schema-stable (published in
+  spec)", and no schema fixed it until now, which is why the exports screen names the file and
+  offers no download. The file is never published, and nothing is served under this contract on
+  production until the operator opens the export (ops decision D211 item 2).
+- THE LINES ARE THE CSV'S. The file is a CycloneDX 1.6 JSON document made from the same read as
+  `purpose-licenses.csv`: one component for each of that file's lines, in its order, and no other,
+  so what a line covers is what `purpose-licenses.v1` says. A component's `properties` are its
+  line's thirteen fields in the header's order, each named `purposesource:` and the column, every
+  value the CSV field's text, an empty one included. An organisation with no Entitlement gets a
+  file whose `components` is empty.
+- WHAT A COMPONENT SAYS. `bom-ref` is the line's `entId`; `type` is `application`, CycloneDX's type
+  for a component no more specific type fits; the one licence is the expression
+  `LicenseRef-PurposeSource-1.0`. Where the line names its repository by name, `group` and `name`
+  are its owner and repository, `purl` is `pkg:github/{owner}/{name}` in lower case, and the one
+  `vcs` reference is `https://github.com/{owner}/{name}`. Where it names a repository by its id
+  alone, `name` is the id, with no `group`, `purl` or reference; on a Pass or a Portfolio, `name` is
+  the `entId`. The repository's id stays the key: a rename moves the name, the purl and the address.
+- NOTHING ELSE FITS IN THE FILE. No amount, price, invoice, transaction, payer, person or coverage
+  answer, as in the CSV; no `metadata` (so no author, supplier, tool or timestamp) and no
+  `serialNumber`, so two downloads made while the records stand still are the same bytes; no
+  licence `licensing` block, which would name a licensee and a purchaser. The file is ASCII JSON,
+  its members in the schema's order, indented by two spaces, ending with a line feed.
+- THE COLUMNS ARE THE CSV'S RULES. Each field is held to its column's rule, copied whole from
+  `purpose-licenses.v1` into `$defs` so that the file validates on its own, and so are that
+  contract's six joining rules, read over the fields; a seventh rule holds the owner, the purl and
+  the address to the line's name. Every member the profile admits is one CycloneDX 1.6 defines, in
+  the form its JSON schema admits.
+- Examples: `purpose-licenses-cyclonedx.v1.example.json`, the eight lines of
+  `purpose-licenses.v1.example.csv`, and `purpose-licenses-cyclonedx.v1.empty.example.json`, the
+  organisation with nothing to list.
+- `check:purpose-licenses-cyclonedx` (new) holds the profile's column rules to
+  `purpose-licenses.v1`'s, member for member, each example to its CSV twin (one component per line,
+  in its order, each the line's image, and the file's form), each of those rules to planted
+  profiles and files it must flag, holds the mapping's image of a repository renamed in mixed case
+  to the profile too, and proves the profile refuses what the file must never hold (57 refusals: a
+  timestamp, a supplier, an amount, a payer, a coverage answer, a licensee among them) and admits
+  what a real listing holds (6 admissions), with `format` asserted and as an annotation.
 
 ## certificate.v1.json
 
