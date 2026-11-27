@@ -1250,6 +1250,18 @@ value inside `v1` is not additive (versioning policy 1).*
   `purpose-licenses-cyclonedx.v1`, where it said that file had none here yet. No member, pattern,
   rule, example or count changed, so `specVersion` stays 1.0.0.
 
+### 1.1.0 — unreleased (2026-11-27; PS-3380)
+
+- Additive. `repoNameWithOwner` admits an owner with a double or a trailing hyphen. Its pattern
+  becomes `^[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9._-]{1,100}$`, the form `consent-campaign.v1`
+  and `consent-request.v1` already hold for a repository's `owner/name` as GitHub gives it. GitHub
+  refuses both hyphens in a login chosen today, and still serves older logins that carry them, with
+  their repositories. The registry lists such a repository under the name GitHub gives it, so its
+  line is one this file holds. An owner still begins with a letter or a digit and has at most 39
+  characters. Every line that validated still validates, and the description says the rule.
+- `check:purpose-licenses` admits `octo--org/x`, `octo-/x` and an owner of 39 characters, and still
+  refuses `-octo/x` and an owner of 40 characters: 66 refusals and 20 admissions.
+
 ## purpose-licenses-cyclonedx.v1.json
 
 ### 1.0.0 — unreleased (2026-11-24; FS-04 FS04-067, URS APP-061 and TRN-043)
@@ -1295,6 +1307,20 @@ value inside `v1` is not additive (versioning policy 1).*
   to the profile too, and proves the profile refuses what the file must never hold (58 refusals: a
   timestamp, a supplier, an amount, a payer, a coverage answer, a licensee among them) and admits
   what a real listing holds (6 admissions), with `format` asserted and as an annotation.
+
+### 1.1.0 — unreleased (2026-11-27; PS-3380)
+
+- Additive, with `purpose-licenses.v1` 1.1.0. An owner with a double or a trailing hyphen is admitted
+  in each of the four places the profile carries it: the field `purposesource:repoNameWithOwner`
+  (`$defs.repoNameWithOwner`, still that contract's column member for member), `group`, the purl,
+  `^pkg:github/[a-z0-9][a-z0-9-]{0,38}/[a-z0-9._-]{1,100}$` and still in lower case, and the `vcs`
+  address. GitHub still serves older logins that carry those hyphens, and every line the CSV holds is
+  a component of this file. An owner still begins with a letter or a digit and has at most 39
+  characters. Every document that validated still validates.
+- `check:purpose-licenses-cyclonedx` admits the components of `octo--org/x`, `octo-/x` and an owner
+  of 39 characters, and the mapping's images of the first two. It refuses an owner that begins with a
+  hyphen and one of 40 characters in each of the four places, one place at a time. So the gate has
+  eight more refusals and three more admissions.
 
 ## certificate.v1.json
 

@@ -29,20 +29,22 @@
  *   Where the line names its repository by name, `group` and `name` are the name's owner and repository, `purl` is
  *   `pkg:github/{owner}/{name}` in lower case and the one `vcs` reference is `https://github.com/{owner}/{name}`. Where it
  *   names its repository by id alone, `name` is the id and there is no `group`, `purl` or reference; where it names none,
- *   `name` is the `entId`. The mapping's image of every example line, and of a repository renamed in mixed case and a name
- *   with a dot, must be admitted by the profile.
+ *   `name` is the `entId`. The mapping's image of every example line, and of a repository renamed in mixed case, a name
+ *   with a dot and an owner with a double or a trailing hyphen, must be admitted by the profile.
  *
  *   REFUSALS. The profile still refuses, by its own keywords: a serial number, a `metadata` block (a timestamp, a
  *   supplier), another format, CycloneDX version, BOM version or `$schema`, and any other top-level member; a component of
  *   another type, without its `bom-ref` or with one that is no Entitlement id, with an empty name, or with any member
  *   CycloneDX defines that the file never holds (a supplier, a copyright, a version); another licence, a second one, a
  *   licence by id, or a licence's `licensing` block, which names a licensee and a purchaser; a purl in upper case, of
- *   another type or with a version, an address on another host, a reference of another type or a second one; a named
- *   repository missing its owner, purl or address, and any of the three where the line names none by name; a property
- *   the header does not name (an amount, a payer, a coverage answer), a field missing, two swapped, one without the prefix
- *   or without its value; each column's own refusals; and the six joining rules of purpose-licenses.v1. It still admits
- *   a Portfolio, a pending purchase with no sub-state, a test-mode Entitlement, a repository renamed in mixed case and a
- *   name with a dot. Each refusal and admission holds twice: where `format` is asserted, and where it is an annotation, as
+ *   another type or with a version, an address on another host, a reference of another type or a second one; an owner
+ *   beginning with a hyphen or longer than 39 characters, in the owner, the purl, the address and the field, each alone; a
+ *   named repository missing its owner, purl or address, and any of the three where the line names none by name; a
+ *   property the header does not name (an amount, a payer, a coverage answer), a field missing, two swapped, one without
+ *   the prefix or without its value; each column's own refusals; and the six joining rules of purpose-licenses.v1. It
+ *   still admits a Portfolio, a pending purchase with no sub-state, a test-mode Entitlement, a repository renamed in mixed
+ *   case, a name with a dot, an owner with a double or a trailing hyphen (older GitHub logins carry both) and one of 39
+ *   characters. Each refusal and admission holds twice: where `format` is asserted, and where it is an annotation, as
  *   draft 2020-12 has it by default, except 30 February, which only an asserted `format` can see.
  *
  * Run: node scripts/check-purpose-licenses-cyclonedx.mjs
@@ -248,13 +250,16 @@ for (const [what, text] of mustFlag) {
   if (fileProblems(text, mainCsv, 'planted').found.length === 0) problems.push(`the file rules pass ${what}`);
 }
 
-// The mapping on names the examples do not hold: a repository renamed in mixed case, and a name with a dot. Its image must be
-// admitted by the profile, so a mapping that kept the purl's case (which the `github` type forbids) is red here.
+// The mapping on names the examples do not hold: a repository renamed in mixed case, a name with a dot, and owners with a
+// double and a trailing hyphen, which GitHub serves for older logins. Each image must be admitted by the profile, so a
+// mapping that kept the purl's case (which the `github` type forbids) is red here.
 const mainRows = csvTable(mainCsv, header).rows;
 const mappedLines = [
   ...mainRows,
   { ...mainRows[4], repoNameWithOwner: 'Example-Org/Formula-Engine' },
   { ...mainRows[4], repoNameWithOwner: 'example-maintainers/formula.engine' },
+  { ...mainRows[4], repoNameWithOwner: 'octo--org/x' },
+  { ...mainRows[4], repoNameWithOwner: 'octo-/x' },
 ];
 for (const record of mappedLines) {
   const image = { $schema: CDX_SCHEMA, bomFormat: 'CycloneDX', specVersion: '1.6', version: 1, components: [componentOf(record)] };
@@ -310,6 +315,16 @@ const mustRefuse = [
   ['a purl of another type', doc((d) => { d.components[4].purl = 'pkg:npm/formula-engine'; })],
   ['a purl with a version', doc((d) => { d.components[4].purl = 'pkg:github/example-maintainers/formula-engine@v1.0.0'; })],
   ['an address on another host', doc((d) => { d.components[4].externalReferences[0].url = 'https://gitlab.com/example-maintainers/formula-engine'; })],
+  ['an owner beginning with a hyphen', doc((d) => { d.components[4].group = '-octo'; })],
+  ['an owner of 40 characters', doc((d) => { d.components[4].group = 'o'.repeat(40); })],
+  ['a purl whose owner begins with a hyphen', doc((d) => { d.components[4].purl = 'pkg:github/-octo/formula-engine'; })],
+  ['a purl whose owner has 40 characters', doc((d) => { d.components[4].purl = `pkg:github/${'o'.repeat(40)}/formula-engine`; })],
+  ['an address whose owner begins with a hyphen', doc((d) => { d.components[4].externalReferences[0].url = 'https://github.com/-octo/formula-engine'; })],
+  ['an address whose owner has 40 characters', doc((d) => {
+    d.components[4].externalReferences[0].url = `https://github.com/${'o'.repeat(40)}/formula-engine`;
+  })],
+  ['a field naming an owner that begins with a hyphen', doc((d) => { set(d.components[4], 'repoNameWithOwner', '-octo/formula-engine'); })],
+  ['a field naming an owner of 40 characters', doc((d) => { set(d.components[4], 'repoNameWithOwner', `${'o'.repeat(40)}/formula-engine`); })],
   ['a reference of another type', doc((d) => { d.components[4].externalReferences[0].type = 'website'; })],
   ['a second reference', doc((d) => {
     d.components[4].externalReferences.push({ type: 'issue-tracker', url: 'https://github.com/example-maintainers/formula-engine/issues' });
@@ -384,6 +399,17 @@ const mustAdmit = [
     d.components[4].purl = 'pkg:github/example-maintainers/formula.engine';
     d.components[4].externalReferences[0].url = 'https://github.com/example-maintainers/formula.engine';
   })],
+  ...[
+    ['an owner with a double hyphen, as older GitHub logins have', 'octo--org'],
+    ['an owner with a trailing hyphen, as older GitHub logins have', 'octo-'],
+    ['an owner of 39 characters', 'o'.repeat(39)],
+  ].map(([what, owner]) => [what, doc((d) => {
+    set(d.components[4], 'repoNameWithOwner', `${owner}/x`);
+    d.components[4].group = owner;
+    d.components[4].name = 'x';
+    d.components[4].purl = `pkg:github/${owner}/x`;
+    d.components[4].externalReferences[0].url = `https://github.com/${owner}/x`;
+  })]),
   ['no Entitlement', doc((d) => { d.components = []; })],
 ];
 for (const [what, d] of mustAdmit) {
