@@ -33,6 +33,6 @@
     { "slug": "humanitarian-aid", "category_id": "cat-humanitarian-aid", "name": "Humanitarian aid" },
     { "slug": "environment", "category_id": "cat-environment", "name": "Environment" },
     { "slug": "animal-welfare", "category_id": "cat-animal-welfare", "name": "Animal welfare" },
-    { "slug": "research", "category_id": "cat-research", "name": "Research" }
+    { "slug": "research", "category_id": "cat-research", "name": "Charitable research" }
   ]
 }
