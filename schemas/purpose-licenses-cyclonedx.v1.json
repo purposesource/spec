@@ -4,7 +4,7 @@
   "title": "Compliance export — the lines of purpose-licenses.csv as a CycloneDX 1.6 JSON file",
   "description": "The SBOM-compatible listing of FS-04 FS04-067 (URS APP-061, TRN-043): the lines of `purpose-licenses.csv` (`purpose-licenses.v1`) as a CycloneDX 1.6 JSON file, one component per line, for the software composition and compliance tools an organisation already runs. The organisation downloads it from its own dashboard (`GET /v1/orgs/{co_id}/exports/sbom`, behind its session), saved as `purpose-licenses.cdx.json`. The file is never published. Like the CSV, it is a register extract and not a proof of coverage: the proof is the organisation's signed entitlement record (`entitlement-record.v1`, `/entitlements/{co_ulid}.jws`), and the coverage answer, which this file does not carry.\n\nTHE LINES ARE THE CSV'S. The file is made from the same read as `purpose-licenses.csv`: one component for each line that file holds, in that file's order, and no other, so what each line covers is what `purpose-licenses.v1` says it covers. A component's `properties` are its line's thirteen fields in the header's order (`x-psn.csvHeader` of `purpose-licenses.v1`), each named by its column with the prefix `purposesource:`, every value the text the CSV field holds, an empty one included. This schema holds each value to its column's rule and the line to that contract's six joining rules, copied here so that this file validates on its own. An organisation with no Entitlement gets a file whose `components` is empty. Nothing else is in the file: no amount, price, invoice, transaction, payer, person or coverage answer, and no `metadata`, so no author, supplier, tool or timestamp.\n\nWHAT A COMPONENT SAYS. `bom-ref` is the line's `entId`, unique in the file. Every component is of `type` `application` and carries the licence expression `LicenseRef-PurposeSource-1.0`. Where the line names its repository by name (`repoNameWithOwner`), `group` and `name` are that name's owner and repository, `purl` is its package URL, `pkg:github/{owner}/{name}` in lower case, and its one external reference, of type `vcs`, is the repository's address, `https://github.com/{owner}/{name}`. Where the line names its repository by its id alone, because the registry holds no row for it, `name` is that id and there is no `group`, `purl` or external reference. Where it names none, a Pass or a Portfolio, `name` is the `entId`. The repository's id stays the key (FS02-017): a renamed repository keeps its id and changes its `name`, `group`, `purl` and address.\n\nTHE FILE. JSON in UTF-8 in which every character is ASCII, with no byte-order mark: the members in the order this schema lists them, indented by two spaces, every line ending with a line feed, the last one included. `$schema` names CycloneDX 1.6's JSON schema, `bomFormat` is `CycloneDX`, `specVersion` `1.6` and `version` `1`; there is no `serialNumber`. The file names no instant of its own, so two downloads made while the records stand still are the same bytes. Every member this schema admits is one CycloneDX 1.6 defines, in the form its JSON schema admits, so a document this schema admits validates against that schema too.",
   "x-psn": {
-    "specVersion": "1.0.0",
+    "specVersion": "1.1.0",
     "phase": "P-M4 (FS-04 FS04-067, beside `purpose-licenses.v1`). Nothing is served under this contract on production yet: production's exports screen offers no download until the operator opens the export (ops decision D211 item 2).",
     "artifactPath": "(never published) `GET /v1/orgs/{co_id}/exports/sbom`, saved as `purpose-licenses.cdx.json`, the file an organisation downloads from its own dashboard, behind its session",
     "authoritative": false,
@@ -82,8 +82,8 @@
         },
         "group": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$",
-          "description": "The repository's owner, the part of `repoNameWithOwner` before the slash. Present exactly when the line names its repository by name."
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$",
+          "description": "The repository's owner, the part of `repoNameWithOwner` before the slash, in that field's form: a double or a trailing hyphen is admitted, as GitHub still serves older logins that carry them. Present exactly when the line names its repository by name."
         },
         "name": {
           "type": "string",
@@ -122,7 +122,7 @@
         },
         "purl": {
           "type": "string",
-          "pattern": "^pkg:github/[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}/[a-z0-9._-]{1,100}$",
+          "pattern": "^pkg:github/[a-z0-9][a-z0-9-]{0,38}/[a-z0-9._-]{1,100}$",
           "description": "The repository's package URL, `pkg:github/{owner}/{name}`, in lower case as the purl specification's `github` type requires. Present exactly when the line names its repository by name."
         },
         "externalReferences": {
@@ -142,7 +142,7 @@
                 },
                 "url": {
                   "type": "string",
-                  "pattern": "^https://github\\.com/[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}/[A-Za-z0-9._-]{1,100}$"
+                  "pattern": "^https://github\\.com/[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9._-]{1,100}$"
                 }
               }
             }
@@ -819,10 +819,10 @@
           "$ref": "#/$defs/none"
         },
         {
-          "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}/[A-Za-z0-9._-]{1,100}$"
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9._-]{1,100}$"
         }
       ],
-      "description": "The repository's `owner/name` as the registry lists it when the file is made (FS04-073's dated note of 2026-10-16), beside its id so that a reader need not look it up. A finding aid only: `repoNodeId` is the key, and a renamed repository keeps its id. Empty where the row names no repository, and where the registry holds no row for the id."
+      "description": "The repository's `owner/name` as the registry lists it when the file is made (FS04-073's dated note of 2026-10-16), beside its id so that a reader need not look it up. A finding aid only: `repoNodeId` is the key, and a renamed repository keeps its id. Empty where the row names no repository, and where the registry holds no row for the id. The owner is GitHub's login as GitHub serves it: 1 to 39 letters, digits and hyphens, never beginning with a hyphen. A double or a trailing hyphen is admitted: GitHub refuses both in a login chosen today, and still serves older logins that carry them."
     },
     "status": {
       "type": "string",
