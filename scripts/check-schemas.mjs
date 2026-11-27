@@ -23,6 +23,11 @@
  *      `registered` ones; `registered` totals beside `verified` or `detected`), and this gate
  *      proves they still do. `registry-v0-record.v1` is the curated SOURCE record, whose enum
  *      is the internal FS-02 §3 one on purpose, and is not a published artifact state.
+ *   7. AN OWNER AS GITHUB SERVES IT (`registry-index.v1` 1.6.0, `repo-record.v1` 1.9.0). GitHub
+ *      refuses a double or a trailing hyphen in a login chosen today and still serves older logins
+ *      that carry them, and discovery records an owner as GitHub answers it. Both registry documents
+ *      admit such an owner, and still refuse one that begins with a hyphen, one of 40 characters and
+ *      one holding a character no login holds, each at the owner's own pattern.
  *
  * Run: node scripts/check-schemas.mjs
  */
@@ -191,6 +196,40 @@ try {
   }
 } catch (error) {
   problems.push(`check 6's one-vocabulary proof could not run: ${error.message}`);
+}
+
+// 7. An owner as GitHub serves it. The examples' owner moved to each login below, one at a time: the
+// first three are admitted (a double hyphen, a trailing one, and 39 characters ending in one), and the
+// last three refused at the owner's own `pattern`, so a refusal elsewhere in the document cannot pass
+// for this one. From the published examples, so the proof moves with the shapes it guards.
+try {
+  const ajv = createAjv();
+  const compiled = (file) => ajv.compile(byFile.get(file));
+  const example = (file) => readJson(join(EXAMPLE_DIR, file));
+  const admitted = ['octo--org', 'octo-', `${'o'.repeat(38)}-`];
+  const refused = ['-octo', 'o'.repeat(40), 'octo_org'];
+  const places = [
+    ['schemas/registry-index.v1.json', compiled('registry-index.v1.json'), example('registry-index.v1.example.json'), '/entries/0/owner',
+      (doc, login) => ({ ...doc, entries: doc.entries.map((entry, i) => (i === 0 ? { ...entry, owner: login } : entry)) })],
+    ['schemas/repo-record.v1.json', compiled('repo-record.v1.json'), example('repo-record.v1.example.json'), '/owner/login',
+      (doc, login) => ({ ...doc, owner: { ...doc.owner, login } })],
+  ];
+  for (const [where, validate, doc, path, withOwner] of places) {
+    if (!validate(doc)) {
+      problems.push(`${where}: check 7 needs its example valid as published, and it is not`);
+      continue;
+    }
+    for (const login of admitted) {
+      if (!validate(withOwner(doc, login))) problems.push(`${where}: must admit the owner ${JSON.stringify(login)}, a login GitHub still serves`);
+    }
+    for (const login of refused) {
+      const ok = validate(withOwner(doc, login));
+      const atPattern = (validate.errors ?? []).some((e) => e.keyword === 'pattern' && e.instancePath === path);
+      if (ok || !atPattern) problems.push(`${where}: must refuse the owner ${JSON.stringify(login)} at ${path}'s pattern`);
+    }
+  }
+} catch (error) {
+  problems.push(`check 7's owner proof could not run: ${error.message}`);
 }
 
 // Compile everything in one instance: this catches a bad keyword, an unresolvable local
