@@ -1556,6 +1556,27 @@ value inside `v1` is not additive (versioning policy 1).*
   `binding` was the sentence a buyer's certificate no longer prints. Every payload valid under 1.8.0
   still validates.
 
+### 1.9.0 — unreleased (2026-11-27; FS08-037, PS-190) — **pre-release** change under versioning policy 5
+
+- **Pre-release, a tightening.** `iss` takes at most 128 characters, `verify` at most 2048, and
+  `amountMinor` at most 9007199254740991 (2^53 − 1). Before this entry none of the three had a
+  bound.
+- Why. FS08-037 prints the whole compact token on the certificate, so a member without a bound is
+  one whose share of the printed token nobody can state. `iss` and `verify` are written by the
+  issuer from its own origin (and, for `verify`, the certificate's id), never from anything a
+  subject supplies, so their bounds cost nothing real: the production issuer is 29 characters, the
+  sandbox issuer 37, and a production verify address 64. `amountMinor`'s bound is the largest
+  integer I-JSON admits (RFC 7493 §2.2): the payload is canonicalised with RFC 8785, which writes
+  every number as an IEEE 754 double, so a larger amount could not be signed as the integer it is.
+- What did not move. `iat`, `impactMinor` and `purposePoints` still carry no maximum, the digits of
+  `scheduleVersion`, `claimKitVersion` and `claims.kitVersion` no count, and the lists of `claims`
+  and its `translations` no length, so a valid payload still has no longest token. No rule or enum
+  moves.
+- Every example keeps its bytes and still validates. `scripts/check-examples.mjs` holds the three
+  bounds to planted documents, each one edit from `examples/certificate.v1.example.json`: it
+  refuses an issuer of 129 characters, a verify address of 2049 and an amount of 2^53, with and
+  without `format`, and admits each member at its bound.
+
 ## certificate-record.v1.json
 
 ### 1.0.0 — unreleased
