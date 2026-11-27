@@ -41,6 +41,11 @@
  * `*.example.csv` file must belong to a schema: an example no gate validates is the drifted
  * example this gate exists to prevent.
  *
+ * THE CERTIFICATE'S THREE ISSUER-WRITTEN BOUNDS (added 2026-11-27: `certificate.v1` 1.9.0). `iss` takes
+ * at most 128 characters, `verify` at most 2048 and `amountMinor` at most 2^53 - 1. The examples sit far
+ * inside all three, so each bound is held to planted documents one edit from the main example: refused
+ * one past it, with and without `format`, and admitted exactly at it.
+ *
  * TWO CURRENCIES, ONE RATE A MONTH (added 2026-11-07: `cost-support.v1` 1.7.0, `ledger-export.v1`
  * 1.10.0 and `stats.v1` 1.4.0; ops decisions D84 item 1 and D201 item 2). A table that counts in
  * the fees account's currency and keeps its reserve line in the reserve account's carries the
@@ -216,6 +221,28 @@ function holdToPlants(schemaFile, { refuse, refuseByFormatOnly = [], admit }) {
   }
   planted.push(`${key}: ${refuse.length} refusals with and without format, ${refuseByFormatOnly.length} by format alone, ${admit.length} admissions`);
 }
+
+/* certificate.v1 1.9.0: the issuer, the verify address and the amount each have a bound. The plants edit the main example, a
+   supporter certificate that carries all three; each address is a valid URI of exactly the stated length. */
+const certificate = readJson(join(EXAMPLE_DIR, 'certificate.v1.example.json'));
+/** A URI of exactly `length` characters that begins with `origin`. */
+const uriOf = (origin, length) => `${origin}/${'a'.repeat(length - origin.length - 1)}`;
+const ISSUER_ORIGIN = 'https://api.purposesource.org';
+const VERIFY_ORIGIN = 'https://purposesource.org/verify';
+const MAX_SAFE = Number.MAX_SAFE_INTEGER; // 2^53 - 1; 2^53 itself is exact as a double, so the plant past it is too
+holdToPlants('certificate.v1.json', {
+  refuse: [
+    ['an issuer of 129 characters', edit(certificate, (d) => { d.iss = uriOf(ISSUER_ORIGIN, 129); })],
+    ['a verify address of 2049 characters', edit(certificate, (d) => { d.verify = uriOf(VERIFY_ORIGIN, 2049); })],
+    ['an amount of 2^53 minor units', edit(certificate, (d) => { d.amountMinor = MAX_SAFE + 1; })],
+  ],
+  admit: [
+    ['the main example as it stands', certificate],
+    ['an issuer of 128 characters', edit(certificate, (d) => { d.iss = uriOf(ISSUER_ORIGIN, 128); })],
+    ['a verify address of 2048 characters', edit(certificate, (d) => { d.verify = uriOf(VERIFY_ORIGIN, 2048); })],
+    ['an amount of 2^53 - 1 minor units', edit(certificate, (d) => { d.amountMinor = MAX_SAFE; })],
+  ],
+});
 
 /* cost-support.v1 1.7.0: the table in the fees account's currency, the reserve line in the reserve account's, one rate a month.
    Every plant is one edit away from the fees-currency example, a USD table for 2027-02 whose reserve is in CHF. */
