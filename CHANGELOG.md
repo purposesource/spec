@@ -498,6 +498,19 @@ remembering the same rule.
 
 - Additive. An entry's `weightClass` gains `utility`, as repo-record.v1 1.7.0.
 
+### 1.6.0 — unreleased (2026-11-27; PS-3445)
+
+- Additive. `owner` admits a login with a double or a trailing hyphen. `$defs.githubLogin`, which
+  only `owner` references, becomes `^[A-Za-z0-9][A-Za-z0-9-]{0,38}$`, the form `consent-campaign.v1`
+  holds for a repository's owner. GitHub refuses both hyphens in a login chosen today, and still
+  serves older logins that carry them, with their repositories. Discovery records an owner as GitHub
+  answers it, so a registered repository under such an owner has an entry this file holds. An owner
+  still begins with a letter or a digit and has at most 39 characters. Every document that
+  validated still validates, and the `$def`'s description says the rule. With `repo-record.v1`
+  1.9.0.
+- `check:schemas` check 7 admits the example's entry under `octo--org`, `octo-` and an owner of 39
+  characters, and refuses it under `-octo`, an owner of 40 characters and `octo_org`.
+
 ## registry-index-meta.v1.json
 
 ### 1.0.0 — unreleased
@@ -787,6 +800,16 @@ creating one.
   record's money figures are in the currency of the months they come from, the fees account's since D84, so the rule
   reads "no zero-amount theatre": no zero is staged in any currency. No member, type or rule moved, and the example keeps
   its bytes.
+
+### 1.9.0 — unreleased (2026-11-27; PS-3445)
+
+- Additive. `owner.login` admits a login with a double or a trailing hyphen. `$defs.githubLogin`,
+  which only `owner.login` references, becomes `^[A-Za-z0-9][A-Za-z0-9-]{0,38}$`, as
+  `registry-index.v1` 1.6.0's: GitHub still serves older logins that carry those hyphens, and
+  discovery records an owner as GitHub answers it. An owner still begins with a letter or a digit
+  and has at most 39 characters. Every record that validated still validates.
+- `check:schemas` check 7 admits the example under the same three owners and refuses it under the
+  same three, as for the index.
 
 ## designations-summary.v1.json
 
