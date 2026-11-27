@@ -23,6 +23,13 @@
  *
  *   schemas/purpose-licenses.v1.json  ->  examples/purpose-licenses.v1.example.csv
  *
+ * ONE RULE ACROSS MEMBERS (added 2026-11-27: `publish-log.v1`). `generatedAt` is derived from the
+ * build's inputs and `sourceDigest` is the hash of those inputs, so a batch whose `sourceDigest` equals
+ * the envelope's carries the envelope's `generatedAt`. No keyword can relate a root member to a member
+ * of an array element, so an example whose envelope stands an hour after the batch carrying its digest
+ * satisfies every keyword, as the main example did when it was first written. Every publish-log example
+ * is held to the rule here, and the rule to planted documents, that first example among them.
+ *
  * A schema whose shape has a state its main example cannot show at the same time may carry
  * FURTHER EXAMPLES, named with that state between the schema's key and `.example` (added for
  * ops decision D44):
@@ -344,6 +351,63 @@ holdToPlants('cost-support.v1.json', {
     ['unrestricted income in the reserve\'s own currency, with no exchange', adding(strip(exchangedIncome({ amountMinor: 5000 }), EXCHANGE))],
   ],
 });
+
+/* publish-log.v1: one rule across members, which no keyword can state. `generatedAt` is derived from the build's inputs, never
+   from a clock, and `sourceDigest` is the hash of those inputs, so a batch whose `sourceDigest` equals the envelope's carries the
+   envelope's `generatedAt`, the same value ("unchanged data produces unchanged bytes"). An envelope or a batch with no digest says
+   nothing, and two digests that differ imply nothing about the instants. Two producers' digests are never expected to be equal, so
+   an equal pair is one producer's reading of one set of inputs. Every publish-log example is held to the rule, and the rule to
+   planted documents edited from the main example, whose envelope is its newest batch's. The schema admits each of them, so it is
+   the rule and no keyword that tells them apart. */
+const digestInstantProblems = (doc, at) => {
+  if (doc.sourceDigest === undefined) return [];
+  return (doc.batches ?? []).flatMap((batch, index) =>
+    batch.sourceDigest === doc.sourceDigest && batch.generatedAt !== doc.generatedAt
+      ? [`${at}: batches[${index}] carries the envelope's sourceDigest and generatedAt ${batch.generatedAt}, and the envelope's generatedAt is ${doc.generatedAt}`]
+      : [],
+  );
+};
+const publishLogFiles = exampleFiles.filter((name) => name.startsWith('publish-log.v1.') && name.endsWith('.example.json'));
+let digestShared = 0;
+for (const name of publishLogFiles) {
+  const doc = readJson(join(EXAMPLE_DIR, name));
+  problems.push(...digestInstantProblems(doc, `examples/${name}`));
+  if (doc.sourceDigest !== undefined && (doc.batches ?? []).some((batch) => batch.sourceDigest === doc.sourceDigest)) digestShared += 1;
+}
+if (digestShared === 0) problems.push("publish-log.v1: no example carries a batch with the envelope's sourceDigest, so the digest rule holds of none");
+
+const publishLog = readJson(join(EXAMPLE_DIR, 'publish-log.v1.example.json'));
+const admitsPublishLog = ajv.getSchema(readJson(join(SCHEMA_DIR, 'publish-log.v1.json')).$id);
+const newestBatch = (d) => d.batches[d.batches.length - 1];
+/** `instant` moved by `seconds`, spelled to the second as the examples spell it. */
+const shifted = (instant, seconds) => new Date(Date.parse(instant) + seconds * 1000).toISOString().replace(/\.000Z$/, 'Z');
+const digestMustFlag = [
+  // The main example as it was first written, the envelope moved and its newest batch not.
+  ['an envelope an hour after the newest batch, which carries its digest', edit(publishLog, (d) => { d.generatedAt = shifted(d.generatedAt, 3600); })],
+  ["an older batch carrying the envelope's digest at its own instant", edit(publishLog, (d) => { d.batches[0].sourceDigest = d.sourceDigest; })],
+];
+const digestMustPass = [
+  ['an envelope and its newest batch with no digest, an hour apart', edit(publishLog, (d) => {
+    delete d.sourceDigest;
+    delete newestBatch(d).sourceDigest;
+    d.generatedAt = shifted(d.generatedAt, 3600);
+  })],
+  ['a newest batch with no digest, an hour before the envelope', edit(publishLog, (d) => { delete newestBatch(d).sourceDigest; d.generatedAt = shifted(d.generatedAt, 3600); })],
+  ['a later batch publishing the same inputs again: their digest and instant, a later publishedAt', edit(publishLog, (d) => {
+    d.batches.push({ ...clone(newestBatch(d)), batchId: 'evt_01jfcq5r8t2w4y7z0a3b6d9f1j', publishedAt: shifted(d.generatedAt, 7200) });
+  })],
+];
+for (const [what, doc] of [...digestMustFlag, ...digestMustPass]) {
+  if (!admitsPublishLog(doc)) problems.push(`publish-log.v1: refuses the planted ${what} — ${JSON.stringify(admitsPublishLog.errors?.[0] ?? {})}`);
+}
+for (const [what, doc] of digestMustFlag) {
+  if (digestInstantProblems(doc, 'planted').length === 0) problems.push(`publish-log.v1: the digest rule passes ${what}`);
+}
+for (const [what, doc] of digestMustPass) {
+  const found = digestInstantProblems(doc, 'planted');
+  if (found.length > 0) problems.push(`publish-log.v1: the digest rule flags ${what} (${found[0]})`);
+}
+planted.push(`publish-log.v1: the digest rule holds ${publishLogFiles.length} example(s), flags ${digestMustFlag.length} planted documents and passes ${digestMustPass.length}`);
 
 /* ledger-export.v1 1.10.0: a month whose frozen table keeps its reserve in the reserve account's currency names that currency
    beside the target. The plants edit the credit-month export, the one example that carries a policy block. */
