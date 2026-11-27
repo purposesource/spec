@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "segment": 0,
+  "startSeq": 0,
+  "prevSegmentSha256": null,
+  "generatedAt": "2027-03-14T16:00:00Z",
+  "closed": false,
+  "entries": [
+    {
+      "seq": 0,
+      "h": "0c768c2306a5422ef26af4bba7dc4588c06491a5030092b9c8c8bf452d285c85",
+      "typ": "supporter",
+      "kind": "issue",
+      "ref": null,
+      "ts": "2027-03-11T10:00:00Z"
+    },
+    {
+      "seq": 1,
+      "h": "8dbe569a5988bb2ad0e711ab4489ff307e1cb99b24f4523dab27ff11a931ed5c",
+      "typ": "supporter",
+      "kind": "status",
+      "ref": "0c768c2306a5422ef26af4bba7dc4588c06491a5030092b9c8c8bf452d285c85",
+      "ts": "2027-03-14T12:00:00Z",
+      "compromisedKid": "psn-prod-2027-1"
+    }
+  ]
+}

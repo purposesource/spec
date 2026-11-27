@@ -2081,6 +2081,50 @@ value inside `v1` is not additive (versioning policy 1).*
   `2027-04-01T00:05:00Z`), whose `h` is the rule's (`d223b652…`); `waiver.v1.example.json`'s first
   waiver is the waiver it records.
 
+### 1.5.0 — unreleased (2026-11-27; FS-12 §9.2 step 4, FS08-104, CERT-023 and SEC-07; PS-179)
+
+- Additive. `$defs.entry` gains an optional member, `compromisedKid`, admitted on a `status` entry
+  only, with a `ref` that is not null. It makes that entry a **compromise annotation**: the `issue`
+  entry `ref` names was logged inside the exposure window of that signing key, which the key set
+  (`jwks.v1`) calls `compromised`. FS-12 §9.2 step 4 asks for "CT annotation entries for every window
+  entry (SEC-07 — never mutation)", and until now the log could only write one as a bare `status`
+  entry, which says nothing a reader can tell apart from any other change of status: the platform's
+  signer already appends a `status` entry when a certificate is superseded (CERT-046), and a genuine
+  certificate from the window is superseded by its reissue (FS08-104). A member, not a new `kind`:
+  the annotation IS a change of the entry's status, and a fifth kind would split the log's vocabulary
+  from SEC-07's "annotation entries", which `revoke` and `status` already are.
+- **What it names.** A key, not an incident list: the key set marks the key `compromised` in the same
+  RB-04 step that appends the annotations, so the kid exists before them, while a list's path is the
+  date its incident is recorded, in a later step. A reader goes from the kid to the key's window and
+  its `psn:incidents`, and from those to the entries found forged; the annotation itself says nothing
+  about which entries were forged, and every entry inside the window gets one, genuine or forged. The
+  pattern is `key-incidents.v1`'s, `^psn-(dev|prod)-[0-9]{4}-[0-9]+$`: never a sandbox key, whose
+  signatures never enter the log (FS08-103).
+- **The content rule widens by this one member** (CERT-031). An entry carries hash, type, kind,
+  reference and timestamp, and on a compromise annotation the id of one of the Association's own
+  keys, and nothing else: a key id names no person, so the log stays immutable through an erasure
+  request.
+- **The hash.** `h` is computed as for every `revoke`/`status`/`record` entry, over the entry's own
+  members other than `seq` and `h`, so the member is inside it:
+  `{"compromisedKid":"<kid>","kind":"status","ref":"<the annotated entry's h>","ts":"<RFC 3339>","typ":"<family>"}`.
+  A `status` entry without the member hashes exactly as before.
+- **Two reader rules**, in the member's description, because JSON Schema cannot state them across
+  entries: an annotation's `ref` names an `issue` entry, and a log annotates one entry at most once
+  for the same key. The website's `verify:ct` is that reader.
+- **It changes no verdict.** A token under the key is judged by the key set (`key_compromised_before`,
+  `signed_after_compromise`), as before.
+- A consumer pinned to 1.4.0 refuses a segment that carries the member (the entry object is closed).
+  Before the public launch nobody outside the build depends on that (policy 5), and no producer
+  appends an annotation yet: the platform's `ct_entry` has no column for it, and RB-04 step 4's writer
+  does not exist.
+- `ct-segment.v1.compromise.example.json` (new): an `issue` entry logged inside the exposure window of
+  `psn-prod-2027-1` (the compromised key of `jwks.v1.compromised.example.json` and
+  `key-incidents.v1.example.json`), and its annotation, whose `h` is the rule's (`8dbe569a…`).
+  `check:examples` holds the member to planted documents: 8 refusals (the member on an `issue`,
+  `revoke` or `record` entry, on the `issue` entry itself, beside a null `ref`, a sandbox key, a null
+  and a key id spelled otherwise) and 3 admissions (the example, a dev key, and a `status` entry
+  without the member).
+
 ## ct-checkpoint.v1.json
 
 ### 1.0.0 — unreleased
