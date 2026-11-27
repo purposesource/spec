@@ -292,6 +292,22 @@ The entry as first recorded, kept as history:
   registry repository's vendored copy (`config/category-funds.json`) takes the same bytes in the
   same wave. The slugs, ids, order and `provisional` value are unchanged.
 
+### 1.0.2 — unreleased (2026-11-27; ops decision D257)
+
+- The display name of `research` is "Charitable research" (was "Research"). The statutes' Art. 7
+  admits only organisations without profit purpose and with a public-benefit or charitable
+  purpose, and the published name now says so where the public reads it. The statutes' own word
+  and the slug are unchanged.
+- `examples/category-menu.v1.example.json` IS the menu, so its bytes changed, and every vendored
+  copy takes the same bytes in the same wave. The slugs, ids, order, count and `provisional`
+  value are unchanged; the schema is unchanged (`name` is a display string of 1 to 60 characters).
+- The examples that show the menu's names follow: `recipient-list.v1.example.json` and
+  `recipient-list.v1.founding.example.json` (`categories[].name`), and
+  `allocation-key.v1.example.json`, whose `approvedBody` names the menu's seven (`check:allocation-keys`,
+  rule `menu`), with its `bodySha256`, the index example's copy of that digest and the OpenAPI
+  document's copies of all of them. A record published or signed before this change keeps the
+  name it was published with.
+
 ## purpose-yml.v1.json
 
 ### 1.0.0 — unreleased
