@@ -4,7 +4,7 @@
   "title": "Repo record — /registry/repo/{node_id}.json",
   "description": "The published per-repository record: one of the three inputs to the coverage function (`cov-v1`; FS-10 §4.2) and the data behind the public project page (WEB-080). Published for every registered repository, whether or not its admins have claimed it, in state `registered`, and for `suspended`, `quit` and `delisted` ones (ops decision D82 item 1); a record published before D82 carries `verified` where one published since carries `registered`. *(Amended 2026-09-30, D82 and its dated note (d) of 2026-09-29: it said \"Published for repositories in state `verified`, `suspended`, `quit` or `delisted`; `detected` repositories appear in aggregate counts only (FS02-062, GH-014).\")* A delisted or quit repository still HAS a record and still computes coverage — entitlements and vesting stand (D12) — and `state` is what the answer reports as `basis.repoState` (FS-10 §4.3 step 1), a `verified` record reported as `registered`. A repository with no record is answered only for an organisation holding a Pass inside its term, with `basis.repoState` `no-record` (ops decisions D48 item 5 and D82 item 10). At P-M2 the `stats` block is deliberately ABSENT: Purpose-Points and charity figures do not exist before the first disbursed ledger row, and publishing a zero would be theatre (VS-18, NEV-017).",
   "x-psn": {
-    "specVersion": "1.8.1",
+    "specVersion": "1.9.0",
     "phase": "P-M2",
     "artifactPath": "/registry/repo/{node_id}.json",
     "authoritative": true,
@@ -264,7 +264,7 @@
     "meanPercent": { "type": "number", "minimum": 0, "maximum": 100, "description": "A mean percent with one decimal (`contributorDesignations`): a sum of whole percents divided by the number of designators, rounded to one decimal, halves rounded up. JSON Schema cannot hold a number to one decimal without floating-point error, so the producer guarantees it and its tests hold it to it." },
     "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
     "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
-    "githubLogin": { "type": "string", "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$" },
+    "githubLogin": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$", "description": "The owner's login as GitHub serves it: 1 to 39 letters, digits and hyphens, never beginning with a hyphen. GitHub refuses a double or a trailing hyphen in a login chosen today, and still serves older logins that carry them (`octo--org`, `octo-`), with their repositories; the registry lists such a repository under the name GitHub gives it, so `owner.login` admits both (1.9.0). The form `consent-campaign.v1` holds for a repository's owner. Until 1.9.0 the pattern was GitHub's rule for new logins, `^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$`; every value that validated still validates." },
     "githubNodeId": { "type": "string", "pattern": "^([A-Za-z0-9_-]{4,128}|MDEwOlJlcG9zaXRvcnk[A-Za-z0-9+/=]{1,96})$", "description": "A GitHub GraphQL node_id, in either of the two forms GitHub has issued: the opaque current form (a repository's is `R_`-prefixed) and the legacy base64 form, whose decoded value begins `010:Repository` and whose `=` padding the first alternative cannot express. Widened 2026-09-08 to admit the second: `registry-v0-record.v1` accepts both, so a record the curated registry accepts is publishable in this artifact. The primary key for repositories and people throughout this contract set (FS-00 §6.1)." }
   }
 }

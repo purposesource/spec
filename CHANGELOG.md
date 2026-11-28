@@ -116,6 +116,10 @@ The consent engine's second slice (2026-11-17; ops decision D24, FS09-064, PS-29
 `consent-request.v1.json`, a relicensing-consent campaign as one of its contributors reads it, with their own record and the
 sentence they are asked to approve, never published — forty-six schemas in all.
 
+The SBOM-compatible listing (2026-11-24; FS-04 FS04-067, URS APP-061) adds one more, with its own section below:
+`purpose-licenses-cyclonedx.v1.json`, the lines of `purpose-licenses.csv` as a CycloneDX 1.6 JSON file, one component per
+line, never published — forty-seven schemas in all.
+
 ### Contracts published beyond the initially-scoped ten
 
 Seven schemas were added because another repository's acceptance test names a schema
@@ -287,6 +291,22 @@ The entry as first recorded, kept as history:
 - `examples/category-menu.v1.example.json` IS the menu, so its bytes changed, and the curated
   registry repository's vendored copy (`config/category-funds.json`) takes the same bytes in the
   same wave. The slugs, ids, order and `provisional` value are unchanged.
+
+### 1.0.2 — unreleased (2026-11-27; ops decision D257)
+
+- The display name of `research` is "Charitable research" (was "Research"). The statutes' Art. 7
+  admits only organisations without profit purpose and with a public-benefit or charitable
+  purpose, and the published name now says so where the public reads it. The statutes' own word
+  and the slug are unchanged.
+- `examples/category-menu.v1.example.json` IS the menu, so its bytes changed, and every vendored
+  copy takes the same bytes in the same wave. The slugs, ids, order, count and `provisional`
+  value are unchanged; the schema is unchanged (`name` is a display string of 1 to 60 characters).
+- The examples that show the menu's names follow: `recipient-list.v1.example.json` and
+  `recipient-list.v1.founding.example.json` (`categories[].name`), and
+  `allocation-key.v1.example.json`, whose `approvedBody` names the menu's seven (`check:allocation-keys`,
+  rule `menu`), with its `bodySha256`, the index example's copy of that digest and the OpenAPI
+  document's copies of all of them. A record published or signed before this change keeps the
+  name it was published with.
 
 ## purpose-yml.v1.json
 
@@ -493,6 +513,19 @@ remembering the same rule.
 ### 1.5.0 — unreleased (2026-10-09; ops decision D103 item 2, FS02-073; platform migration 0079, PS-1445)
 
 - Additive. An entry's `weightClass` gains `utility`, as repo-record.v1 1.7.0.
+
+### 1.6.0 — unreleased (2026-11-27; PS-3445)
+
+- Additive. `owner` admits a login with a double or a trailing hyphen. `$defs.githubLogin`, which
+  only `owner` references, becomes `^[A-Za-z0-9][A-Za-z0-9-]{0,38}$`, the form `consent-campaign.v1`
+  holds for a repository's owner. GitHub refuses both hyphens in a login chosen today, and still
+  serves older logins that carry them, with their repositories. Discovery records an owner as GitHub
+  answers it, so a registered repository under such an owner has an entry this file holds. An owner
+  still begins with a letter or a digit and has at most 39 characters. Every document that
+  validated still validates, and the `$def`'s description says the rule. With `repo-record.v1`
+  1.9.0.
+- `check:schemas` check 7 admits the example's entry under `octo--org`, `octo-` and an owner of 39
+  characters, and refuses it under `-octo`, an owner of 40 characters and `octo_org`.
 
 ## registry-index-meta.v1.json
 
@@ -783,6 +816,16 @@ creating one.
   record's money figures are in the currency of the months they come from, the fees account's since D84, so the rule
   reads "no zero-amount theatre": no zero is staged in any currency. No member, type or rule moved, and the example keeps
   its bytes.
+
+### 1.9.0 — unreleased (2026-11-27; PS-3445)
+
+- Additive. `owner.login` admits a login with a double or a trailing hyphen. `$defs.githubLogin`,
+  which only `owner.login` references, becomes `^[A-Za-z0-9][A-Za-z0-9-]{0,38}$`, as
+  `registry-index.v1` 1.6.0's: GitHub still serves older logins that carry those hyphens, and
+  discovery records an owner as GitHub answers it. An owner still begins with a letter or a digit
+  and has at most 39 characters. Every record that validated still validates.
+- `check:schemas` check 7 admits the example under the same three owners and refuses it under the
+  same three, as for the index.
 
 ## designations-summary.v1.json
 
@@ -1241,6 +1284,82 @@ value inside `v1` is not additive (versioning policy 1).*
   a formula's first character among them) and admits what a real Licences page holds (17
   admissions). Each holds where `format` is asserted and where it is an annotation, as draft 2020-12
   has it by default, so a day's form rests on its pattern; only 30 February needs `format`.
+
+- 2026-11-24, wording only: the description names the contract of FS04-067's other file,
+  `purpose-licenses-cyclonedx.v1`, where it said that file had none here yet. No member, pattern,
+  rule, example or count changed, so `specVersion` stays 1.0.0.
+
+### 1.1.0 — unreleased (2026-11-27; PS-3380)
+
+- Additive. `repoNameWithOwner` admits an owner with a double or a trailing hyphen. Its pattern
+  becomes `^[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9._-]{1,100}$`, the form `consent-campaign.v1`
+  and `consent-request.v1` already hold for a repository's `owner/name` as GitHub gives it. GitHub
+  refuses both hyphens in a login chosen today, and still serves older logins that carry them, with
+  their repositories. The registry lists such a repository under the name GitHub gives it, so its
+  line is one this file holds. An owner still begins with a letter or a digit and has at most 39
+  characters. Every line that validated still validates, and the description says the rule.
+- `check:purpose-licenses` admits `octo--org/x`, `octo-/x` and an owner of 39 characters, and still
+  refuses `-octo/x` and an owner of 40 characters: 66 refusals and 20 admissions.
+
+## purpose-licenses-cyclonedx.v1.json
+
+### 1.0.0 — unreleased (2026-11-24; FS-04 FS04-067, URS APP-061 and TRN-043)
+
+- New. The SBOM-compatible listing FS04-067 names beside `purpose-licenses.csv`: `GET
+  /v1/orgs/{co_id}/exports/sbom`, a file an organisation downloads from its own dashboard, behind
+  its session, saved as `purpose-licenses.cdx.json`, for the software composition and compliance
+  tools it already runs. FS04-067 makes it "SBOM-compatible" and "schema-stable (published in
+  spec)", and no schema fixed it until now, which is why the exports screen names the file and
+  offers no download. The file is never published, and nothing is served under this contract on
+  production until the operator opens the export (ops decision D211 item 2).
+- THE LINES ARE THE CSV'S. The file is a CycloneDX 1.6 JSON document made from the same read as
+  `purpose-licenses.csv`: one component for each of that file's lines, in its order, and no other,
+  so what a line covers is what `purpose-licenses.v1` says. A component's `properties` are its
+  line's thirteen fields in the header's order, each named `purposesource:` and the column, every
+  value the CSV field's text, an empty one included. An organisation with no Entitlement gets a
+  file whose `components` is empty.
+- WHAT A COMPONENT SAYS. `bom-ref` is the line's `entId`; `type` is `application`, CycloneDX's type
+  for a component no more specific type fits; the one licence is the expression
+  `LicenseRef-PurposeSource-1.0`. Where the line names its repository by name, `group` and `name`
+  are its owner and repository, `purl` is `pkg:github/{owner}/{name}` in lower case, and the one
+  `vcs` reference is `https://github.com/{owner}/{name}`. Where it names a repository by its id
+  alone, `name` is the id, with no `group`, `purl` or reference; on a Pass or a Portfolio, `name` is
+  the `entId`. The repository's id stays the key: a rename moves the name, the purl and the address.
+- NOTHING ELSE FITS IN THE FILE. No amount, price, invoice, transaction, payer, person or coverage
+  answer, as in the CSV; no `metadata` (so no author, supplier, tool or timestamp) and no
+  `serialNumber`, so two downloads made while the records stand still are the same bytes; no
+  licence `licensing` block, which would name a licensee and a purchaser. The file is ASCII JSON,
+  its members in the schema's order, indented by two spaces, ending with a line feed.
+- THE COLUMNS ARE THE CSV'S RULES. Each field is held to its column's rule, copied whole from
+  `purpose-licenses.v1` into `$defs` so that the file validates on its own, and so are that
+  contract's six joining rules, read over the fields; a seventh rule has the owner, the purl and
+  the address stand together, exactly when the line names its repository by name; that their values
+  are that name's is the gate's to hold. Every member the profile admits is one CycloneDX 1.6 defines, in
+  the form its JSON schema admits.
+- Examples: `purpose-licenses-cyclonedx.v1.example.json`, the eight lines of
+  `purpose-licenses.v1.example.csv`, and `purpose-licenses-cyclonedx.v1.empty.example.json`, the
+  organisation with nothing to list.
+- `check:purpose-licenses-cyclonedx` (new) holds the profile's column rules to
+  `purpose-licenses.v1`'s, member for member, each example to its CSV twin (one component per line,
+  in its order, each the line's image, and the file's form), each of those rules to planted
+  profiles and files it must flag, holds the mapping's image of a repository renamed in mixed case
+  to the profile too, and proves the profile refuses what the file must never hold (58 refusals: a
+  timestamp, a supplier, an amount, a payer, a coverage answer, a licensee among them) and admits
+  what a real listing holds (6 admissions), with `format` asserted and as an annotation.
+
+### 1.1.0 — unreleased (2026-11-27; PS-3380)
+
+- Additive, with `purpose-licenses.v1` 1.1.0. An owner with a double or a trailing hyphen is admitted
+  in each of the four places the profile carries it: the field `purposesource:repoNameWithOwner`
+  (`$defs.repoNameWithOwner`, still that contract's column member for member), `group`, the purl,
+  `^pkg:github/[a-z0-9][a-z0-9-]{0,38}/[a-z0-9._-]{1,100}$` and still in lower case, and the `vcs`
+  address. GitHub still serves older logins that carry those hyphens, and every line the CSV holds is
+  a component of this file. An owner still begins with a letter or a digit and has at most 39
+  characters. Every document that validated still validates.
+- `check:purpose-licenses-cyclonedx` admits the components of `octo--org/x`, `octo-/x` and an owner
+  of 39 characters, and the mapping's images of the first two. It refuses an owner that begins with a
+  hyphen and one of 40 characters in each of the four places, one place at a time. So the gate has
+  eight more refusals and three more admissions.
 
 ## certificate.v1.json
 
@@ -1977,6 +2096,50 @@ value inside `v1` is not additive (versioning policy 1).*
 - `ct-segment.v1.example.json` gains entry 3, a `record` entry for entry 2 (`ts`
   `2027-04-01T00:05:00Z`), whose `h` is the rule's (`d223b652…`); `waiver.v1.example.json`'s first
   waiver is the waiver it records.
+
+### 1.5.0 — unreleased (2026-11-27; FS-12 §9.2 step 4, FS08-104, CERT-023 and SEC-07; PS-179)
+
+- Additive. `$defs.entry` gains an optional member, `compromisedKid`, admitted on a `status` entry
+  only, with a `ref` that is not null. It makes that entry a **compromise annotation**: the `issue`
+  entry `ref` names was logged inside the exposure window of that signing key, which the key set
+  (`jwks.v1`) calls `compromised`. FS-12 §9.2 step 4 asks for "CT annotation entries for every window
+  entry (SEC-07 — never mutation)", and until now the log could only write one as a bare `status`
+  entry, which says nothing a reader can tell apart from any other change of status: the platform's
+  signer already appends a `status` entry when a certificate is superseded (CERT-046), and a genuine
+  certificate from the window is superseded by its reissue (FS08-104). A member, not a new `kind`:
+  the annotation IS a change of the entry's status, and a fifth kind would split the log's vocabulary
+  from SEC-07's "annotation entries", which `revoke` and `status` already are.
+- **What it names.** A key, not an incident list: the key set marks the key `compromised` in the same
+  RB-04 step that appends the annotations, while a list's path is the
+  date its incident is recorded, in a later step. A reader goes from the kid to the key's window and
+  its `psn:incidents`, and from those to the entries found forged; the annotation itself says nothing
+  about which entries were forged, and every entry inside the window gets one, genuine or forged. The
+  pattern is `key-incidents.v1`'s, `^psn-(dev|prod)-[0-9]{4}-[0-9]+$`: never a sandbox key, whose
+  signatures never enter the log (FS08-103).
+- **The content rule widens by this one member** (CERT-031). An entry carries hash, type, kind,
+  reference and timestamp, and on a compromise annotation the id of one of the Association's own
+  keys, and nothing else: a key id names no person, so the log stays immutable through an erasure
+  request.
+- **The hash.** `h` is computed as for every `revoke`/`status`/`record` entry, over the entry's own
+  members other than `seq` and `h`, so the member is inside it:
+  `{"compromisedKid":"<kid>","kind":"status","ref":"<the annotated entry's h>","ts":"<RFC 3339>","typ":"<family>"}`.
+  A `status` entry without the member hashes exactly as before.
+- **Two reader rules**, in the member's description, because JSON Schema cannot state them across
+  entries: an annotation's `ref` names an `issue` entry, and a log annotates one entry at most once
+  for the same key. The website's `verify:ct` is that reader.
+- **It changes no verdict.** A token under the key is judged by the key set (`key_compromised_before`,
+  `signed_after_compromise`), as before.
+- A consumer pinned to 1.4.0 refuses a segment that carries the member (the entry object is closed).
+  Before the public launch nobody outside the build depends on that (policy 5), and no producer
+  appends an annotation yet: the platform's `ct_entry` has no column for it, and RB-04 step 4's writer
+  does not exist.
+- `ct-segment.v1.compromise.example.json` (new): an `issue` entry logged inside the exposure window of
+  `psn-prod-2027-1` (the compromised key of `jwks.v1.compromised.example.json` and
+  `key-incidents.v1.example.json`), and its annotation, whose `h` is the rule's (`8dbe569a…`).
+  `check:examples` holds the member to planted documents: 8 refusals (the member on an `issue`,
+  `revoke` or `record` entry, on the `issue` entry itself, beside a null `ref`, a sandbox key, a null
+  and a key id spelled otherwise) and 3 admissions (the example, a dev key, and a `status` entry
+  without the member).
 
 ## ct-checkpoint.v1.json
 

@@ -4,7 +4,7 @@
   "title": "Registry index shard — /registry/index/{shard}.json (and the bulk export)",
   "description": "One shard of the published registry index, sharded by the first character of the repository name plus a `0` shard for everything non-alphabetic (FS02-062). THE SAME DOCUMENT SHAPE serves the bulk export `/registry/export.json` (apex alias `/registry.json`, FS10-060): that document sets `shard: \"export\"` and carries every entry. Entries are the minimum a browse page or a scanner needs; the full per-repository facts live in the repo record, whose URL each entry carries. Every registered repository appears (ops decision D82 item 1): an entry's `state` is `registered` for a repository registered under the network's rules, whether or not its admins have claimed it, and `suspended`, `quit` or `delisted` as before. No entry says whether a repository's admins have claimed it (D82 item 3). *(Amended 2026-09-30, D82 and its dated note (d) of 2026-09-29, which close OPEN-33: it said \"Only `verified`, `suspended`, `quit` and `delisted` repositories appear — `detected` repositories are counted, never listed (GH-014, OPEN-33 default).\")*",
   "x-psn": {
-    "specVersion": "1.5.0",
+    "specVersion": "1.6.0",
     "phase": "P-M2",
     "artifactPath": "/registry/index/{shard}.json · /registry/export.json",
     "authoritative": true,
@@ -63,7 +63,7 @@
         "pageUrl": { "type": "string", "format": "uri" }
       }
     },
-    "githubLogin": { "type": "string", "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$" },
+    "githubLogin": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$", "description": "The owner's login as GitHub serves it: 1 to 39 letters, digits and hyphens, never beginning with a hyphen. GitHub refuses a double or a trailing hyphen in a login chosen today, and still serves older logins that carry them (`octo--org`, `octo-`), with their repositories; the registry lists such a repository under the name GitHub gives it, so `owner` admits both (1.6.0). The form `consent-campaign.v1` holds for a repository's owner. Until 1.6.0 the pattern was GitHub's rule for new logins, `^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$`; every value that validated still validates." },
     "githubNodeId": { "type": "string", "pattern": "^([A-Za-z0-9_-]{4,128}|MDEwOlJlcG9zaXRvcnk[A-Za-z0-9+/=]{1,96})$", "description": "A GitHub GraphQL node_id, in either of the two forms GitHub has issued: the opaque current form (a repository's is `R_`-prefixed) and the legacy base64 form, whose decoded value begins `010:Repository` and whose `=` padding the first alternative cannot express. Widened 2026-09-08 to admit the second: `registry-v0-record.v1` accepts both, so a record the curated registry accepts is publishable in this artifact. The primary key for repositories and people throughout this contract set (FS-00 §6.1)." },
     "githubOwnerNodeId": { "type": "string", "pattern": "^[OU]_[A-Za-z0-9_-]{6,118}$", "description": "A GitHub GraphQL node_id of a repository OWNER in the current global-id form (`O_…` organisation, `U_…` user), as `registry-v0-record.v1` `$defs.githubOwnerNodeId` defines it. Local to this file because schemas here carry no cross-file `$ref`. Narrower than `githubNodeId` on purpose: that pattern would also admit a login such as `helvetica-tools`." }
   }

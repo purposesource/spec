@@ -1,0 +1,943 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://purposesource.org/spec/schemas/purpose-licenses-cyclonedx.v1.json",
+  "title": "Compliance export — the lines of purpose-licenses.csv as a CycloneDX 1.6 JSON file",
+  "description": "The SBOM-compatible listing of FS-04 FS04-067 (URS APP-061, TRN-043): the lines of `purpose-licenses.csv` (`purpose-licenses.v1`) as a CycloneDX 1.6 JSON file, one component per line, for the software composition and compliance tools an organisation already runs. The organisation downloads it from its own dashboard (`GET /v1/orgs/{co_id}/exports/sbom`, behind its session), saved as `purpose-licenses.cdx.json`. The file is never published. Like the CSV, it is a register extract and not a proof of coverage: the proof is the organisation's signed entitlement record (`entitlement-record.v1`, `/entitlements/{co_ulid}.jws`), and the coverage answer, which this file does not carry.\n\nTHE LINES ARE THE CSV'S. The file is made from the same read as `purpose-licenses.csv`: one component for each line that file holds, in that file's order, and no other, so what each line covers is what `purpose-licenses.v1` says it covers. A component's `properties` are its line's thirteen fields in the header's order (`x-psn.csvHeader` of `purpose-licenses.v1`), each named by its column with the prefix `purposesource:`, every value the text the CSV field holds, an empty one included. This schema holds each value to its column's rule and the line to that contract's six joining rules, copied here so that this file validates on its own. An organisation with no Entitlement gets a file whose `components` is empty. Nothing else is in the file: no amount, price, invoice, transaction, payer, person or coverage answer, and no `metadata`, so no author, supplier, tool or timestamp.\n\nWHAT A COMPONENT SAYS. `bom-ref` is the line's `entId`, unique in the file. Every component is of `type` `application` and carries the licence expression `LicenseRef-PurposeSource-1.0`. Where the line names its repository by name (`repoNameWithOwner`), `group` and `name` are that name's owner and repository, `purl` is its package URL, `pkg:github/{owner}/{name}` in lower case, and its one external reference, of type `vcs`, is the repository's address, `https://github.com/{owner}/{name}`. Where the line names its repository by its id alone, because the registry holds no row for it, `name` is that id and there is no `group`, `purl` or external reference. Where it names none, a Pass or a Portfolio, `name` is the `entId`. The repository's id stays the key (FS02-017): a renamed repository keeps its id and changes its `name`, `group`, `purl` and address.\n\nTHE FILE. JSON in UTF-8 in which every character is ASCII, with no byte-order mark: the members in the order this schema lists them, indented by two spaces, every line ending with a line feed, the last one included. `$schema` names CycloneDX 1.6's JSON schema, `bomFormat` is `CycloneDX`, `specVersion` `1.6` and `version` `1`; there is no `serialNumber`. The file names no instant of its own, so two downloads made while the records stand still are the same bytes. Every member this schema admits is one CycloneDX 1.6 defines, in the form its JSON schema admits, so a document this schema admits validates against that schema too.",
+  "x-psn": {
+    "specVersion": "1.1.0",
+    "phase": "P-M4 (FS-04 FS04-067, beside `purpose-licenses.v1`). Nothing is served under this contract on production yet: production's exports screen offers no download until the operator opens the export (ops decision D211 item 2).",
+    "artifactPath": "(never published) `GET /v1/orgs/{co_id}/exports/sbom`, saved as `purpose-licenses.cdx.json`, the file an organisation downloads from its own dashboard, behind its session",
+    "authoritative": false,
+    "producer": "the api (`GET /v1/orgs/{co_id}/exports/sbom`), from the same read and the same lines as `GET /v1/orgs/{co_id}/exports/purpose-licenses.csv` (`purpose-licenses.v1`)",
+    "consumers": [
+      "the organisation's software composition and compliance tools that read CycloneDX 1.6 JSON, and its auditors (FS04-067, URS APP-061)",
+      "the exports screen at `/org/{co_id}/exports`, which offers the download"
+    ],
+    "fsRefs": [
+      "FS-04 §6 FS04-067",
+      "FS-04 §6 FS04-073",
+      "URS APP-061",
+      "URS TRN-043",
+      "FS02-017",
+      "ops decision D42"
+    ],
+    "vsRefs": [
+      "VS-05"
+    ],
+    "changelog": "CHANGELOG.md#purpose-licenses-cyclonedxv1json"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "bomFormat",
+    "specVersion",
+    "version",
+    "components"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+      "description": "CycloneDX 1.6's JSON schema, as its own documents name it."
+    },
+    "bomFormat": {
+      "const": "CycloneDX"
+    },
+    "specVersion": {
+      "const": "1.6"
+    },
+    "version": {
+      "const": 1,
+      "description": "The first version of this BOM: the file is made afresh at each download and never amended."
+    },
+    "components": {
+      "type": "array",
+      "uniqueItems": true,
+      "description": "One component per line of `purpose-licenses.csv`, in that file's order: empty for an organisation with no Entitlement.",
+      "items": {
+        "$ref": "#/$defs/component"
+      }
+    }
+  },
+  "$defs": {
+    "component": {
+      "type": "object",
+      "description": "One line of `purpose-licenses.csv` as a CycloneDX component. Its members are derived from the line's fields and from nothing else: `bom-ref` is `entId`; `group`, `purl` and the `vcs` reference stand exactly when the line names its repository by name; `name` is the repository's name, else its id, else the `entId`.",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "bom-ref",
+        "name",
+        "licenses",
+        "properties"
+      ],
+      "properties": {
+        "type": {
+          "const": "application",
+          "description": "Every component is of the type CycloneDX gives a component that no more specific type fits: a line is a licence held for a repository, or for any work under the licence, and the file knows nothing of what the software is."
+        },
+        "bom-ref": {
+          "$ref": "#/$defs/entId",
+          "description": "The line's `entId`, the Entitlement's id: no two components of a file share it."
+        },
+        "group": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$",
+          "description": "The repository's owner, the part of `repoNameWithOwner` before the slash, in that field's form: a double or a trailing hyphen is admitted, as GitHub still serves older logins that carry them. Present exactly when the line names its repository by name."
+        },
+        "name": {
+          "type": "string",
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9._-]{1,100}$"
+            },
+            {
+              "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_-]{3,127}|MDEwOlJlcG9zaXRvcnk[A-Za-z0-9+/=]{1,96})$"
+            },
+            {
+              "pattern": "^ent_[0-9abcdefghjkmnpqrstvwxyz]{26}$"
+            }
+          ],
+          "description": "The repository's name, the part of `repoNameWithOwner` after the slash, where the line names one; else the repository's node id, where the registry holds no row for it; else, on a Pass or a Portfolio, which names no repository, the line's `entId`. A finding aid, as the CSV's name is: the key is the repository's id, among the properties."
+        },
+        "licenses": {
+          "type": "array",
+          "description": "CycloneDX's tuple of exactly one SPDX licence expression: `LicenseRef-PurposeSource-1.0`, the identifier for Purpose Source License 1.0 in SPDX documents, which has no SPDX listing.",
+          "prefixItems": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "expression"
+              ],
+              "properties": {
+                "expression": {
+                  "const": "LicenseRef-PurposeSource-1.0"
+                }
+              }
+            }
+          ],
+          "minItems": 1,
+          "items": false
+        },
+        "purl": {
+          "type": "string",
+          "pattern": "^pkg:github/[a-z0-9][a-z0-9-]{0,38}/[a-z0-9._-]{1,100}$",
+          "description": "The repository's package URL, `pkg:github/{owner}/{name}`, in lower case as the purl specification's `github` type requires. Present exactly when the line names its repository by name."
+        },
+        "externalReferences": {
+          "type": "array",
+          "description": "The repository's address, `https://github.com/{owner}/{name}` as `repoNameWithOwner` writes it, as its one reference of type `vcs`. Present exactly when the line names its repository by name.",
+          "prefixItems": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "url"
+              ],
+              "properties": {
+                "type": {
+                  "const": "vcs"
+                },
+                "url": {
+                  "type": "string",
+                  "pattern": "^https://github\\.com/[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9._-]{1,100}$"
+                }
+              }
+            }
+          ],
+          "minItems": 1,
+          "items": false
+        },
+        "properties": {
+          "type": "array",
+          "description": "The line's thirteen fields in the header's order, each named by its column with the prefix `purposesource:`, every value the text the CSV field holds, an empty one included. Each value is held to its column's rule in `purpose-licenses.v1`, and nothing else is admitted: no amount, price, invoice, transaction, payer, person or coverage answer.",
+          "prefixItems": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "value"
+              ],
+              "properties": {
+                "name": {
+                  "const": "purposesource:entId"
+                },
+                "value": {
+                  "$ref": "#/$defs/entId"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "value"
+              ],
+              "properties": {
+                "name": {
+                  "const": "purposesource:lane"
+                },
+                "value": {
+                  "$ref": "#/$defs/lane"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "value"
+              ],
+              "properties": {
+                "name": {
+                  "const": "purposesource:repoNodeId"
+                },
+                "value": {
+                  "$ref": "#/$defs/repoNodeId"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "value"
+              ],
+              "properties": {
+                "name": {
+                  "const": "purposesource:repoNameWithOwner"
+                },
+                "value": {
+                  "$ref": "#/$defs/repoNameWithOwner"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "value"
+              ],
+              "properties": {
+                "name": {
+                  "const": "purposesource:status"
+                },
+                "value": {
+                  "$ref": "#/$defs/status"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "value"
+              ],
+              "properties": {
+                "name": {
+                  "const": "purposesource:pendingSubstate"
+                },
+                "value": {
+                  "$ref": "#/$defs/pendingSubstate"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "value"
+              ],
+              "properties": {
+                "name": {
+                  "const": "purposesource:termStart"
+                },
+                "value": {
+                  "$ref": "#/$defs/termStart"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "value"
+              ],
+              "properties": {
+                "name": {
+                  "const": "purposesource:termEnd"
+                },
+                "value": {
+                  "$ref": "#/$defs/termEnd"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "value"
+              ],
+              "properties": {
+                "name": {
+                  "const": "purposesource:graceEndsAt"
+                },
+                "value": {
+                  "$ref": "#/$defs/graceEndsAt"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "value"
+              ],
+              "properties": {
+                "name": {
+                  "const": "purposesource:autoRenew"
+                },
+                "value": {
+                  "$ref": "#/$defs/autoRenew"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "value"
+              ],
+              "properties": {
+                "name": {
+                  "const": "purposesource:scheduleVersion"
+                },
+                "value": {
+                  "$ref": "#/$defs/scheduleVersion"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "value"
+              ],
+              "properties": {
+                "name": {
+                  "const": "purposesource:band"
+                },
+                "value": {
+                  "$ref": "#/$defs/band"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "value"
+              ],
+              "properties": {
+                "name": {
+                  "const": "purposesource:sandbox"
+                },
+                "value": {
+                  "$ref": "#/$defs/sandbox"
+                }
+              }
+            }
+          ],
+          "minItems": 13,
+          "items": false
+        }
+      },
+      "allOf": [
+        {
+          "description": "A Project licence names the repository it covers.",
+          "if": {
+            "properties": {
+              "properties": {
+                "contains": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "value"
+                  ],
+                  "properties": {
+                    "name": {
+                      "const": "purposesource:lane"
+                    },
+                    "value": {
+                      "const": "project"
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "properties"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "contains": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "value"
+                  ],
+                  "properties": {
+                    "name": {
+                      "const": "purposesource:repoNodeId"
+                    },
+                    "value": {
+                      "not": {
+                        "$ref": "#/$defs/none"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "properties"
+            ]
+          }
+        },
+        {
+          "description": "A Pass and a Portfolio name no repository.",
+          "if": {
+            "properties": {
+              "properties": {
+                "contains": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "value"
+                  ],
+                  "properties": {
+                    "name": {
+                      "const": "purposesource:lane"
+                    },
+                    "value": {
+                      "enum": [
+                        "pass",
+                        "portfolio"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "properties"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "contains": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "value"
+                  ],
+                  "properties": {
+                    "name": {
+                      "const": "purposesource:repoNodeId"
+                    },
+                    "value": {
+                      "$ref": "#/$defs/none"
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "properties"
+            ]
+          }
+        },
+        {
+          "description": "No name without its id: the id is the key and the name a finding aid.",
+          "if": {
+            "properties": {
+              "properties": {
+                "contains": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "value"
+                  ],
+                  "properties": {
+                    "name": {
+                      "const": "purposesource:repoNodeId"
+                    },
+                    "value": {
+                      "$ref": "#/$defs/none"
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "properties"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "contains": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "value"
+                  ],
+                  "properties": {
+                    "name": {
+                      "const": "purposesource:repoNameWithOwner"
+                    },
+                    "value": {
+                      "$ref": "#/$defs/none"
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "properties"
+            ]
+          }
+        },
+        {
+          "description": "A sub-state belongs to a `pending` line only.",
+          "if": {
+            "properties": {
+              "properties": {
+                "contains": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "value"
+                  ],
+                  "properties": {
+                    "name": {
+                      "const": "purposesource:status"
+                    },
+                    "value": {
+                      "not": {
+                        "const": "pending"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "properties"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "contains": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "value"
+                  ],
+                  "properties": {
+                    "name": {
+                      "const": "purposesource:pendingSubstate"
+                    },
+                    "value": {
+                      "$ref": "#/$defs/none"
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "properties"
+            ]
+          }
+        },
+        {
+          "description": "A term is both of its dates or none.",
+          "if": {
+            "properties": {
+              "properties": {
+                "contains": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "value"
+                  ],
+                  "properties": {
+                    "name": {
+                      "const": "purposesource:termStart"
+                    },
+                    "value": {
+                      "$ref": "#/$defs/none"
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "properties"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "contains": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "value"
+                  ],
+                  "properties": {
+                    "name": {
+                      "const": "purposesource:termEnd"
+                    },
+                    "value": {
+                      "$ref": "#/$defs/none"
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "properties"
+            ]
+          },
+          "else": {
+            "properties": {
+              "properties": {
+                "contains": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "value"
+                  ],
+                  "properties": {
+                    "name": {
+                      "const": "purposesource:termEnd"
+                    },
+                    "value": {
+                      "not": {
+                        "$ref": "#/$defs/none"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "properties"
+            ]
+          }
+        },
+        {
+          "description": "An `active`, `grace` or `suspended` line has a term.",
+          "if": {
+            "properties": {
+              "properties": {
+                "contains": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "value"
+                  ],
+                  "properties": {
+                    "name": {
+                      "const": "purposesource:status"
+                    },
+                    "value": {
+                      "enum": [
+                        "active",
+                        "grace",
+                        "suspended"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "properties"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "contains": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "value"
+                  ],
+                  "properties": {
+                    "name": {
+                      "const": "purposesource:termStart"
+                    },
+                    "value": {
+                      "not": {
+                        "$ref": "#/$defs/none"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "properties"
+            ]
+          }
+        },
+        {
+          "description": "The owner, the package URL and the address stand together, and exactly when the line names its repository by name.",
+          "if": {
+            "properties": {
+              "properties": {
+                "contains": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "value"
+                  ],
+                  "properties": {
+                    "name": {
+                      "const": "purposesource:repoNameWithOwner"
+                    },
+                    "value": {
+                      "not": {
+                        "$ref": "#/$defs/none"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "properties"
+            ]
+          },
+          "then": {
+            "required": [
+              "group",
+              "purl",
+              "externalReferences"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "group"
+                  ]
+                },
+                {
+                  "required": [
+                    "purl"
+                  ]
+                },
+                {
+                  "required": [
+                    "externalReferences"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "entId": {
+      "type": "string",
+      "pattern": "^ent_[0-9abcdefghjkmnpqrstvwxyz]{26}$",
+      "description": "The Entitlement's id, as FS04-073's list and the signed entitlement record carry it. One line per Entitlement: no two lines of a file share it."
+    },
+    "lane": {
+      "type": "string",
+      "enum": [
+        "project",
+        "portfolio",
+        "pass"
+      ],
+      "description": "What was bought: `project` (a Project licence, which covers one repository), `pass` (a Pass) or `portfolio` (a Portfolio, not sold yet). The lanes the platform's record admits. The `donation` lane of `entitlement-record.v1` is not among them: the direct donation route was dropped before it opened and no Donation Entitlement is issued (ops decisions D91 item 3 and D93 item 1)."
+    },
+    "repoNodeId": {
+      "type": "string",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/none"
+        },
+        {
+          "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_-]{3,127}|MDEwOlJlcG9zaXRvcnk[A-Za-z0-9+/=]{1,96})$"
+        }
+      ],
+      "description": "The GitHub node id of the repository a `project` row covers, in either form GitHub has issued (the current `R_` form, or the legacy base64 form beginning `MDEwOlJlcG9zaXRvcnk`); it is the key every act and the coverage question use (FS02-017). Empty on a `pass` and a `portfolio` row, which name no repository. It never begins with `-`, `_`, `+` or `=`, which no repository's id does."
+    },
+    "repoNameWithOwner": {
+      "type": "string",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/none"
+        },
+        {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9._-]{1,100}$"
+        }
+      ],
+      "description": "The repository's `owner/name` as the registry lists it when the file is made (FS04-073's dated note of 2026-10-16), beside its id so that a reader need not look it up. A finding aid only: `repoNodeId` is the key, and a renamed repository keeps its id. Empty where the row names no repository, and where the registry holds no row for the id. The owner is GitHub's login as GitHub serves it: 1 to 39 letters, digits and hyphens, never beginning with a hyphen. A double or a trailing hyphen is admitted: GitHub refuses both in a login chosen today, and still serves older logins that carry them."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "active",
+        "grace",
+        "lapsed",
+        "suspended",
+        "revoked"
+      ],
+      "description": "The Entitlement's state in the dashboard's words (FS04-024; FS04-073's `status`): `pending`, a purchase not completed yet (`pendingSubstate` says how far it has got); `active`, the term is running; `grace`, the term ended with no settled renewal and its grace window runs, to `graceEndsAt` (COM-042); `lapsed`, the term and any grace window have ended, or the purchase ended unpaid before any term started (its invoice lapsed unpaid, or its card checkout was cancelled before any payment); `suspended`, a chargeback is pending (COM-024); `revoked`, refunded or a chargeback upheld, void from the start. These are not the published record's statuses: `entitlement-record.v1` publishes `active`, `suspended` and `void`, and a reader derives grace and lapse from its dates."
+    },
+    "pendingSubstate": {
+      "type": "string",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/none"
+        },
+        {
+          "enum": [
+            "awaiting-payment",
+            "provisional",
+            "held",
+            "gift-pending"
+          ]
+        }
+      ],
+      "description": "How far a `pending` purchase has got, as the buyer is shown it (FS05-050): `awaiting-payment`, the card checkout is not paid yet; `provisional`, an invoice is issued and not paid yet; `held`, the purchase is under review, one word for every kind of hold (FS05-035); `gift-pending`, a gift awaiting its recipient. Empty on every other status, and on a `pending` row that records none."
+    },
+    "termStart": {
+      "type": "string",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/none"
+        },
+        {
+          "$ref": "#/$defs/day"
+        }
+      ],
+      "description": "The first day of the paid term, `YYYY-MM-DD` (FS04-073's `term.start`). Empty exactly when `termEnd` is: a term is both of its dates or none. A row with no term is `pending`, `revoked` (a refund ended a held purchase before any term started) or `lapsed` (the purchase ended unpaid before any term started: its invoice lapsed unpaid, or its card checkout was cancelled before any payment); every `active`, `grace` and `suspended` row has one."
+    },
+    "termEnd": {
+      "type": "string",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/none"
+        },
+        {
+          "$ref": "#/$defs/day"
+        }
+      ],
+      "description": "The recorded end of the paid term, `YYYY-MM-DD` (FS04-073's `term.end`). Of a `grace` or `lapsed` row, every part of the software made public on or before this day stays covered permanently (D12 as read by ops decision D50). Empty exactly when `termStart` is."
+    },
+    "graceEndsAt": {
+      "type": "string",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/none"
+        },
+        {
+          "$ref": "#/$defs/day"
+        }
+      ],
+      "description": "The last day of the term's grace window, `YYYY-MM-DD`, where the record holds one (FS04-073's `graceEndsAt`): a term that ends with no settled renewal has 30 days of grace (COM-042). Empty where none is recorded."
+    },
+    "autoRenew": {
+      "type": "string",
+      "enum": [
+        "true",
+        "false"
+      ],
+      "description": "`true` where the record says the term renews at its end, and `false` where it says it does not (FS04-063's cancel turns it off)."
+    },
+    "scheduleVersion": {
+      "type": "string",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/none"
+        },
+        {
+          "pattern": "^v[0-9]+(\\.[0-9]+)?$"
+        }
+      ],
+      "description": "The version of the published Schedule the term was priced under (`v1`), never a figure (ops decision D11). Empty on a row that records none."
+    },
+    "band": {
+      "type": "string",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/none"
+        },
+        {
+          "pattern": "^[0-9A-Za-z][0-9A-Za-z+-]{0,31}$"
+        }
+      ],
+      "description": "The size band the organisation self-certified for the term, as the published Schedule writes its token (`10-50M`): no currency and no price. Empty on a row that records none."
+    },
+    "sandbox": {
+      "type": "string",
+      "enum": [
+        "true",
+        "false"
+      ],
+      "description": "`true` on a test-mode Entitlement of a sandbox rail: nothing about it is a real transaction, and it never enters a production registry, ledger or certificate log (FS04-069). `false` on every other row."
+    },
+    "none": {
+      "const": "",
+      "description": "An empty field: a value the row does not have."
+    },
+    "day": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+      "description": "A calendar day, `YYYY-MM-DD`, as the platform's record writes it. The pattern holds the form for a validator that takes `format` as an annotation, as draft 2020-12 does by default; `format` adds the calendar (no 30 February) where it is asserted."
+    }
+  }
+}
