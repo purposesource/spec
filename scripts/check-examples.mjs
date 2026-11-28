@@ -493,6 +493,45 @@ holdToPlants('ct-segment.v1.json', {
   ],
 });
 
+/* publish-log.v1 1.3.0: a batch whose every write is a person's path, or whose run only deleted one, names no path and counts
+   instead. Its `paths` may be empty only beside a count above zero, so a batch that names nothing and counts nothing, which would
+   record a run that did nothing, is still refused, while a batch that names even one path needs no count. The plants edit the
+   count-only example: its first batch names two paths, its second wrote one person's path and names none, its third only deleted
+   three. */
+const countOnlyLog = readJson(join(EXAMPLE_DIR, 'publish-log.v1.count-only.example.json'));
+/** The count-only example's batch that names paths, where the rule for an empty batch does not apply. */
+const namesPaths = (d) => d.batches[0];
+/** The count-only example's batch whose one write was a person's path. */
+const wroteUnlisted = (d) => d.batches[1];
+/** The count-only example's batch whose run only deleted. */
+const onlyDeleted = (d) => d.batches[2];
+/** The batch that names paths, cut to the one path a run wrote when only the counter moved, its two counts zero. */
+const namesOnePath = (d) => {
+  const batch = namesPaths(d);
+  batch.paths = ['/stats.json'];
+  batch.etags = { '/stats.json': batch.etags['/stats.json'] };
+  batch.unlistedPaths = 0;
+  batch.deletedUnlistedPaths = 0;
+  return batch;
+};
+holdToPlants('publish-log.v1.json', {
+  refuse: [
+    ['a batch that names no path and counts nothing', edit(countOnlyLog, (d) => { wroteUnlisted(d).unlistedPaths = 0; })],
+    ['a batch that names no path and states no count', edit(countOnlyLog, (d) => { strip(wroteUnlisted(d), ['unlistedPaths', 'deletedUnlistedPaths']); })],
+    ['a delete-only batch whose deletions count zero', edit(countOnlyLog, (d) => { onlyDeleted(d).deletedUnlistedPaths = 0; })],
+    ['a negative deletion count on a batch that names paths', edit(countOnlyLog, (d) => { namesPaths(d).deletedUnlistedPaths = -1; })],
+    ['a deletion count that is not a whole number', edit(countOnlyLog, (d) => { namesPaths(d).deletedUnlistedPaths = 1.5; })],
+  ],
+  admit: [
+    ['the count-only example as it stands', countOnlyLog],
+    ['a delete-only batch that leaves `unlistedPaths` out', edit(countOnlyLog, (d) => { delete onlyDeleted(d).unlistedPaths; })],
+    ['a batch that names no path and leaves `deletedUnlistedPaths` out', edit(countOnlyLog, (d) => { delete wroteUnlisted(d).deletedUnlistedPaths; })],
+    ['a batch that names one path and counts zero twice', edit(countOnlyLog, namesOnePath)],
+    ['a batch that names one path and states no count', edit(countOnlyLog, (d) => { strip(namesOnePath(d), ['unlistedPaths', 'deletedUnlistedPaths']); })],
+    ['batches that name paths and count nothing, without either count (the main example as it stands)', readJson(join(EXAMPLE_DIR, 'publish-log.v1.example.json'))],
+  ],
+});
+
 fail(
   problems,
   `${checked} examples validate against their schemas (${further} of them further examples of a schema's shape); ` +

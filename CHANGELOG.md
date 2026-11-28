@@ -4789,6 +4789,52 @@ gate are unchanged. The API description's copy of the example moved with it (`ed
   separate authority, and policy rule 3 gives an additive change its own minor. Authority:
   FS-10 FS10-011 steps 3 and 4, and ops decision D35 of 2026-09-10.
 
+### 1.3.0 — unreleased (2026-11-28)
+
+- Additive. A batch may name no path and count instead. `paths` loses its `minItems: 1`, and
+  `$defs.batch` gains an `if`/`then`: a batch whose `paths` is empty states `unlistedPaths` or
+  the new `deletedUnlistedPaths` above zero. A batch that names nothing and counts nothing is
+  refused as before, so an empty batch still never records a run that did nothing, and a batch
+  that names a path reads exactly as it did.
+- WHY. 1.1.0 took a person's certificate verify record out of `paths` and counted it, and
+  `paths` kept at least one entry, so a run whose every write was such a path had no truthful
+  batch. Naming the path breaks FS08-061; an empty `paths` broke `minItems`; appending no batch
+  leaves a publication the log does not record. The case is not rare. A release that changes
+  only the certificate record's body can write the records and nothing else, which on a plane
+  whose certificates are all a person's is a run of unlisted writes alone; and the P-M3
+  producer writes a person's share card and a contributor page's paths on runs of their own
+  (this entry's fourth item). Until now that producer appended no batch for such a run and kept
+  the count on its own run record. The orchestrator's word of 2026-11-25T13:56Z settled the
+  shape: an empty `paths` with an explicit count.
+- `$defs.batch.deletedUnlistedPaths`, an integer of at least zero: how many of a person's paths
+  the run DELETED from the plane — a contributor page's document, files or login alias, and a
+  person's share card — counted and never named (ops decision D82's dated note of 2026-10-13,
+  which names the member and defers it to this minor). A run that only deleted appends a batch
+  whose `paths` is empty and whose deletions are counted here. Optional; absent on a batch
+  written before 1.3.0 and read as zero. It joins this minor rather than taking its own because
+  the two are one rule for one producer: a delete-only batch is itself a batch that names
+  nothing, and the producer adopts both at once, when the contract it carries admits a batch
+  that names nothing and counts a deletion.
+- Description only: `paths`' exception and `unlistedPaths` name every path of a person that the
+  P-M3 producer counts and never names — beside the certificate verify record of 1.1.0, a
+  person's share card under `/cards/` and every contributor-page path (`/p/{pid}.json`, the
+  page's files under `/p/{pid}/`, `/u/k/{addressMac}.json`). `contributor-page.v1` and
+  `contributor-page-alias.v1` already describe their paths as counted here and never named;
+  this file's own words had stayed at 1.1.0's one kind of path. The P-M2 builder writes none of
+  these, so nothing it writes moves.
+- The envelope's description, `batches` and `etags` say the same in a clause each: the P-M3
+  producer appends a batch for a run that wrote a path or deleted one of a person's; a build
+  that wrote nothing and deleted nothing appends nothing; and a batch whose `paths` is empty has
+  empty `etags`.
+- `examples/publish-log.v1.count-only.example.json` shows the three shapes side by side — a
+  batch that names paths and counts one, one whose only write was a person's path, and one whose
+  run only deleted. `check:examples` holds the rule to planted documents edited from it: a batch
+  that names nothing and counts nothing, or states no count, and a delete-only batch counting
+  zero, are refused with and without `format`; leaving out the count that is not above zero, a
+  batch that names one path and counts nothing, with both counts zero or left out, and the main
+  example as it stands, are admitted. Authority: the orchestrator's word of 2026-11-25T13:56Z on
+  this case, FS08-061, and ops decision D82's dated note of 2026-10-13.
+
 ## contributor-page-settings.v1.json
 
 ### 1.0.0 — unreleased (2026-10-06; ops decision D116 and its dated notes of ~09:40Z and ~11:50Z)
