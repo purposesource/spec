@@ -1,0 +1,560 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "components": [
+    {
+      "type": "application",
+      "bom-ref": "ent_01jyc4h8r2m6p9t3w5x7z0b2d4",
+      "group": "example-maintainers",
+      "name": "cell-renderer",
+      "licenses": [
+        {
+          "expression": "LicenseRef-PurposeSource-1.0"
+        }
+      ],
+      "purl": "pkg:github/example-maintainers/cell-renderer",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/example-maintainers/cell-renderer"
+        }
+      ],
+      "properties": [
+        {
+          "name": "purposesource:entId",
+          "value": "ent_01jyc4h8r2m6p9t3w5x7z0b2d4"
+        },
+        {
+          "name": "purposesource:lane",
+          "value": "project"
+        },
+        {
+          "name": "purposesource:repoNodeId",
+          "value": "R_kgDOSMPL0003"
+        },
+        {
+          "name": "purposesource:repoNameWithOwner",
+          "value": "example-maintainers/cell-renderer"
+        },
+        {
+          "name": "purposesource:status",
+          "value": "pending"
+        },
+        {
+          "name": "purposesource:pendingSubstate",
+          "value": "awaiting-payment"
+        },
+        {
+          "name": "purposesource:termStart",
+          "value": ""
+        },
+        {
+          "name": "purposesource:termEnd",
+          "value": ""
+        },
+        {
+          "name": "purposesource:graceEndsAt",
+          "value": ""
+        },
+        {
+          "name": "purposesource:autoRenew",
+          "value": "true"
+        },
+        {
+          "name": "purposesource:scheduleVersion",
+          "value": "v1"
+        },
+        {
+          "name": "purposesource:band",
+          "value": "1-5B"
+        },
+        {
+          "name": "purposesource:sandbox",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "ent_01jyc5n2v7q1s4w8y0c3e6g9j2",
+      "name": "ent_01jyc5n2v7q1s4w8y0c3e6g9j2",
+      "licenses": [
+        {
+          "expression": "LicenseRef-PurposeSource-1.0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "purposesource:entId",
+          "value": "ent_01jyc5n2v7q1s4w8y0c3e6g9j2"
+        },
+        {
+          "name": "purposesource:lane",
+          "value": "pass"
+        },
+        {
+          "name": "purposesource:repoNodeId",
+          "value": ""
+        },
+        {
+          "name": "purposesource:repoNameWithOwner",
+          "value": ""
+        },
+        {
+          "name": "purposesource:status",
+          "value": "lapsed"
+        },
+        {
+          "name": "purposesource:pendingSubstate",
+          "value": ""
+        },
+        {
+          "name": "purposesource:termStart",
+          "value": ""
+        },
+        {
+          "name": "purposesource:termEnd",
+          "value": ""
+        },
+        {
+          "name": "purposesource:graceEndsAt",
+          "value": ""
+        },
+        {
+          "name": "purposesource:autoRenew",
+          "value": "false"
+        },
+        {
+          "name": "purposesource:scheduleVersion",
+          "value": "v1"
+        },
+        {
+          "name": "purposesource:band",
+          "value": "1-5B"
+        },
+        {
+          "name": "purposesource:sandbox",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "ent_01jyc6t5x9b3d7f1h4k8m2p5r8",
+      "name": "R_kgDOSMPL0004",
+      "licenses": [
+        {
+          "expression": "LicenseRef-PurposeSource-1.0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "purposesource:entId",
+          "value": "ent_01jyc6t5x9b3d7f1h4k8m2p5r8"
+        },
+        {
+          "name": "purposesource:lane",
+          "value": "project"
+        },
+        {
+          "name": "purposesource:repoNodeId",
+          "value": "R_kgDOSMPL0004"
+        },
+        {
+          "name": "purposesource:repoNameWithOwner",
+          "value": ""
+        },
+        {
+          "name": "purposesource:status",
+          "value": "revoked"
+        },
+        {
+          "name": "purposesource:pendingSubstate",
+          "value": ""
+        },
+        {
+          "name": "purposesource:termStart",
+          "value": ""
+        },
+        {
+          "name": "purposesource:termEnd",
+          "value": ""
+        },
+        {
+          "name": "purposesource:graceEndsAt",
+          "value": ""
+        },
+        {
+          "name": "purposesource:autoRenew",
+          "value": "false"
+        },
+        {
+          "name": "purposesource:scheduleVersion",
+          "value": "v1"
+        },
+        {
+          "name": "purposesource:band",
+          "value": "1-5B"
+        },
+        {
+          "name": "purposesource:sandbox",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "ent_01jw2a3b4c5d6e7f8g9h0j1k2m",
+      "group": "example-maintainers",
+      "name": "sheet-diff",
+      "licenses": [
+        {
+          "expression": "LicenseRef-PurposeSource-1.0"
+        }
+      ],
+      "purl": "pkg:github/example-maintainers/sheet-diff",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/example-maintainers/sheet-diff"
+        }
+      ],
+      "properties": [
+        {
+          "name": "purposesource:entId",
+          "value": "ent_01jw2a3b4c5d6e7f8g9h0j1k2m"
+        },
+        {
+          "name": "purposesource:lane",
+          "value": "project"
+        },
+        {
+          "name": "purposesource:repoNodeId",
+          "value": "R_kgDOSMPL0005"
+        },
+        {
+          "name": "purposesource:repoNameWithOwner",
+          "value": "example-maintainers/sheet-diff"
+        },
+        {
+          "name": "purposesource:status",
+          "value": "suspended"
+        },
+        {
+          "name": "purposesource:pendingSubstate",
+          "value": ""
+        },
+        {
+          "name": "purposesource:termStart",
+          "value": "2027-09-01"
+        },
+        {
+          "name": "purposesource:termEnd",
+          "value": "2028-09-01"
+        },
+        {
+          "name": "purposesource:graceEndsAt",
+          "value": ""
+        },
+        {
+          "name": "purposesource:autoRenew",
+          "value": "true"
+        },
+        {
+          "name": "purposesource:scheduleVersion",
+          "value": "v1"
+        },
+        {
+          "name": "purposesource:band",
+          "value": "1-5B"
+        },
+        {
+          "name": "purposesource:sandbox",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "ent_01jtz8x6v4s2q0n8k6h4f2d0b8",
+      "group": "example-maintainers",
+      "name": "formula-engine",
+      "licenses": [
+        {
+          "expression": "LicenseRef-PurposeSource-1.0"
+        }
+      ],
+      "purl": "pkg:github/example-maintainers/formula-engine",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/example-maintainers/formula-engine"
+        }
+      ],
+      "properties": [
+        {
+          "name": "purposesource:entId",
+          "value": "ent_01jtz8x6v4s2q0n8k6h4f2d0b8"
+        },
+        {
+          "name": "purposesource:lane",
+          "value": "project"
+        },
+        {
+          "name": "purposesource:repoNodeId",
+          "value": "R_kgDOSMPL0001"
+        },
+        {
+          "name": "purposesource:repoNameWithOwner",
+          "value": "example-maintainers/formula-engine"
+        },
+        {
+          "name": "purposesource:status",
+          "value": "active"
+        },
+        {
+          "name": "purposesource:pendingSubstate",
+          "value": ""
+        },
+        {
+          "name": "purposesource:termStart",
+          "value": "2027-06-01"
+        },
+        {
+          "name": "purposesource:termEnd",
+          "value": "2028-06-01"
+        },
+        {
+          "name": "purposesource:graceEndsAt",
+          "value": ""
+        },
+        {
+          "name": "purposesource:autoRenew",
+          "value": "true"
+        },
+        {
+          "name": "purposesource:scheduleVersion",
+          "value": "v1"
+        },
+        {
+          "name": "purposesource:band",
+          "value": "1-5B"
+        },
+        {
+          "name": "purposesource:sandbox",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "ent_01jpk3m5n7q9s1t3v5w7x9y1z3",
+      "name": "ent_01jpk3m5n7q9s1t3v5w7x9y1z3",
+      "licenses": [
+        {
+          "expression": "LicenseRef-PurposeSource-1.0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "purposesource:entId",
+          "value": "ent_01jpk3m5n7q9s1t3v5w7x9y1z3"
+        },
+        {
+          "name": "purposesource:lane",
+          "value": "pass"
+        },
+        {
+          "name": "purposesource:repoNodeId",
+          "value": ""
+        },
+        {
+          "name": "purposesource:repoNameWithOwner",
+          "value": ""
+        },
+        {
+          "name": "purposesource:status",
+          "value": "active"
+        },
+        {
+          "name": "purposesource:pendingSubstate",
+          "value": ""
+        },
+        {
+          "name": "purposesource:termStart",
+          "value": "2027-03-15"
+        },
+        {
+          "name": "purposesource:termEnd",
+          "value": "2028-03-15"
+        },
+        {
+          "name": "purposesource:graceEndsAt",
+          "value": ""
+        },
+        {
+          "name": "purposesource:autoRenew",
+          "value": "true"
+        },
+        {
+          "name": "purposesource:scheduleVersion",
+          "value": "v1"
+        },
+        {
+          "name": "purposesource:band",
+          "value": "1-5B"
+        },
+        {
+          "name": "purposesource:sandbox",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "ent_01jd5f7h9k1m3n5p7q9r1s3t5v",
+      "group": "example-maintainers",
+      "name": "pivot-tables",
+      "licenses": [
+        {
+          "expression": "LicenseRef-PurposeSource-1.0"
+        }
+      ],
+      "purl": "pkg:github/example-maintainers/pivot-tables",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/example-maintainers/pivot-tables"
+        }
+      ],
+      "properties": [
+        {
+          "name": "purposesource:entId",
+          "value": "ent_01jd5f7h9k1m3n5p7q9r1s3t5v"
+        },
+        {
+          "name": "purposesource:lane",
+          "value": "project"
+        },
+        {
+          "name": "purposesource:repoNodeId",
+          "value": "R_kgDOSMPL0002"
+        },
+        {
+          "name": "purposesource:repoNameWithOwner",
+          "value": "example-maintainers/pivot-tables"
+        },
+        {
+          "name": "purposesource:status",
+          "value": "grace"
+        },
+        {
+          "name": "purposesource:pendingSubstate",
+          "value": ""
+        },
+        {
+          "name": "purposesource:termStart",
+          "value": "2026-11-20"
+        },
+        {
+          "name": "purposesource:termEnd",
+          "value": "2027-11-20"
+        },
+        {
+          "name": "purposesource:graceEndsAt",
+          "value": "2027-12-20"
+        },
+        {
+          "name": "purposesource:autoRenew",
+          "value": "true"
+        },
+        {
+          "name": "purposesource:scheduleVersion",
+          "value": "v1"
+        },
+        {
+          "name": "purposesource:band",
+          "value": "500M-1B"
+        },
+        {
+          "name": "purposesource:sandbox",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "ent_01jbx2z4c6e8g0j2m4p6r8t0w2",
+      "group": "example-maintainers",
+      "name": "legacy-charts",
+      "licenses": [
+        {
+          "expression": "LicenseRef-PurposeSource-1.0"
+        }
+      ],
+      "purl": "pkg:github/example-maintainers/legacy-charts",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/example-maintainers/legacy-charts"
+        }
+      ],
+      "properties": [
+        {
+          "name": "purposesource:entId",
+          "value": "ent_01jbx2z4c6e8g0j2m4p6r8t0w2"
+        },
+        {
+          "name": "purposesource:lane",
+          "value": "project"
+        },
+        {
+          "name": "purposesource:repoNodeId",
+          "value": "MDEwOlJlcG9zaXRvcnkxMjM0NTY3ODk="
+        },
+        {
+          "name": "purposesource:repoNameWithOwner",
+          "value": "example-maintainers/legacy-charts"
+        },
+        {
+          "name": "purposesource:status",
+          "value": "lapsed"
+        },
+        {
+          "name": "purposesource:pendingSubstate",
+          "value": ""
+        },
+        {
+          "name": "purposesource:termStart",
+          "value": "2026-11-02"
+        },
+        {
+          "name": "purposesource:termEnd",
+          "value": "2027-11-02"
+        },
+        {
+          "name": "purposesource:graceEndsAt",
+          "value": "2027-12-02"
+        },
+        {
+          "name": "purposesource:autoRenew",
+          "value": "false"
+        },
+        {
+          "name": "purposesource:scheduleVersion",
+          "value": "v1"
+        },
+        {
+          "name": "purposesource:band",
+          "value": "500M-1B"
+        },
+        {
+          "name": "purposesource:sandbox",
+          "value": "false"
+        }
+      ]
+    }
+  ]
+}

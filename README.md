@@ -17,7 +17,7 @@ a procurement reviewer can consume all of it the way they consume a static file.
 
 | Directory | Contents |
 |---|---|
-| `schemas/` | 46 JSON Schemas (draft 2020-12): one per published artifact class, `contributor-page-settings.v1` for a person's private page settings, `consent-campaign.v1` for a repository's consent campaign as its administrators read it, `consent-request.v1` for a consent campaign as one of its contributors reads it, `vesting-snapshot.v1` for the signed record of an ended term that an organisation keeps, `org-webhook-event.v1` for the body of a signed delivery to an organisation, and `purpose-licenses.v1` for one line of an organisation's own compliance export, all six never published. Each is self-contained: one download validates on its own — which is why a shared enum is copied into each schema that needs it and `check:menu` asserts the copies are identical. |
+| `schemas/` | 47 JSON Schemas (draft 2020-12): one per published artifact class, `contributor-page-settings.v1` for a person's private page settings, `consent-campaign.v1` for a repository's consent campaign as its administrators read it, `consent-request.v1` for a consent campaign as one of its contributors reads it, `vesting-snapshot.v1` for the signed record of an ended term that an organisation keeps, `org-webhook-event.v1` for the body of a signed delivery to an organisation, `purpose-licenses.v1` for one line of an organisation's own compliance export, and `purpose-licenses-cyclonedx.v1` for the same export's lines as a CycloneDX file, all seven never published. Each is self-contained: one download validates on its own — which is why a shared enum is copied into each schema that needs it and `check:menu` asserts the copies are identical. |
 | `openapi/` | `edge-public.v1.yaml` — every public read route, with realistic examples per response and a phase marker per operation. |
 | `coverage/` | `cov-v1.ts`, the published coverage function, with its vectors (`vectors.json`) and its test suite. Zero dependencies. |
 | `examples/` | One valid instance per schema. These are the fixtures the other repositories build against — and in four cases, `category-menu.v1.example.json`, `claim-kit.v1.example.json`, `link-platforms.v1.example.json` and `contributor-page-about.v1.example.json` (our versioned words for the contributor page's about block), the example IS the published document, byte for byte. Beside them, eight golden files the implementations run: `link-rules.v1.golden.json` (the contributor page's link cases, hostile ones included), `contributor-page-contrast.v1.golden.json` (the page's theme table: the colour presets, print rows, status chips and covers with their WCAG figures, read as data by both implementations), `contributor-page-accent.v1.golden.json` (the accent guard's vectors), `contributor-page-ground.v1.golden.json` (the ground guard's vectors, every preset's palette and the builder's document themes), `contributor-page-preview.v1.golden.json` (worked preview-hash vectors), `contributor-page-alias.v1.golden.json` (worked login-address MACs under a published test key) `contributor-page-build.v1.golden.json` (the builder's vectors for keeping a hidden login off the repository list, for the about block it writes, for the cards' choices it resolves, for the listings' choices it writes where they differ from their defaults, for the support buttons' place, which it writes only where they stand with the name, for the certificates it lists, only valid ones and of nested periods only the containing one, for the one display every link of a page shows, and for when a new certificate starts On my page by the page's own setting) and `contributor-page-about.v1.golden.json` (the about block's proof sentence, invite and whole blocks, composed from a page's sections). |
@@ -43,7 +43,9 @@ designation makes 100 and derives its slug list, every contributors' summary kee
 5 and the published rounding, every monthly summary's totals make 100 per designation, and the
 two designation contracts refuse what would name a person or breach the floor; the compliance
 export's examples keep the file's form, one line per Entitlement and the Licences page's order, and
-its contract refuses what a line must never hold; the contributor
+its contract refuses what a line must never hold; the SBOM-compatible listing's examples are
+those lines, one CycloneDX component each, and its profile refuses what the file must never hold;
+the contributor
 page's link table keeps its rules and gives every golden link answer; the page contracts meet the
 theme table's contrast figures, recompute the accent guard's cases and their preview hashes, carry no points, money or GitHub id, and refuse
 what the design rules out; the coverage
@@ -77,6 +79,8 @@ npm run check:transfers         # the month's transfers record: its link to the 
                                 #   what a cost-support document's own transfer rows may state (1.6.0)
 npm run check:purpose-licenses  # the compliance export: the header is the schema's columns; the file's
                                 #   form, one line per Entitlement, the page's order; refusals
+npm run check:purpose-licenses-cyclonedx  # the SBOM-compatible listing: the CSV's columns, one
+                                #   component per CSV line in its order, the file's form; refusals
 npm run check:consultations     # the advisory votes' two contracts: the relations their descriptions
                                 #   promise, the floor of 5, and the refusals
 npm run check:jwks              # the key set's one contract in two places (schema, API description), its
@@ -126,11 +130,12 @@ needs a toolchain is not really published.
 | `entitlement-record.v1.json` | decoded payload of `/entitlements/{co_ulid}.jws` | first public version |
 | `covered-organisations.v1.json` | `/entitlements/covered-organisations.json` — one line per organisation holding an Entitlement term, named only where it asked to be (ops decision D44) | first public version |
 | `purpose-licenses.v1.json` | never published: one line of `purpose-licenses.csv`, the compliance export an organisation downloads from its own dashboard (`GET /v1/orgs/{co_id}/exports/purpose-licenses.csv`) — one line per Entitlement its Licences page lists (FS-04 FS04-067); the example is a CSV file | P-M4 (never published) |
+| `purpose-licenses-cyclonedx.v1.json` | never published: the SBOM-compatible listing an organisation downloads from its own dashboard (`GET /v1/orgs/{co_id}/exports/sbom`) — the lines of `purpose-licenses.csv` as a CycloneDX 1.6 JSON file, one component per line (FS-04 FS04-067); the example is the CSV example's lines | P-M4 (never published) |
 | `certificate.v1.json` | the certificate JWS payload profile | first public version |
 | `certificate-record.v1.json` | `/certs/{cert_id}.json` | first public version |
 | `certificate-policy.v1.json` | `/certs/policy/latest.json` | first public version |
 | `claim-kit.v1.json` | `kits/kit-{version}.json` here, published at `/kits/{version}.json` — the example is the published document; the shape of ops decision D44 since 1.1.0 (lines, templates, badge, pledge); since 1.2.0 an optional contributor variant with the words a contributor certificate prints, and since 1.3.0 in two word sets, the contributor words and the volunteer words that a certificate's `volunteer` member chooses (ops decision D181), each with a share sentence: kit-1 carries it since 2026-10-23 | first public version |
-| `ct-segment.v1.json` | `/ct/{n}.json`, `/ct/latest.json` — since 1.4.0 the entry kind `record`, at most one per `issue` entry, whose `ts` is the instant a waiver starts to cover | first public version |
+| `ct-segment.v1.json` | `/ct/{n}.json`, `/ct/latest.json` — since 1.4.0 the entry kind `record`, at most one per `issue` entry, whose `ts` is the instant a waiver starts to cover; since 1.5.0 the compromise annotation, a `status` entry naming the compromised key in `compromisedKid` | first public version |
 | `ct-checkpoint.v1.json` | payload published at `/ct/checkpoint-latest.json` | first public version |
 | `jwks.v1.json` | `/jwks.json` and `/sandbox/jwks.json` — the signing key set, each key with its status (active, retired, compromised, or pending: published before its cut-over and accepted for nothing) and validity window, and on a compromised key the paths of the incident lists that name it; the API description's `Jwks` component as one file, with the verdict a verifier gives against it | first public version (the sandbox set with the sandbox tenant) |
 | `key-incidents.v1.json` | `/ct/incident-{date}.json` — the list a key's compromise publishes: the keys, their exposure windows and the log entries found forged | P-M3 producer, when a key is compromised |
@@ -209,6 +214,14 @@ Entitlement its Licences page lists, in the page's order, with the columns of th
 amount, invoice, payer, person or coverage answer. The file is never published. Its schema describes
 one line, as the record a CSV reader makes of it, and names the header in `x-psn.csvHeader`; the file
 is a register extract, and the proof of coverage stays the signed entitlement record.
+
+The `purpose-licenses-cyclonedx.v1` row (2026-11-24; FS-04 FS04-067) is the export's other file, the
+SBOM-compatible listing: the same lines, from the same read, as a CycloneDX 1.6 JSON file a software
+composition or compliance tool reads, one component per line in the CSV's order. A component carries
+the licence expression `LicenseRef-PurposeSource-1.0`, the repository's package URL and address where
+the line names it by name, and the line's own thirteen fields as its properties, each held to its
+column's rule in `purpose-licenses.v1`; it holds no amount, invoice, payer, person or coverage answer,
+and no timestamp. The file is never published.
 
 The `recipient-list.v1` and `recipient-lists.v1` rows (FS-00 §6.2's dated note of 2026-10-01)
 publish the Recipient List the way the allocation key is published: each released version is

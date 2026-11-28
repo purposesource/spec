@@ -31,10 +31,12 @@
  *   `lapsed-in-grace` as a status; the two stored holds a buyer is never shown, and a sub-state outside `pending`; a
  *   Project with no repository, a Pass or a Portfolio naming one, and a name without its id; a term with one date, an
  *   `active`, `grace` or `suspended` row with none, and a day in any other form; a field a spreadsheet would read as a
- *   formula (`=`, `+`, `-` or `@` first); a band with a currency; and a boolean in any spelling but `true` and `false`.
+ *   formula (`=`, `+`, `-` or `@` first); an owner beginning with a hyphen or longer than 39 characters; a band with a
+ *   currency; and a boolean in any spelling but `true` and `false`.
  *   It still admits what a real Licences page holds: a pending purchase with and without a sub-state, a refunded or a
  *   lapsed purchase with no term, a revoked and a suspended term, a grace window not recorded, a Project the registry
- *   no longer lists, a legacy repository id, a Portfolio, a term with no Schedule version and no band, and a test-mode
+ *   no longer lists, a legacy repository id, an owner with a double or a trailing hyphen (older GitHub logins carry
+ *   both) and one of 39 characters, a Portfolio, a term with no Schedule version and no band, and a test-mode
  *   Entitlement. Each refusal and admission holds twice: where `format` is asserted, and where it is an annotation, as
  *   draft 2020-12 has it by default, except 30 February, which only an asserted `format` can see.
  *
@@ -244,6 +246,8 @@ const mustRefuse = [
     [`a Schedule version beginning \`${lead}\``, project((r) => { r.scheduleVersion = `${lead}v1`; })],
   ]),
   ['a repository id beginning `_`', project((r) => { r.repoNodeId = '_kgDOSMPL0001'; })],
+  ['an owner beginning with a hyphen', project((r) => { r.repoNameWithOwner = '-octo/x'; })],
+  ['an owner of 40 characters', project((r) => { r.repoNameWithOwner = `${'o'.repeat(40)}/x`; })],
   ['an Entitlement id in capitals', project((r) => { r.entId = r.entId.toUpperCase(); })],
   ['an organisation\'s id in place of the Entitlement\'s', project((r) => { r.entId = r.entId.replace(/^ent_/, 'co_'); })],
   ['a band with a currency', project((r) => { r.band = 'CHF 1-5B'; })],
@@ -276,6 +280,9 @@ const mustAdmit = [
   ['a grace row whose grace end is not recorded', project((r) => { r.status = 'grace'; })],
   ['a Project the registry no longer lists', project((r) => { r.repoNameWithOwner = ''; })],
   ['a legacy repository id', project((r) => { r.repoNodeId = 'MDEwOlJlcG9zaXRvcnkxMjM0NTY3ODk='; })],
+  ['an owner with a double hyphen, as older GitHub logins have', project((r) => { r.repoNameWithOwner = 'octo--org/x'; })],
+  ['an owner with a trailing hyphen, as older GitHub logins have', project((r) => { r.repoNameWithOwner = 'octo-/x'; })],
+  ['an owner of 39 characters', project((r) => { r.repoNameWithOwner = `${'o'.repeat(39)}/x`; })],
   ['a Portfolio', pass((r) => { r.lane = 'portfolio'; })],
   ['a term with no Schedule version and no band', project((r) => { r.scheduleVersion = ''; r.band = ''; })],
   ['a two-part Schedule version', project((r) => { r.scheduleVersion = 'v1.1'; })],

@@ -52,6 +52,11 @@
  * no `disburse` row is held to planted documents edited from that export into a month whose close carries
  * no payout, each refusal one row or the basis away from the admitted month.
  *
+ * A COMPROMISE ANNOTATION (added 2026-11-27: `ct-segment.v1` 1.5.0; FS-12 §9.2 step 4). The log's `status`
+ * entry carries `compromisedKid` when, and only when, it annotates an entry logged inside a compromised key's
+ * exposure window. The example shows one; that the member is refused on every other kind, beside a null `ref`
+ * and on a sandbox or malformed key id, is held to planted documents one edit away from it.
+ *
  * Run: node scripts/check-examples.mjs
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -399,6 +404,28 @@ holdToPlants('stats.v1.json', {
     ['before the launch, every counter null', edit(launched, beforeLaunch)],
     ["before the first transfer, in the fees account's currency (the main example as it stands)", launched],
     ['after the first transfer, its total in the currency of the months it adds (the further example as it stands)', afterFirst],
+  ],
+});
+
+/* ct-segment.v1 1.5.0: a `status` entry that carries `compromisedKid` is a compromise annotation (FS-12 §9.2 step 4). The member
+   is the annotation's only marker, so it must be refused on every other kind, beside a null `ref`, and on any id that is not a
+   logged key's; and the rule must be no wider than that. The plants edit the compromise example: entry 0 an `issue` entry,
+   entry 1 its annotation. */
+const compromise = readJson(join(EXAMPLE_DIR, 'ct-segment.v1.compromise.example.json'));
+const annotation = (d) => d.entries[1];
+holdToPlants('ct-segment.v1.json', {
+  refuse: [
+    ...['issue', 'revoke', 'record'].map((kind) => [`a key id on ${kind === 'issue' ? 'an' : 'a'} \`${kind}\` entry`, edit(compromise, (d) => { annotation(d).kind = kind; })]),
+    ['a key id on the `issue` entry it annotates', edit(compromise, (d) => { d.entries[0].compromisedKid = annotation(d).compromisedKid; })],
+    ['a compromise annotation that references nothing', edit(compromise, (d) => { annotation(d).ref = null; })],
+    ['a compromise annotation naming a sandbox key, whose signatures never enter the log', edit(compromise, (d) => { annotation(d).compromisedKid = 'psn-sandbox-2027-1'; })],
+    ['a compromise annotation naming no key', edit(compromise, (d) => { annotation(d).compromisedKid = null; })],
+    ['a compromise annotation naming a key by anything but its kid', edit(compromise, (d) => { annotation(d).compromisedKid = 'PSN-PROD-2027-1'; })],
+  ],
+  admit: [
+    ['a compromise annotation (the further example as it stands)', compromise],
+    ['a compromise annotation naming a dev key, as a dev plane logs', edit(compromise, (d) => { annotation(d).compromisedKid = 'psn-dev-2027-1'; })],
+    ['a `status` entry without it, any other change of status', edit(compromise, (d) => { delete annotation(d).compromisedKid; })],
   ],
 });
 
