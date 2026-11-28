@@ -291,6 +291,7 @@ const mustRefuse = [
   ['no $schema', doc((d) => { delete d.$schema; })],
   ['the $schema of CycloneDX 1.5', doc((d) => { d.$schema = 'http://cyclonedx.org/schema/bom-1.5.schema.json'; })],
   ['no components', doc((d) => { delete d.components; })],
+  ['the same component twice', doc((d) => { d.components.push(structuredClone(d.components[0])); })],
   ['a component of another type', doc((d) => { d.components[0].type = 'library'; })],
   ['a component with no bom-ref', doc((d) => { delete d.components[0]['bom-ref']; })],
   ['a bom-ref that is no Entitlement id', doc((d) => { d.components[0]['bom-ref'] = 'R_kgDOSMPL0003'; })],

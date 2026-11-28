@@ -1281,8 +1281,9 @@ value inside `v1` is not additive (versioning policy 1).*
   its members in the schema's order, indented by two spaces, ending with a line feed.
 - THE COLUMNS ARE THE CSV'S RULES. Each field is held to its column's rule, copied whole from
   `purpose-licenses.v1` into `$defs` so that the file validates on its own, and so are that
-  contract's six joining rules, read over the fields; a seventh rule holds the owner, the purl and
-  the address to the line's name. Every member the profile admits is one CycloneDX 1.6 defines, in
+  contract's six joining rules, read over the fields; a seventh rule has the owner, the purl and
+  the address stand together, exactly when the line names its repository by name; that their values
+  are that name's is the gate's to hold. Every member the profile admits is one CycloneDX 1.6 defines, in
   the form its JSON schema admits.
 - Examples: `purpose-licenses-cyclonedx.v1.example.json`, the eight lines of
   `purpose-licenses.v1.example.csv`, and `purpose-licenses-cyclonedx.v1.empty.example.json`, the
@@ -1291,7 +1292,7 @@ value inside `v1` is not additive (versioning policy 1).*
   `purpose-licenses.v1`'s, member for member, each example to its CSV twin (one component per line,
   in its order, each the line's image, and the file's form), each of those rules to planted
   profiles and files it must flag, holds the mapping's image of a repository renamed in mixed case
-  to the profile too, and proves the profile refuses what the file must never hold (57 refusals: a
+  to the profile too, and proves the profile refuses what the file must never hold (58 refusals: a
   timestamp, a supplier, an amount, a payer, a coverage answer, a licensee among them) and admits
   what a real listing holds (6 admissions), with `format` asserted and as an annotation.
 

@@ -52,6 +52,7 @@
     },
     "components": {
       "type": "array",
+      "uniqueItems": true,
       "description": "One component per line of `purpose-licenses.csv`, in that file's order: empty for an organisation with no Entitlement.",
       "items": {
         "$ref": "#/$defs/component"

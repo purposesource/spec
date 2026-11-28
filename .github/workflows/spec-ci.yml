@@ -128,6 +128,12 @@ jobs:
         # a payer, a coverage answer and a formula's first character. Each rule is proved able to fail first.
         run: npm run check:purpose-licenses
 
+      - name: The SBOM-compatible listing is the compliance export's lines, and its profile refuses what the file must never hold
+        # FS04-067: purpose-licenses-cyclonedx.v1 is purpose-licenses.csv's lines as a CycloneDX 1.6 file, one component each.
+        # The profile's column rules are the CSV contract's, the examples are their CSV twins' lines, and the profile refuses a
+        # timestamp, a payer, an amount and a coverage answer. Each rule is proved able to fail first.
+        run: npm run check:purpose-licenses-cyclonedx
+
       - name: The advisory votes' examples keep their hashes, chain and counts, and the contracts refuse what must never be published
         # PS-1777 (ops decision D143): consultation.v1's examples hash to their documents, chain version to version and keep
         # the small-count rule's arithmetic; the index agrees with them; both contracts refuse a person, a written answer, the
