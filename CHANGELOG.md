@@ -2094,7 +2094,7 @@ value inside `v1` is not additive (versioning policy 1).*
   the annotation IS a change of the entry's status, and a fifth kind would split the log's vocabulary
   from SEC-07's "annotation entries", which `revoke` and `status` already are.
 - **What it names.** A key, not an incident list: the key set marks the key `compromised` in the same
-  RB-04 step that appends the annotations, so the kid exists before them, while a list's path is the
+  RB-04 step that appends the annotations, while a list's path is the
   date its incident is recorded, in a later step. A reader goes from the kid to the key's window and
   its `psn:incidents`, and from those to the entries found forged; the annotation itself says nothing
   about which entries were forged, and every entry inside the window gets one, genuine or forged. The
