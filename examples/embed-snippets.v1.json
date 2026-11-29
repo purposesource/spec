@@ -1,13 +1,15 @@
 {
   "$comment": [
-    "The page block of the embed tools (FS04-057; ops decisions D115 and D116, slice P15; design PROFILE-PAGE-2026-10-06 §3.4 and §4.9): what a person pastes into a README or a website to show their public contributor page, handed to them by the dashboard's api (`GET /v1/me/embed`) once the page is public, and by nothing else. The api composes it in C# from the three inputs below and is held to this file member for member and character for character.",
-    "`input` is the page's permanent id, the origin the edge answers on (`apiOrigin`, where the badge is drawn) and the origin the page's addresses are on (`pageOrigin`: the public site on production, and the edge's own host elsewhere, where the edge answers every path). `page` is the answer. `stableUrl` is the page's permanent link, the address every snippet links to, so a snippet keeps working through a rename and a change of address shape (design §7.1). `badge` is the flat person badge (openapi/edge-public.v1.yaml `getContributorPageBadge`): its address, and its Markdown and HTML snippets. The badge's words are the edge's; the HTML's `alt` says what the badge says while the page is public.",
-    "The page's card snippets join this file when the cards are drawn (slice P27); until then the card addresses answer the site's generic card, and the answer offers none. Every snippet names the canonical hosts verbatim (CERT-027). A snippet changes here first, and then in the api in the same release."
+    "The page block of the embed tools (FS04-057; ops decisions D115 and D116, slice P15; design PROFILE-PAGE-2026-10-06 §3.4 and §4.9): what a person pastes into a README or a website to show their public contributor page, handed to them by the dashboard's api (`GET /v1/me/embed`) once the page is public, and by nothing else. The api composes it in C# from the four inputs below and is held to this file member for member and character for character.",
+    "`input` is the page's permanent id, the origin the edge answers on (`apiOrigin`, where the badge and the card are drawn), the origin the page's addresses are on (`pageOrigin`: the public site on production, and the edge's own host elsewhere, where the edge answers every path) and the words the page's header shows (`header`: the display name the page shows, else `@login` where the page shows the login, else `A Purpose Source contributor`, the words the edge's link preview names the page by). `page` is the answer. `stableUrl` is the page's permanent link, the address every snippet links to, so a snippet keeps working through a rename and a change of address shape (design §7.1). `badge` is the flat person badge (openapi/edge-public.v1.yaml `getContributorPageBadge`): its address, and its Markdown and HTML snippets. The badge's words are the edge's; the HTML's `alt` says what the badge says while the page is public.",
+    "`card` is the page's card (openapi/edge-public.v1.yaml `getContributorPageCard`; design §4.9): its 480×160 address, the Markdown snippet that shows it in a README, and the HTML snippet, a `<picture>` that shows the card at twice the size and its dark form under a dark colour scheme. Each `alt` names the page by its header, as the edge's link preview does (`{header} on Purpose Source — contributor page`); the Markdown's ends at `on Purpose Source`. The api offers the card snippets whenever the page is public: until index-build has copied the page's drawn card, the card addresses answer the site's generic card.",
+    "Every snippet names the canonical hosts verbatim (CERT-027). A snippet changes here first, and then in the api in the same release."
   ],
   "input": {
     "pid": "7k2m9xq4tpz3r8vd",
     "apiOrigin": "https://api.purposesource.org",
-    "pageOrigin": "https://purposesource.org"
+    "pageOrigin": "https://purposesource.org",
+    "header": "Alice Example"
   },
   "page": {
     "stableUrl": "https://purposesource.org/p/7k2m9xq4tpz3r8vd",
@@ -15,6 +17,11 @@
       "url": "https://api.purposesource.org/badge/p/7k2m9xq4tpz3r8vd.svg",
       "markdown": "[![Purpose Source](https://api.purposesource.org/badge/p/7k2m9xq4tpz3r8vd.svg)](https://purposesource.org/p/7k2m9xq4tpz3r8vd)",
       "html": "<a href=\"https://purposesource.org/p/7k2m9xq4tpz3r8vd\"><img src=\"https://api.purposesource.org/badge/p/7k2m9xq4tpz3r8vd.svg\" alt=\"Purpose Source: contributor page\" /></a>"
+    },
+    "card": {
+      "url": "https://api.purposesource.org/cards/p/7k2m9xq4tpz3r8vd.png",
+      "markdown": "[![Alice Example on Purpose Source](https://api.purposesource.org/cards/p/7k2m9xq4tpz3r8vd.png)](https://purposesource.org/p/7k2m9xq4tpz3r8vd)",
+      "html": "<a href=\"https://purposesource.org/p/7k2m9xq4tpz3r8vd\"><picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"https://api.purposesource.org/cards/p/7k2m9xq4tpz3r8vd-dark@2x.png\">\n  <img src=\"https://api.purposesource.org/cards/p/7k2m9xq4tpz3r8vd@2x.png\" width=\"480\" height=\"160\"\n       alt=\"Alice Example on Purpose Source — contributor page\" loading=\"lazy\" decoding=\"async\" referrerpolicy=\"no-referrer\">\n</picture></a>"
     }
   }
 }
