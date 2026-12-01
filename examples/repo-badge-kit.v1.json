@@ -1,7 +1,7 @@
 {
   "$comment": [
     "The badge kit of one repository (FS04-031, WEB-084; ops decision D115, slices P13b and P16a, and ops decisions D150, D151 and D154, the README card): what a repository's administrator pastes into a README, and the addresses of the repository's project cards. Two implementations compose it from the same inputs, the dashboard's api in C# and the website's registry page in JavaScript, and each is held to this file member for member and character for character, so a snippet copied from the dashboard and one copied from the repository's public page are the same text.",
-    "`input` is the repository's GitHub node id, its `owner/name`, the origin the edge answers on and the public site's origin. `kit` is the answer. `endpoint`, `markdown` and `html` are the shields.io endpoint (`/badge/{nodeId}.json`) and its two snippets. `page` is the registry page every snippet links to. `flat` and `card` are the repository's own badges (openapi/edge-public.v1.yaml `getRepositoryBadge`): the flat badge, and the 420×88 card in a light and a dark version, whose HTML is one `<picture>` that shows the dark version under `prefers-color-scheme: dark`; Markdown cannot switch, so the card's Markdown shows the light one. `projectCard` (1200×630) and `socialPreview` (1280×640, for GitHub's repository social preview) are the project cards (`getRepositoryCard`).",
+    "`input` is the repository's GitHub node id, its `owner/name`, the origin the edge answers on and the public site's origin. `kit` is the answer. `endpoint`, `markdown` and `html` are the shields.io endpoint (`/badge/{nodeId}.json`) and its two snippets. `page` is the repository's registry page. The badges' six snippets link to its badge path, `{page}/badge` (PS-3461; URS GTM-030): the same record page at an address of its own, so a badge click-through shows per path in the hosting provider's aggregate traffic figures, with no script, no cookie and nothing about the visitor. The README card's marked parts link to `page` itself. `flat` and `card` are the repository's own badges (openapi/edge-public.v1.yaml `getRepositoryBadge`): the flat badge, and the 420×88 card in a light and a dark version, whose HTML is one `<picture>` that shows the dark version under `prefers-color-scheme: dark`; Markdown cannot switch, so the card's Markdown shows the light one. `projectCard` (1200×630) and `socialPreview` (1280×640, for GitHub's repository social preview) are the project cards (`getRepositoryCard`).",
     "`readme` is the README card, `getRepositoryBadge`'s twelve card names: the two cards the adoption pull request writes into a README, `top` (440×84, for the top of a README) and `showcase` (the full card, for its License section). Each names its three icons, `mark` (Purpose Source's mark, the default), `picture` (the repository owner's GitHub picture) and `noicon`, each with its light `url` and its `darkUrl`. Its `section` is the marked part the adoption tool writes for that form, with Purpose Source's mark and the contributors' line, byte for byte, its fingerprint included, so a part pasted by hand is one the tool knows as its own and never adds a second beside. The README card needs the repository's `owner/name`, which the card's alt text names, and each implementation offers it only where the deployment's edge serves the cards.",
     "Every snippet names the canonical hosts verbatim (CERT-027). A snippet changes here first, and then in both implementations in the same release."
   ],
@@ -13,19 +13,19 @@
   },
   "kit": {
     "endpoint": "https://api.purposesource.org/badge/R_kgDOAbc123.json",
-    "markdown": "[![Purpose Source](https://img.shields.io/endpoint?url=https%3A%2F%2Fapi.purposesource.org%2Fbadge%2FR_kgDOAbc123.json)](https://purposesource.org/registry/repo/R_kgDOAbc123)",
-    "html": "<a href=\"https://purposesource.org/registry/repo/R_kgDOAbc123\"><img src=\"https://img.shields.io/endpoint?url=https%3A%2F%2Fapi.purposesource.org%2Fbadge%2FR_kgDOAbc123.json\" alt=\"Purpose Source: registered\" /></a>",
+    "markdown": "[![Purpose Source](https://img.shields.io/endpoint?url=https%3A%2F%2Fapi.purposesource.org%2Fbadge%2FR_kgDOAbc123.json)](https://purposesource.org/registry/repo/R_kgDOAbc123/badge)",
+    "html": "<a href=\"https://purposesource.org/registry/repo/R_kgDOAbc123/badge\"><img src=\"https://img.shields.io/endpoint?url=https%3A%2F%2Fapi.purposesource.org%2Fbadge%2FR_kgDOAbc123.json\" alt=\"Purpose Source: registered\" /></a>",
     "page": "https://purposesource.org/registry/repo/R_kgDOAbc123",
     "flat": {
       "url": "https://api.purposesource.org/badge/repo/R_kgDOAbc123.svg",
-      "markdown": "[![Purpose Source](https://api.purposesource.org/badge/repo/R_kgDOAbc123.svg)](https://purposesource.org/registry/repo/R_kgDOAbc123)",
-      "html": "<a href=\"https://purposesource.org/registry/repo/R_kgDOAbc123\"><img src=\"https://api.purposesource.org/badge/repo/R_kgDOAbc123.svg\" alt=\"Purpose Source: registered\" /></a>"
+      "markdown": "[![Purpose Source](https://api.purposesource.org/badge/repo/R_kgDOAbc123.svg)](https://purposesource.org/registry/repo/R_kgDOAbc123/badge)",
+      "html": "<a href=\"https://purposesource.org/registry/repo/R_kgDOAbc123/badge\"><img src=\"https://api.purposesource.org/badge/repo/R_kgDOAbc123.svg\" alt=\"Purpose Source: registered\" /></a>"
     },
     "card": {
       "url": "https://api.purposesource.org/badge/repo/R_kgDOAbc123-card.svg",
       "darkUrl": "https://api.purposesource.org/badge/repo/R_kgDOAbc123-card-dark.svg",
-      "markdown": "[![Purpose Source](https://api.purposesource.org/badge/repo/R_kgDOAbc123-card.svg)](https://purposesource.org/registry/repo/R_kgDOAbc123)",
-      "html": "<a href=\"https://purposesource.org/registry/repo/R_kgDOAbc123\"><picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"https://api.purposesource.org/badge/repo/R_kgDOAbc123-card-dark.svg\" />\n  <img src=\"https://api.purposesource.org/badge/repo/R_kgDOAbc123-card.svg\" width=\"420\" height=\"88\" alt=\"Purpose Source: registered\" />\n</picture></a>"
+      "markdown": "[![Purpose Source](https://api.purposesource.org/badge/repo/R_kgDOAbc123-card.svg)](https://purposesource.org/registry/repo/R_kgDOAbc123/badge)",
+      "html": "<a href=\"https://purposesource.org/registry/repo/R_kgDOAbc123/badge\"><picture>\n  <source media=\"(prefers-color-scheme: dark)\" srcset=\"https://api.purposesource.org/badge/repo/R_kgDOAbc123-card-dark.svg\" />\n  <img src=\"https://api.purposesource.org/badge/repo/R_kgDOAbc123-card.svg\" width=\"420\" height=\"88\" alt=\"Purpose Source: registered\" />\n</picture></a>"
     },
     "projectCard": "https://api.purposesource.org/cards/repo/R_kgDOAbc123.png",
     "socialPreview": "https://api.purposesource.org/cards/repo/R_kgDOAbc123-github.png",
