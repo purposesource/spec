@@ -1,13 +1,13 @@
 {
   "$comment": [
-    "Vectors of the contributor page's about block (1.2.0; ops decision D163; schemas/contributor-page-about.v1.json): what a renderer draws from our versioned words and the page document. The words are the texts file's at `version`, which `textsSha256` names by the SHA-256 of its bytes, so this file moves with every new version.",
+    "Vectors of the contributor page's about block (1.2.0; ops decision D163; schemas/contributor-page-about.v1.json): what a renderer draws from our versioned words and the page document. The words are the texts file's at `version`, or at the version a vector's `input.version` names: a document keeps the version it was published with (`contributor-page.v1` `about.version`), and its block is drawn with that version's words, so every version is drawn by at least one block. `textsSha256` names the texts by the SHA-256 of their bytes, so this file moves with every new version.",
     "`sentences`: the proof sentence and the invite composed from a document's sections. `input.sections` is the slice of `contributor-page.v1` `sections` the rule reads (a certificates item's `status`, the repositories section's rows, the summary's `projects`, the adopter items); `input.certificatesIssued` is the renderer's own knowledge of the plane (false on production until ops decision D160 item 8 opens certificates there). `expect.proof` and `expect.invite` are the sentences, null when left out, the invite with its link words as plain text; `expect.link` is the block's one link: the invite's words and path, `inSentence` true, or Learn more and the site's root where the invite is withheld.",
-    "`blocks`: whole blocks per variant, the heading and the paragraphs as drawn (link words as plain text), and the link. For `own`, `input.text` is the document's `about.text` and the paragraphs are the person's words, then our one line, which Learn more follows. A block whose paragraphs name the predecessor writes them on one line after a `lint` member, which is not part of the expected block: this repository's copy-lint reads its allow marker line by line.",
+    "`blocks`: whole blocks per variant, the heading and the paragraphs as drawn (link words as plain text), and the link. For `own`, `input.text` is the document's `about.text` and the paragraphs are the person's words, then our one line, which Learn more follows. A block whose paragraphs name the predecessor writes them on one line after a `lint` member, which is not part of the expected block: this repository's copy-lint reads its allow marker line by line. AB-10 is AB-9's document at version 2 of the texts (2026-12-01), whose one difference from version 1 is the heading over a person's own words.",
     "`certificatesIssued`: whether certificates are issued on each plane a document names (`contributor-page.v1` `source`), as a renderer must know it today, and so whether the invite is drawn there: on the development planes (`fixture`) yes; on production (`platform`) not until ops decision D160 item 8 opens certificates there, whose act moves this line and the renderer's together; and the public sample (`sample`), a made-up page every site build draws, production's included, follows production. A vector's `input.certificatesIssued` is one of these values.",
-    "check:contributor-page recomputes every vector with its own reading of the rule (not the renderer). The strings of `blocks` AB-1 to AB-5 and of every sentence are the ones the texts' claim check passed (design D163-ABOUT-TEXTS-2026-10-16, version 2)."
+    "check:contributor-page recomputes every vector with its own reading of the rule (not the renderer). The strings of `blocks` AB-1 to AB-5 and of every sentence are the ones the texts' claim check passed (design D163-ABOUT-TEXTS-2026-10-16, the design's version 2, which is version 1 of the texts; version 2 of the texts changes none of them)."
   ],
   "specVersion": "1.0.0",
-  "textsSha256": "02e5ea699374b25430d61fa168c8b54a1617ab3f08ba630bc38822b119ddd36d",
+  "textsSha256": "62240d3c2c44f8420f2827e2cbbe9eb273b2388e724a81af36d5ca28add319e6",
   "version": 1,
   "certificatesIssued": {
     "fixture": true,
@@ -966,6 +966,61 @@
       },
       "expect": {
         "heading": "What Purpose Source means to me",
+        "paragraphs": [
+          "Purpose Source lets my small libraries stay free for the people who need them most.\nThe fees large companies pay go further than my time could.",
+          "Purpose Source is shared software with charity built into its licence: free for personal use and smaller organisations, while the fees that large companies pay fund listed charities."
+        ],
+        "link": {
+          "words": "Learn more",
+          "path": "/",
+          "inSentence": false
+        }
+      }
+    },
+    {
+      "id": "AB-10",
+      "note": "AB-9's document at version 2 of the texts (its `about.version` 2): the same block but for the heading over the person's words, version 2's. AB-9 is the same page published under version 1, which keeps version 1's heading.",
+      "input": {
+        "variant": "own",
+        "version": 2,
+        "text": "Purpose Source lets my small libraries stay free for the people who need them most.\nThe fees large companies pay go further than my time could.",
+        "sections": [
+          {
+            "id": "summary",
+            "projects": 2
+          },
+          {
+            "id": "certificates",
+            "items": [
+              {
+                "status": "valid"
+              },
+              {
+                "status": "expired"
+              }
+            ]
+          },
+          {
+            "id": "repositories",
+            "groups": [
+              {
+                "owner": "example-org",
+                "repos": [
+                  {
+                    "name": "ledger-tools"
+                  },
+                  {
+                    "name": "tax-tables"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "certificatesIssued": true
+      },
+      "expect": {
+        "heading": "A few thoughts in my own words",
         "paragraphs": [
           "Purpose Source lets my small libraries stay free for the people who need them most.\nThe fees large companies pay go further than my time could.",
           "Purpose Source is shared software with charity built into its licence: free for personal use and smaller organisations, while the fees that large companies pay fund listed charities."

@@ -6,7 +6,7 @@
   "picture": { "kind": "github" },
   "cover": { "kind": "none" },
   "identity": { "displayName": null, "pronouns": null, "bio": null, "showLogin": false },
-  "about": { "on": true, "variant": "short", "ownText": null, "version": 1 },
+  "about": { "on": true, "variant": "short", "ownText": null, "version": 2 },
   "address": "anonymous",
   "search": false,
   "sections": [
