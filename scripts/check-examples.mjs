@@ -41,6 +41,11 @@
  * `*.example.csv` file must belong to a schema: an example no gate validates is the drifted
  * example this gate exists to prevent.
  *
+ * THE CERTIFICATE'S THREE ISSUER-WRITTEN BOUNDS (added 2026-11-27: `certificate.v1` 1.9.0). `iss` takes
+ * at most 128 characters, `verify` at most 2048 and `amountMinor` at most 2^53 - 1. The examples sit far
+ * inside all three, so each bound is held to planted documents one edit from the main example: refused
+ * one past it, with and without `format`, and admitted exactly at it.
+ *
  * TWO CURRENCIES, ONE RATE A MONTH (added 2026-11-07: `cost-support.v1` 1.7.0, `ledger-export.v1`
  * 1.10.0 and `stats.v1` 1.4.0; ops decisions D84 item 1 and D201 item 2). A table that counts in
  * the fees account's currency and keeps its reserve line in the reserve account's carries the
@@ -216,6 +221,28 @@ function holdToPlants(schemaFile, { refuse, refuseByFormatOnly = [], admit }) {
   }
   planted.push(`${key}: ${refuse.length} refusals with and without format, ${refuseByFormatOnly.length} by format alone, ${admit.length} admissions`);
 }
+
+/* certificate.v1 1.9.0: the issuer, the verify address and the amount each have a bound. The plants edit the main example, a
+   supporter certificate that carries all three; each address is a valid URI of exactly the stated length. */
+const certificate = readJson(join(EXAMPLE_DIR, 'certificate.v1.example.json'));
+/** A URI of exactly `length` characters that begins with `origin`. */
+const uriOf = (origin, length) => `${origin}/${'a'.repeat(length - origin.length - 1)}`;
+const ISSUER_ORIGIN = 'https://api.purposesource.org';
+const VERIFY_ORIGIN = 'https://purposesource.org/verify';
+const MAX_SAFE = Number.MAX_SAFE_INTEGER; // 2^53 - 1; 2^53 itself is exact as a double, so the plant past it is too
+holdToPlants('certificate.v1.json', {
+  refuse: [
+    ['an issuer of 129 characters', edit(certificate, (d) => { d.iss = uriOf(ISSUER_ORIGIN, 129); })],
+    ['a verify address of 2049 characters', edit(certificate, (d) => { d.verify = uriOf(VERIFY_ORIGIN, 2049); })],
+    ['an amount of 2^53 minor units', edit(certificate, (d) => { d.amountMinor = MAX_SAFE + 1; })],
+  ],
+  admit: [
+    ['the main example as it stands', certificate],
+    ['an issuer of 128 characters', edit(certificate, (d) => { d.iss = uriOf(ISSUER_ORIGIN, 128); })],
+    ['a verify address of 2048 characters', edit(certificate, (d) => { d.verify = uriOf(VERIFY_ORIGIN, 2048); })],
+    ['an amount of 2^53 - 1 minor units', edit(certificate, (d) => { d.amountMinor = MAX_SAFE; })],
+  ],
+});
 
 /* cost-support.v1 1.7.0: the table in the fees account's currency, the reserve line in the reserve account's, one rate a month.
    Every plant is one edit away from the fees-currency example, a USD table for 2027-02 whose reserve is in CHF. */
@@ -490,6 +517,45 @@ holdToPlants('ct-segment.v1.json', {
     ['a compromise annotation (the further example as it stands)', compromise],
     ['a compromise annotation naming a dev key, as a dev plane logs', edit(compromise, (d) => { annotation(d).compromisedKid = 'psn-dev-2027-1'; })],
     ['a `status` entry without it, any other change of status', edit(compromise, (d) => { delete annotation(d).compromisedKid; })],
+  ],
+});
+
+/* publish-log.v1 1.3.0: a batch whose every write is a person's path, or whose run only deleted one, names no path and counts
+   instead. Its `paths` may be empty only beside a count above zero, so a batch that names nothing and counts nothing, which would
+   record a run that did nothing, is still refused, while a batch that names even one path needs no count. The plants edit the
+   count-only example: its first batch names two paths, its second wrote one person's path and names none, its third only deleted
+   three. */
+const countOnlyLog = readJson(join(EXAMPLE_DIR, 'publish-log.v1.count-only.example.json'));
+/** The count-only example's batch that names paths, where the rule for an empty batch does not apply. */
+const namesPaths = (d) => d.batches[0];
+/** The count-only example's batch whose one write was a person's path. */
+const wroteUnlisted = (d) => d.batches[1];
+/** The count-only example's batch whose run only deleted. */
+const onlyDeleted = (d) => d.batches[2];
+/** The batch that names paths, cut to the one path a run wrote when only the counter moved, its two counts zero. */
+const namesOnePath = (d) => {
+  const batch = namesPaths(d);
+  batch.paths = ['/stats.json'];
+  batch.etags = { '/stats.json': batch.etags['/stats.json'] };
+  batch.unlistedPaths = 0;
+  batch.deletedUnlistedPaths = 0;
+  return batch;
+};
+holdToPlants('publish-log.v1.json', {
+  refuse: [
+    ['a batch that names no path and counts nothing', edit(countOnlyLog, (d) => { wroteUnlisted(d).unlistedPaths = 0; })],
+    ['a batch that names no path and states no count', edit(countOnlyLog, (d) => { strip(wroteUnlisted(d), ['unlistedPaths', 'deletedUnlistedPaths']); })],
+    ['a delete-only batch whose deletions count zero', edit(countOnlyLog, (d) => { onlyDeleted(d).deletedUnlistedPaths = 0; })],
+    ['a negative deletion count on a batch that names paths', edit(countOnlyLog, (d) => { namesPaths(d).deletedUnlistedPaths = -1; })],
+    ['a deletion count that is not a whole number', edit(countOnlyLog, (d) => { namesPaths(d).deletedUnlistedPaths = 1.5; })],
+  ],
+  admit: [
+    ['the count-only example as it stands', countOnlyLog],
+    ['a delete-only batch that leaves `unlistedPaths` out', edit(countOnlyLog, (d) => { delete onlyDeleted(d).unlistedPaths; })],
+    ['a batch that names no path and leaves `deletedUnlistedPaths` out', edit(countOnlyLog, (d) => { delete wroteUnlisted(d).deletedUnlistedPaths; })],
+    ['a batch that names one path and counts zero twice', edit(countOnlyLog, namesOnePath)],
+    ['a batch that names one path and states no count', edit(countOnlyLog, (d) => { strip(namesOnePath(d), ['unlistedPaths', 'deletedUnlistedPaths']); })],
+    ['batches that name paths and count nothing, without either count (the main example as it stands)', readJson(join(EXAMPLE_DIR, 'publish-log.v1.example.json'))],
   ],
 });
 

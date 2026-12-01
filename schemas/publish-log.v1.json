@@ -2,9 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://purposesource.org/spec/schemas/publish-log.v1.json",
   "title": "Publish log — /meta/publish-log.json",
-  "description": "The publish batch records: the one artifact that describes the BUILD rather than the data. FS10-011 step (5) makes this document a batch's home — what was written, when, and with which ETag per path — so that a purge-by-URL can be checked against the batch it claims to cover, and a consumer can tell a REBUILD apart from a PUBLICATION without diffing the plane.\n\nTWO PRODUCERS, ONE CONTRACT. The P-M2 builder publishes the whole plane on every run and writes one batch for it. The P-M3 producer appends a batch only for a run that wrote at least one path, so an hourly rebuild over unchanged data does not grow this document. Both shapes validate here: the P-M2 members below are optional where the later producer does not carry them, and `publishedAt` and `edge` are the later producer's additions.\n\nAPPEND-ONLY (FS-00 §6.2). A batch already written is never edited; a correction is a new batch, forward only.\n\n`sourceDigest` IS OPAQUE AND IS NEVER COMPARED ACROSS PRODUCERS. It answers exactly one question — did the inputs this build read change? — and the two producers read different kinds of input: one digests the bytes of the files it read, the other the canonical form of the rows it read. A consumer compares a digest with the PREVIOUS digest of the SAME producer, and a difference between two producers' digests for one plane means nothing at all.",
+  "description": "The publish batch records: the one artifact that describes the BUILD rather than the data. FS10-011 step (5) makes this document a batch's home — what was written, when, and with which ETag per path — so that a purge-by-URL can be checked against the batch it claims to cover, and a consumer can tell a REBUILD apart from a PUBLICATION without diffing the plane.\n\nTWO PRODUCERS, ONE CONTRACT. The P-M2 builder publishes the whole plane on every run and writes one batch for it. The P-M3 producer appends a batch only for a run that wrote at least one path or deleted one of a person's paths, so an hourly rebuild over unchanged data does not grow this document. Both shapes validate here: the P-M2 members below are optional where the later producer does not carry them, and `publishedAt` and `edge` are the later producer's additions.\n\nAPPEND-ONLY (FS-00 §6.2). A batch already written is never edited; a correction is a new batch, forward only.\n\n`sourceDigest` IS OPAQUE AND IS NEVER COMPARED ACROSS PRODUCERS. It answers exactly one question — did the inputs this build read change? — and the two producers read different kinds of input: one digests the bytes of the files it read, the other the canonical form of the rows it read. A consumer compares a digest with the PREVIOUS digest of the SAME producer, and a difference between two producers' digests for one plane means nothing at all.",
   "x-psn": {
-    "specVersion": "1.2.0",
+    "specVersion": "1.3.0",
     "phase": "P-M2",
     "artifactPath": "/meta/publish-log.json",
     "authoritative": true,
@@ -29,7 +29,7 @@
     "sourceDigestInputs": { "$ref": "#/$defs/countsByLabel", "description": "How many files each source label contributed to `sourceDigest`. COUNTS ONLY, never paths: this artifact is published, and a path list would describe the producer's directory layout to every reader." },
     "batches": {
       "type": "array",
-      "description": "The batches, oldest first. A build that wrote nothing appends nothing.",
+      "description": "The batches, oldest first. A build that wrote nothing and deleted nothing appends nothing.",
       "items": { "$ref": "#/$defs/batch" }
     }
   },
@@ -48,7 +48,14 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["batchId", "generatedAt", "paths"],
-      "description": "One publish batch: the FS10-011 step (5) record. The three required members are the ones that clause names — the batch's identity, the instant its artifacts carry, and what was written.",
+      "description": "One publish batch: the FS10-011 step (5) record. The three required members are the ones that clause names — the batch's identity, the instant its artifacts carry, and what was written.\n\nA BATCH THAT NAMES NO PATH COUNTS INSTEAD (1.3.0). When every path a run wrote is one this document counts and never names, or the run only deleted a person's paths, its batch has an empty `paths` and states what it did as a count: `unlistedPaths` or `deletedUnlistedPaths` above zero. A batch that names nothing and counts nothing is refused, so an empty batch still never records a run that did nothing.",
+      "if": { "properties": { "paths": { "maxItems": 0 } } },
+      "then": {
+        "anyOf": [
+          { "required": ["unlistedPaths"], "properties": { "unlistedPaths": { "minimum": 1 } } },
+          { "required": ["deletedUnlistedPaths"], "properties": { "deletedUnlistedPaths": { "minimum": 1 } } }
+        ]
+      },
       "properties": {
         "batchId": {
           "type": "string",
@@ -65,19 +72,23 @@
         "sourceDigestInputs": { "$ref": "#/$defs/countsByLabel", "description": "The per-label file counts behind this batch's `sourceDigest`." },
         "paths": {
           "type": "array",
-          "minItems": 1,
           "uniqueItems": true,
-          "description": "Every artifact path this batch wrote, each rooted at `/`. A batch exists because something was written, so this is never empty \u2014 a run that wrote nothing appends no batch at all. This is the list a purge call is built from, which is why the paths are exact rather than patterned.\n\nWIDENED 2026-09-14 to admit `+` and `=`. Most of this plane's paths are built from a `node_id` \u2014 `/registry/repo/{node_id}.json`, `/badge/{node_id}.json`, `/waivers/{node_id}.json` \u2014 and GitHub's LEGACY node_id form is standard base64, whose alphabet includes both. `repo-record.v1` widened its own `githubNodeId` for the same reason on 2026-09-08, noting the `=` padding its first alternative could not express; this schema was written afterwards and repeated the omission, so a real plane carrying one legacy-keyed repository emitted paths its own publish log could not state. Found by the website's artifact gate on the day that gate began validating this file.\n\nAMENDED 2026-09-15 (ops decision D44): every artifact path this batch wrote EXCEPT the verify records of individual-subject certificates (`/certs/{cert_id}.json` whose subject is a person), which FS08-061 excludes from every index. Those are counted in `unlistedPaths` and purged by the producer from its own run record; they are served by the verify route and are not part of a fetched plane.",
+          "description": "Every artifact path this batch wrote, each rooted at `/`. This is the list a purge call is built from, which is why the paths are exact rather than patterned.\n\nWIDENED 2026-09-14 to admit `+` and `=`. Most of this plane's paths are built from a `node_id` \u2014 `/registry/repo/{node_id}.json`, `/badge/{node_id}.json`, `/waivers/{node_id}.json` \u2014 and GitHub's LEGACY node_id form is standard base64, whose alphabet includes both. `repo-record.v1` widened its own `githubNodeId` for the same reason on 2026-09-08, noting the `=` padding its first alternative could not express; this schema was written afterwards and repeated the omission, so a real plane carrying one legacy-keyed repository emitted paths its own publish log could not state. Found by the website's artifact gate on the day that gate began validating this file.\n\nAMENDED 2026-09-15 (ops decision D44): every artifact path this batch wrote EXCEPT the verify records of individual-subject certificates (`/certs/{cert_id}.json` whose subject is a person), which FS08-061 excludes from every index. Those are counted in `unlistedPaths` and purged by the producer from its own run record; they are served by the verify route and are not part of a fetched plane.\n\nAMENDED 2026-11-28 (1.3.0). (1) THE EXCEPTION COVERS EVERY PATH OF A PERSON, as the P-M3 producer has applied it since it first wrote them: beside a person's certificate verify record, a person's share card under `/cards/` (never a project's card under `/cards/repo/`) and every contributor-page path (`/p/{pid}.json`, the page's files under `/p/{pid}/`, the login alias `/u/k/{addressMac}.json`), which `contributor-page.v1` and `contributor-page-alias.v1` already describe as counted here and never named. (2) THIS LIST MAY BE EMPTY. Until 1.3.0 it carried at least one entry, and the sentence \"A batch exists because something was written, so this is never empty\" stood above. A run whose every write was one of those paths then had no truthful batch: naming a path broke the exception, an empty list broke `minItems`, and appending no batch left a publication the log did not record. Such a batch now names nothing and counts instead, and the batch's own description states the rule that keeps an empty batch from recording a run that did nothing.",
           "items": { "type": "string", "pattern": "^/[A-Za-z0-9._/+=-]+$" }
         },
         "unlistedPaths": {
           "type": "integer",
           "minimum": 0,
-          "description": "How many paths this batch wrote and deliberately does not list in `paths` or `etags`: the verify records of individual-subject certificates (FS08-061, D44). A count only, never an identifier. Absent on a batch written before 2026-09-15 and read as zero."
+          "description": "How many paths this batch wrote and deliberately does not list in `paths` or `etags`: the paths of a person that `paths` excepts, which are the verify records of individual-subject certificates (FS08-061, D44) and, as `paths` states since 1.3.0, a person's share card and every contributor-page path. A count only, never an identifier. Absent on a batch written before 2026-09-15 and read as zero."
+        },
+        "deletedUnlistedPaths": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many of a person's paths the run that appended this batch DELETED from the plane: a contributor page's document, files or login alias, and a person's share card (ops decision D82's dated note of 2026-10-13). Counted and never named: this document names no deleted path, as it names no path of a person. A run that only deleted appends a batch whose `paths` is empty and whose deletions are counted here. A count only, never an identifier. Added in 1.3.0: absent on a batch written before it, and read as zero; a producer that deletes nothing may leave it out."
         },
         "etags": {
           "type": "object",
-          "description": "Path to the ETag of the body written at it — the same set of paths as `paths`. A consumer fetching the plane verifies each body against the value here, and a cache is purged by the URL whose ETag moved.",
+          "description": "Path to the ETag of the body written at it — the same set of paths as `paths`, and so empty on a batch whose `paths` is empty. A consumer fetching the plane verifies each body against the value here, and a cache is purged by the URL whose ETag moved.",
           "propertyNames": { "pattern": "^/[A-Za-z0-9._/+=-]+$" },
           "additionalProperties": {
             "type": "string",
