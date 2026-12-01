@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2027-06-03T03:00:00Z",
+  "source": "platform",
+  "sourceDigest": "5d0e8a3c71f94b26e8a0c35d71b9f42a6e03c8d15f7a92b40e61d3c8a57f0b29",
+  "batches": [
+    {
+      "batchId": "evt_01jh3k8m2p4r6t8v0w2x4y6z8a",
+      "generatedAt": "2027-06-03T03:00:00Z",
+      "publishedAt": "2027-06-03T04:00:09Z",
+      "source": "platform",
+      "generator": "jobs.index-build",
+      "phase": "P-M3",
+      "sources": {
+        "registryEntries": 4,
+        "certificates": 2
+      },
+      "sourceDigest": "5d0e8a3c71f94b26e8a0c35d71b9f42a6e03c8d15f7a92b40e61d3c8a57f0b29",
+      "paths": [
+        "/registry/index/meta.json",
+        "/stats.json"
+      ],
+      "unlistedPaths": 1,
+      "deletedUnlistedPaths": 0,
+      "etags": {
+        "/registry/index/meta.json": "\"9a41c7e02d5b83f6a1e0c49d72b3f815\"",
+        "/stats.json": "\"c27f0b85e4d1a39602be7c41f8d5a3e9\""
+      },
+      "edge": {
+        "kv": "done",
+        "purge": "done",
+        "r2": "not-configured"
+      }
+    },
+    {
+      "batchId": "evt_01jh5n0q3s5v7x9z1b3d5f7h9k",
+      "generatedAt": "2027-06-03T03:00:00Z",
+      "publishedAt": "2027-06-03T05:00:07Z",
+      "source": "platform",
+      "generator": "jobs.index-build",
+      "phase": "P-M3",
+      "sources": {
+        "registryEntries": 4,
+        "certificates": 2
+      },
+      "sourceDigest": "5d0e8a3c71f94b26e8a0c35d71b9f42a6e03c8d15f7a92b40e61d3c8a57f0b29",
+      "paths": [],
+      "unlistedPaths": 1,
+      "deletedUnlistedPaths": 0,
+      "etags": {},
+      "edge": {
+        "kv": "done",
+        "purge": "done",
+        "r2": "not-configured"
+      }
+    },
+    {
+      "batchId": "evt_01jh7r2t4w6y8a0c2e4g6j8m0p",
+      "generatedAt": "2027-06-03T03:00:00Z",
+      "publishedAt": "2027-06-03T06:00:11Z",
+      "source": "platform",
+      "generator": "jobs.index-build",
+      "phase": "P-M3",
+      "sources": {
+        "registryEntries": 4,
+        "certificates": 2
+      },
+      "sourceDigest": "5d0e8a3c71f94b26e8a0c35d71b9f42a6e03c8d15f7a92b40e61d3c8a57f0b29",
+      "paths": [],
+      "unlistedPaths": 0,
+      "deletedUnlistedPaths": 3,
+      "etags": {},
+      "edge": {
+        "kv": "done",
+        "purge": "done",
+        "r2": "not-configured"
+      }
+    }
+  ]
+}
