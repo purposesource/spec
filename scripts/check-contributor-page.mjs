@@ -63,7 +63,9 @@
  *              and superseded certificates left out, the fallback, the invite withheld where
  *              certificates are not issued, whose planes it names with the sample following
  *              production) and whole blocks per variant, recomputed by the gate's
- *              own reading of the rule from the texts the file names by hash. And the build golden's
+ *              own reading of the rule from the texts the file names by hash, each vector at the
+ *              golden's `version` or at the one its `input.version` names (a page keeps the version it
+ *              was published with), and every version drawn by at least one block. And the build golden's
  *              `about` vectors: what the builder writes for the settings' about block (nothing with
  *              the tick off; Short for own words that do not exist or that the rules now refuse). And from
  *              1.3.0 (ops decision D165) the build golden's `cards` vectors: the builder writes the three
@@ -2153,7 +2155,11 @@ const ABOUT_GOLDEN = 'contributor-page-about.v1.golden.json';
  * entry without its `sha256`. A published version's words never change: new words are a new version, and a new line here,
  * never an edit of one, so a published page keeps the words it was published with.
  */
-const ABOUT_FROZEN = { 1: 'aba6a333bc05cd1f09667423567cc804bb3dc5ffa0827f7f620519360f79b01f' };
+const ABOUT_FROZEN = {
+  1: 'aba6a333bc05cd1f09667423567cc804bb3dc5ffa0827f7f620519360f79b01f',
+  // 2026-12-01 (PS-3703): version 1's words, but the heading over a person's own words, "A few thoughts in my own words".
+  2: '9f14d52c3871ff44cc3ef110e6eb3e37aa30d91cbfdfc05303af38c7fb7c6222',
+};
 const OUR_VARIANTS = ['short', 'medium', 'long'];
 /** Each text's reach in code points, heading and paragraphs together: Short a few sentences, Medium a paragraph, Long a short read. */
 const ABOUT_LIMITS = { short: 400, medium: 700, long: 1600 };
@@ -2248,14 +2254,24 @@ function aboutGoldenProblems(golden, texts, textsSha256, pageSchema) {
   if (Object.keys(planes).sort().join(',') !== [...sources].sort().join(',')) add(`certificatesIssued names ${Object.keys(planes).join(', ') || 'no plane'}; contributor-page.v1 source is ${sources.join(', ')}`);
   for (const [plane, issued] of Object.entries(planes)) if (typeof issued !== 'boolean') add(`certificatesIssued.${plane} is true or false`);
   if (planes.sample !== planes.platform) add("certificatesIssued.sample follows platform: every site build draws the samples, production's included");
-  const entry = (texts.versions ?? []).find((v) => v.version === golden.version);
-  if (!entry) {
+  const versions = texts.versions ?? [];
+  if (!versions.some((v) => v.version === golden.version)) {
     add(`version ${golden.version} is not one of the texts'`);
     return found;
   }
+  // A vector draws the words at the golden's `version`, or at the one its `input.version` names: a document keeps the version
+  // it was published with (`contributor-page.v1` `about.version`), and its block is drawn with that version's words.
+  const wordsOf = (v) => {
+    const version = v.input.version ?? golden.version;
+    const entry = versions.find((x) => x.version === version);
+    if (!entry) add(`${v.id}: version ${JSON.stringify(version)} is not one of the texts'`);
+    return entry;
+  };
   const combinations = new Set();
   const exercised = { singular: false, withheld: false, fallback: false, leftOutStatuses: false, ownBlock: false };
   for (const v of golden.sentences ?? []) {
+    const entry = wordsOf(v);
+    if (!entry) continue;
     const got = aboutClosing(entry, v.input);
     if (JSON.stringify(sortDeep(got.expect)) !== JSON.stringify(sortDeep(v.expect))) add(`${v.id}: expects ${JSON.stringify(v.expect)}, the rule gives ${JSON.stringify(got.expect)}`);
     if (got.combination) combinations.add(got.combination);
@@ -2264,7 +2280,11 @@ function aboutGoldenProblems(golden, texts, textsSha256, pageSchema) {
     if (!got.combination && v.input.certificatesIssued) exercised.fallback = true;
     if (v.input.sections.some((s) => s.id === 'certificates' && s.items.some((i) => ['revoked', 'superseded'].includes(i.status)))) exercised.leftOutStatuses = true;
   }
+  const drawn = new Set();
   for (const v of golden.blocks ?? []) {
+    const entry = wordsOf(v);
+    if (!entry) continue;
+    drawn.add(entry.version);
     const got = aboutBlock(entry, v.input);
     // `lint` carries this repository's copy-lint marker on the paragraphs' line, and goes with them exactly where they name the predecessor.
     const { lint, ...expect } = v.expect;
@@ -2278,6 +2298,8 @@ function aboutGoldenProblems(golden, texts, textsSha256, pageSchema) {
   for (const variant of [...OUR_VARIANTS, 'own']) {
     if (!(golden.blocks ?? []).some((v) => v.input.variant === variant)) add(`no block vector draws ${variant}`);
   }
+  // Every published version is drawn at least once, so a renderer is held to each version's words, not only to one.
+  for (const { version } of versions) if (!drawn.has(version)) add(`no block vector draws version ${version} of the texts`);
   for (const [what, done] of Object.entries(exercised)) if (!done) add(`no vector exercises ${what}`);
   return found;
 }
@@ -3014,7 +3036,10 @@ const SELF_TEST = [
   ['organisations', (s) => { sectionOf(s.organisationPage, 'adopter').items[0].picture = { h16: '0000000000000000' }; }],
   ['organisations', (s) => { for (const v of s.preview.vectors) for (const x of v.document.sections) if (x.id === 'repositories') for (const g of x.groups) delete g.picture; }],
   ['about', (s) => { s.aboutTexts.versions[0].short.paragraphs[0] += ' It is lovely.'; }],
-  ['about', (s) => { s.aboutTexts.current = 2; }],
+  ['about', (s) => { s.aboutTexts.current = s.aboutTexts.versions.length + 1; }],
+  ['about', (s) => { s.aboutTexts.current -= 1; }],
+  ['about', (s) => { s.aboutTexts.versions.pop(); s.aboutTexts.current -= 1; }],
+  ['about', (s) => { s.aboutTexts.versions[1].own.heading = s.aboutTexts.versions[0].own.heading; }],
   ['about', (s) => { const v = s.aboutTexts.versions[0]; v.invite.withCertificates = v.invite.withoutCertificates; }],
   ['about', (s) => { delete s.aboutTexts.versions[0].medium.lint; }],
   ['about', (s) => { s.aboutGolden.textsSha256 = '0'.repeat(64); }],
@@ -3022,6 +3047,9 @@ const SELF_TEST = [
   ['about', (s) => { s.aboutGolden.sentences = s.aboutGolden.sentences.filter((v) => v.input.certificatesIssued); }],
   ['about', (s) => { s.aboutGolden.sentences = s.aboutGolden.sentences.filter((v) => v.id !== 'AV-10'); }],
   ['about', (s) => { s.aboutGolden.blocks[2].expect.paragraphs.pop(); }],
+  ['about', (s) => { delete s.aboutGolden.blocks.find((v) => v.input.version === 2).input.version; }],
+  ['about', (s) => { s.aboutGolden.blocks.find((v) => v.input.version === 2).input.version = 3; }],
+  ['about', (s) => { s.aboutGolden.blocks = s.aboutGolden.blocks.filter((v) => v.input.version === undefined); }],
   ['about', (s) => { delete s.aboutGolden.certificatesIssued.sample; }],
   ['about', (s) => { s.aboutGolden.certificatesIssued.sample = true; }],
   ['never', (s) => { s.schemas.page.$defs.summarySection.properties.rank = { type: 'integer' }; }],
@@ -3043,7 +3071,7 @@ const SELF_TEST = [
   ['defaults', (s) => { s.defaults.address = 'login'; }],
   ['defaults', (s) => { s.defaults.linksPlacement = 'section'; }],
   ['defaults', (s) => { delete s.defaults.about; }],
-  ['defaults', (s) => { s.defaults.about.version = 2; }],
+  ['defaults', (s) => { s.defaults.about.version = s.aboutTexts.current - 1; }],
   ['agree', (s) => { s.schemas.page.properties.about.properties.variant.enum = ['short', 'medium', 'long']; }],
   ['agree', (s) => { s.schemas.page.properties.cards.properties.icon.enum = ['owner', 'github']; }],
   ['agree', (s) => { s.schemas.settings.properties.cards.properties.otherNames.enum = ['owner/name', 'name']; }],

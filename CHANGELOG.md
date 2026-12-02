@@ -5760,6 +5760,16 @@ platform's and the website's vendored copies and pins move with it.*
 - A `lint` member, never drawn, carries this repository's and the website's copy-lint allow markers on the line of each
   paragraph that names the predecessor.
 
+*Dated note, 2026-12-01 (PS-3703): version 2 of the texts. Its words are version 1's but for the heading over a person's own
+words, "A few thoughts in my own words", which reads as theirs; version 1's, "What Purpose Source means to me", read like one
+of our own texts above words that are not ours. `current` is 2, so the api stamps version 2 into a draft at its next save,
+and a page published under version 1 keeps version 1's words, its heading included, until its holder publishes again. The
+schema does not change (no member caps a version), so `specVersion` stays 1.0.0; the example's bytes move, and with them its
+SHA-256 and every vendored copy and pin. `check:contributor-page` records version 2's digest beside version 1's. The golden's
+26 vectors stay at version 1, and AB-10 is added, AB-9's document at version 2: a vector may name its own version
+(`input.version`), and every version of the texts is drawn by at least one block. The settings defaults example carries
+`about.version` 2, the texts' `current`, as the gate requires.*
+
 ## consultation-index.v1.json
 
 ### 1.0.0 — unreleased (2026-10-23; ops decision D143; platform migration 0098, PS-1777) — pre-release
