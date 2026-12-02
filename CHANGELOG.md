@@ -6965,6 +6965,28 @@ which kind of change each entry was.
   requires of it. No vector, certificate or key set moved; the website's generator (`scripts/waiver-certificate-vectors.mjs`)
   names the same version in the website's change beside this one, so it writes these bytes again, byte for byte.
 
+### 1.27.2 — unreleased (2026-12-02; `ledger-export.v1` 1.9.0's header rule; PS-337) — examples and wording only
+
+- A patch: no operation, status code, error code, cache class, parameter or schema reference moved. `getLedgerMonthCsv`'s
+  `intakeOnly` example carried only the members its one row has, 24 columns. Since `ledger-export.v1` 1.9.0 the CSV twin's
+  header is `$defs.exportRow`'s members in their order, the five credit-month columns only on a month whose export says
+  `poolBasis` `credit-month`, and both producers write it so: a month like this one has 35 columns, and a member a row does
+  not carry is an empty cell. The example now carries the 35, the eleven its row does not carry empty (`ppSnapshotId` to
+  `note`, and `monthDigest`). Every cell its row carries is unchanged, and so is the JSON twin. The media type's description
+  says the header rule.
+- `check:openapi-examples` now holds every `text/csv` example to the JSON example of the same name at its twin route. A CSV
+  example's schema is `type: string`, so the validation passed any text, and nothing compared the two: the header is the
+  contract's rule, one line per row in its order, each cell the row's member as text (empty where the row does not carry it,
+  an object as its RFC 8785 text), quoted only where RFC 4180 needs it, no member of a row without a column, and every line
+  keeps `ledger-row.v1`'s `dependentRequired`, so a rate travels with its source and day. A CSV example with no JSON twin of
+  its name, or whose twin's contract has no header rule there, fails rather than passes. Each rule is held to planted cases
+  in a pair of the script's own, refusals it must flag and admissions it must pass (two rows, a credit-month month, a row
+  with no converted amount), never to the examples, so an example of any shape is judged by the rules alone; a deleted
+  column is named.
+- `coverage/waiver-certificate-vectors.json` names this version, `specVersion` 1.27.2, as `check:certificate-vectors`
+  requires of it. No vector, certificate or key set moved; the website's generator (`scripts/waiver-certificate-vectors.mjs`)
+  names the same version in the website's change beside this one, so it writes these bytes again, byte for byte.
+
 ## coverage/cov-v1.ts
 
 The published coverage function, versioned together with its vectors (`coverage/vectors.json`)
