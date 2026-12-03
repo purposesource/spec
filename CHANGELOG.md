@@ -5850,6 +5850,12 @@ SHA-256 and every vendored copy and pin. `check:contributor-page` records versio
 
 ## consent-campaign.v1.json
 
+### 1.1.1 — unreleased (2026-12-03) — wording only
+
+- A patch under policy 3. The `producer` named the campaign's tables as platform migration 0109; they are 0131
+  (`0131_consent_records.sql`), and 0109 is a waiver migration. The 1.0.0 heading below said the same and is corrected in
+  place. No member, type or rule moves.
+
 ### 1.1.0 — unreleased (2026-11-17; ops decision D24, FS-09 §6's consent engine, slice 2b; FS09-063, GH-047; platform PS-2969) — pre-release
 
 - Additive. **`trackingIssueUrl`**, optional: the link of the tracking issue the administrators posted in the repository from
@@ -5866,7 +5872,7 @@ SHA-256 and every vendored copy and pin. `check:contributor-page` records versio
 - Example: `consent-campaign.v1.issue-linked.example.json`, the open GPL-3.0 campaign of the first example after its
   administrator recorded the issue's link: the member and the step.
 
-### 1.0.0 — unreleased (2026-10-24; ops decision D24, FS-09 §6's consent engine, slice 1; platform migration 0109, PS-2051) — pre-release
+### 1.0.0 — unreleased (2026-10-24; ops decision D24, FS-09 §6's consent engine, slice 1; platform migration 0131, PS-2051) — pre-release
 
 - New, **pre-release**: a repository's relicensing-consent campaign as its administrators read it, from the api's
   `GET` and `POST /v1/admin/repos/{repoNodeId}/consent-campaign`. NEVER PUBLISHED: the api answers it to the repository's
