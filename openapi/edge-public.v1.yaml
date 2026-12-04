@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: Purpose Source Network — public read API
-  version: 1.27.2
+  version: 1.27.3
   summary: Keyless, unauthenticated read access to every published artifact of the Purpose Source Network.
   description: |
     Every route here is **unauthenticated, keyless and CORS-open for GET**. There is no
@@ -4141,8 +4141,9 @@ paths:
       summary: Latest signed transparency-log checkpoint
       description: |
         A signed commitment to the log's head, which is what makes retroactive tampering
-        provable rather than merely unlikely. Published monthly, and for each batch that
-        records a waiver (ops decision D71 item 4), signed with the same keys as
+        provable rather than merely unlikely. Published monthly, and for each batch of log
+        entries of any kind (FS08-002, PS-3319; ops decision D71 item 4 first asked it for
+        the batches that record a waiver), signed with the same keys as
         certificates, and mirrored into a public git repository that Software Heritage
         archives. The repository's commit dates are ours: the mirror's own workflow
         writes them, so they prove nothing about time. Software Heritage's visit date,

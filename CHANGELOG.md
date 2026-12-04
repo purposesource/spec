@@ -2185,6 +2185,19 @@ value inside `v1` is not additive (versioning policy 1).*
   website's schema gate validates the same bodies as before. `edge-public.v1` 1.19.0 says the same of
   `/ct/checkpoint-latest.json`.
 
+### 1.0.2 — unreleased (2026-12-04; FS08-002's per-batch checkpoints, PS-3319, platform `00deed4d`; ops decision D71 item 4) — wording only
+
+- A patch under policy 3: the description said the checkpoint is published "monthly, and for each batch
+  that records a waiver" at P-M3, and per publish batch from P-M4. Since PS-3319 the platform's
+  `ct-publish` makes a checkpoint due for an entry of any kind, `issue`, `revoke`, `status` or
+  `record`, past the highest head any checkpoint commits to, so at P-M3 it is published monthly, and
+  for each batch of log entries: one checkpoint per run, covering every entry appended since the last.
+  The per-batch checkpoint planned for P-M4 therefore holds from P-M3. Monthly only at P-M2, as
+  before.
+- No member, constraint, pattern or example moved; `x-psn.phase` still names the phase the
+  checkpoint began in. The schema is not in the platform's schema manifest, so no pin moves.
+  `edge-public.v1` 1.27.3 says the same of `/ct/checkpoint-latest.json`.
+
 ## jwks.v1.json
 
 ### 1.0.0 — unreleased (2026-10-22; FS-08 §11 and its dated note of 2026-09-26; the go-live backlog's GLB:1067, PS-2080)
@@ -7013,6 +7026,18 @@ which kind of change each entry was.
   with no converted amount), never to the examples, so an example of any shape is judged by the rules alone; a deleted
   column is named.
 - `coverage/waiver-certificate-vectors.json` names this version, `specVersion` 1.27.2, as `check:certificate-vectors`
+  requires of it. No vector, certificate or key set moved; the website's generator (`scripts/waiver-certificate-vectors.mjs`)
+  names the same version in the website's change beside this one, so it writes these bytes again, byte for byte.
+
+### 1.27.3 — unreleased (2026-12-04; `ct-checkpoint.v1` 1.0.2; FS08-002's per-batch checkpoints, PS-3319) — wording only
+
+- A patch: no operation, status code, error code, cache class, parameter, schema reference or example moved.
+- **Wording, `getCtCheckpoint`:** "Published monthly, and for each batch that records a waiver (ops decision D71 item 4)"
+  now reads "Published monthly, and for each batch of log entries of any kind (FS08-002, PS-3319; ops decision D71 item 4
+  first asked it for the batches that record a waiver)". Since PS-3319 the platform's `ct-publish` signs one checkpoint per
+  run for every entry, of any kind, appended since the last. `ct-checkpoint.v1` 1.0.2 says the same of the payload.
+  `check:openapi-examples` validates the same 85 examples.
+- `coverage/waiver-certificate-vectors.json` names this version, `specVersion` 1.27.3, as `check:certificate-vectors`
   requires of it. No vector, certificate or key set moved; the website's generator (`scripts/waiver-certificate-vectors.mjs`)
   names the same version in the website's change beside this one, so it writes these bytes again, byte for byte.
 
