@@ -1,0 +1,10 @@
+{
+  "asOf": "2027-04-01T01:20:00Z",
+  "headSeq": 3,
+  "headSegment": 0,
+  "headSegmentSha256": "02ffd73b69689d650567f03545d56480d453e516342ee234d2fb3cc979ac57df",
+  "treeSize": 4,
+  "rootHash": "5d4185c8aaa184d908437280f8ca5ecef88bf7a127d0ab2a072b332482e163ca",
+  "kid": "psn-prod-2027-1",
+  "iss": "https://api.purposesource.org"
+}

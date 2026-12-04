@@ -1,0 +1,430 @@
+{
+  "$comment": "PS-3321. The vectors of the transparency log's Merkle tree (ct-proof.v1, ct-checkpoint.v1 1.1.0), which both implementations run: this repository's gate (scripts/check-ct-proof.mjs, over scripts/lib/merkle.mjs) and the platform's tests. Hashes are lowercase hex SHA-256; leaf indices count from 0.",
+  "reference": {
+    "source": "The eight-leaf test tree of the Certificate Transparency reference implementation, for RFC 6962 §2.1: google/certificate-transparency cpp/merkletree/merkle_tree_test.cc (kSHA256Paths and kSHA256Proofs, which number leaves from 1, so its leaf 1 is index 0 here) and transparency-dev/merkle testonly/constants.go (LeafInputs and RootHashes).",
+    "leafInputs": [
+      "",
+      "00",
+      "10",
+      "2021",
+      "3031",
+      "40414243",
+      "5051525354555657",
+      "606162636465666768696a6b6c6d6e6f"
+    ],
+    "emptyTreeHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "roots": [
+      {
+        "treeSize": 1,
+        "rootHash": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+      },
+      {
+        "treeSize": 2,
+        "rootHash": "fac54203e7cc696cf0dfcb42c92a1d9dbaf70ad9e621f4bd8d98662f00e3c125"
+      },
+      {
+        "treeSize": 3,
+        "rootHash": "aeb6bcfe274b70a14fb067a5e5578264db0fa9b51af5e0ba159158f329e06e77"
+      },
+      {
+        "treeSize": 4,
+        "rootHash": "d37ee418976dd95753c1c73862b9398fa2a2cf9b4ff0fdfe8b30cd95209614b7"
+      },
+      {
+        "treeSize": 5,
+        "rootHash": "4e3bbb1f7b478dcfe71fb631631519a3bca12c9aefca1612bfce4c13a86264d4"
+      },
+      {
+        "treeSize": 6,
+        "rootHash": "76e67dadbcdf1e10e1b74ddc608abd2f98dfb16fbce75277b5232a127f2087ef"
+      },
+      {
+        "treeSize": 7,
+        "rootHash": "ddb89be403809e325750d3d263cd78929c2942b7942a34b77e122c9594a74c8c"
+      },
+      {
+        "treeSize": 8,
+        "rootHash": "5dc9da79a70659a9ad559cb701ded9a2ab9d823aad2f4960cfe370eff4604328"
+      }
+    ],
+    "inclusion": [
+      {
+        "leafIndex": 0,
+        "treeSize": 1,
+        "auditPath": []
+      },
+      {
+        "leafIndex": 0,
+        "treeSize": 8,
+        "auditPath": [
+          "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "5f083f0a1a33ca076a95279832580db3e0ef4584bdff1f54c8a360f50de3031e",
+          "6b47aaf29ee3c2af9af889bc1fb9254dabd31177f16232dd6aab035ca39bf6e4"
+        ]
+      },
+      {
+        "leafIndex": 5,
+        "treeSize": 8,
+        "auditPath": [
+          "bc1a0643b12e4d2d7c77918f44e0f4f79a838b6cf9ec5b5c283e1f4d88599e6b",
+          "ca854ea128ed050b41b35ffc1b87b8eb2bde461e9e3b5596ece6b9d5975a0ae0",
+          "d37ee418976dd95753c1c73862b9398fa2a2cf9b4ff0fdfe8b30cd95209614b7"
+        ]
+      },
+      {
+        "leafIndex": 2,
+        "treeSize": 3,
+        "auditPath": [
+          "fac54203e7cc696cf0dfcb42c92a1d9dbaf70ad9e621f4bd8d98662f00e3c125"
+        ]
+      },
+      {
+        "leafIndex": 1,
+        "treeSize": 5,
+        "auditPath": [
+          "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+          "5f083f0a1a33ca076a95279832580db3e0ef4584bdff1f54c8a360f50de3031e",
+          "bc1a0643b12e4d2d7c77918f44e0f4f79a838b6cf9ec5b5c283e1f4d88599e6b"
+        ]
+      }
+    ],
+    "consistency": [
+      {
+        "first": 1,
+        "second": 1,
+        "consistencyPath": []
+      },
+      {
+        "first": 1,
+        "second": 8,
+        "consistencyPath": [
+          "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+          "5f083f0a1a33ca076a95279832580db3e0ef4584bdff1f54c8a360f50de3031e",
+          "6b47aaf29ee3c2af9af889bc1fb9254dabd31177f16232dd6aab035ca39bf6e4"
+        ]
+      },
+      {
+        "first": 6,
+        "second": 8,
+        "consistencyPath": [
+          "0ebc5d3437fbe2db158b9f126a1d118e308181031d0a949f8dededebc558ef6a",
+          "ca854ea128ed050b41b35ffc1b87b8eb2bde461e9e3b5596ece6b9d5975a0ae0",
+          "d37ee418976dd95753c1c73862b9398fa2a2cf9b4ff0fdfe8b30cd95209614b7"
+        ]
+      },
+      {
+        "first": 2,
+        "second": 5,
+        "consistencyPath": [
+          "5f083f0a1a33ca076a95279832580db3e0ef4584bdff1f54c8a360f50de3031e",
+          "bc1a0643b12e4d2d7c77918f44e0f4f79a838b6cf9ec5b5c283e1f4d88599e6b"
+        ]
+      }
+    ]
+  },
+  "rfc6962Example": {
+    "source": "RFC 6962 §2.1.3: the binary Merkle tree with seven leaves d0 to d6 (here the first seven leaf inputs above), its named nodes as the section draws them, its four audit paths and its three consistency proofs. Each node is the tree hash of the leaves [from, to).",
+    "nodes": {
+      "a": {
+        "from": 0,
+        "to": 1,
+        "hash": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+      },
+      "b": {
+        "from": 1,
+        "to": 2,
+        "hash": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+      },
+      "c": {
+        "from": 2,
+        "to": 3,
+        "hash": "0298d122906dcfc10892cb53a73992fc5b9f493ea4c9badb27b791b4127a7fe7"
+      },
+      "d": {
+        "from": 3,
+        "to": 4,
+        "hash": "07506a85fd9dd2f120eb694f86011e5bb4662e5c415a62917033d4a9624487e7"
+      },
+      "e": {
+        "from": 4,
+        "to": 5,
+        "hash": "bc1a0643b12e4d2d7c77918f44e0f4f79a838b6cf9ec5b5c283e1f4d88599e6b"
+      },
+      "f": {
+        "from": 5,
+        "to": 6,
+        "hash": "4271a26be0d8a84f0bd54c8c302e7cb3a3b5d1fa6780a40bcce2873477dab658"
+      },
+      "j": {
+        "from": 6,
+        "to": 7,
+        "hash": "b08693ec2e721597130641e8211e7eedccb4c26413963eee6c1e2ed16ffb1a5f"
+      },
+      "g": {
+        "from": 0,
+        "to": 2,
+        "hash": "fac54203e7cc696cf0dfcb42c92a1d9dbaf70ad9e621f4bd8d98662f00e3c125"
+      },
+      "h": {
+        "from": 2,
+        "to": 4,
+        "hash": "5f083f0a1a33ca076a95279832580db3e0ef4584bdff1f54c8a360f50de3031e"
+      },
+      "i": {
+        "from": 4,
+        "to": 6,
+        "hash": "0ebc5d3437fbe2db158b9f126a1d118e308181031d0a949f8dededebc558ef6a"
+      },
+      "k": {
+        "from": 0,
+        "to": 4,
+        "hash": "d37ee418976dd95753c1c73862b9398fa2a2cf9b4ff0fdfe8b30cd95209614b7"
+      },
+      "l": {
+        "from": 4,
+        "to": 7,
+        "hash": "837dbb152e9b079010717e84e865da4ebc0fa198a806d59d31bf15accef22d0e"
+      },
+      "hash": {
+        "from": 0,
+        "to": 7,
+        "hash": "ddb89be403809e325750d3d263cd78929c2942b7942a34b77e122c9594a74c8c"
+      }
+    },
+    "auditPaths": [
+      {
+        "leaf": "d0",
+        "leafIndex": 0,
+        "path": [
+          "b",
+          "h",
+          "l"
+        ]
+      },
+      {
+        "leaf": "d3",
+        "leafIndex": 3,
+        "path": [
+          "c",
+          "g",
+          "l"
+        ]
+      },
+      {
+        "leaf": "d4",
+        "leafIndex": 4,
+        "path": [
+          "f",
+          "j",
+          "k"
+        ]
+      },
+      {
+        "leaf": "d6",
+        "leafIndex": 6,
+        "path": [
+          "i",
+          "k"
+        ]
+      }
+    ],
+    "consistencyProofs": [
+      {
+        "name": "hash0",
+        "first": 3,
+        "second": 7,
+        "proof": [
+          "c",
+          "d",
+          "g",
+          "l"
+        ]
+      },
+      {
+        "name": "hash1",
+        "first": 4,
+        "second": 7,
+        "proof": [
+          "l"
+        ]
+      },
+      {
+        "name": "hash2",
+        "first": 6,
+        "second": 7,
+        "proof": [
+          "i",
+          "j",
+          "k"
+        ]
+      }
+    ]
+  },
+  "logEntries": {
+    "source": "examples/ct-segment.v1.example.json: its four entries as leaves, each leaf input the JCS form of the entry as the segment publishes it.",
+    "leaves": [
+      {
+        "seq": 0,
+        "leafInput": "{\"h\":\"5c1a8f3e2d0b9c7a6e5d4f3b2a1908675c1a8f3e2d0b9c7a6e5d4f3b2a190867\",\"kind\":\"issue\",\"ref\":null,\"seq\":0,\"ts\":\"2027-03-01T09:00:00Z\",\"typ\":\"supporter\"}",
+        "leafHash": "7762016b840f273eb025af27d28ddd857a963b956765522ee995645bf06a0b4c"
+      },
+      {
+        "seq": 1,
+        "leafInput": "{\"h\":\"2d26217db718560c138d6b63d164b8b9002df9f21d9ae39b516c454b3e581129\",\"kind\":\"revoke\",\"ref\":\"5c1a8f3e2d0b9c7a6e5d4f3b2a1908675c1a8f3e2d0b9c7a6e5d4f3b2a190867\",\"seq\":1,\"ts\":\"2027-03-01T12:00:00Z\",\"typ\":\"supporter\"}",
+        "leafHash": "8a05428f013e4a93125014ce458fef25b2665ba358e8e0648a3c2eff6504351d"
+      },
+      {
+        "seq": 2,
+        "leafInput": "{\"h\":\"a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90\",\"kind\":\"issue\",\"ref\":null,\"seq\":2,\"ts\":\"2027-04-01T00:00:00Z\",\"typ\":\"license-status\"}",
+        "leafHash": "92ca10e2f8412dbc13ae5e7ea4b95ba511b4e8395df7ab5893b4e161852c3fa6"
+      },
+      {
+        "seq": 3,
+        "leafInput": "{\"h\":\"d223b65257d75da16787affaac021783a5b5f309d71bff1e16f9540e48457d5d\",\"kind\":\"record\",\"ref\":\"a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90\",\"seq\":3,\"ts\":\"2027-04-01T00:05:00Z\",\"typ\":\"license-status\"}",
+        "leafHash": "9e8b990aa1a8de951456e298b269ef272303989bb078457c361bd42af5d37895"
+      }
+    ],
+    "roots": [
+      {
+        "treeSize": 1,
+        "rootHash": "7762016b840f273eb025af27d28ddd857a963b956765522ee995645bf06a0b4c"
+      },
+      {
+        "treeSize": 2,
+        "rootHash": "13e612128ba234ff9bf89282e52236ad201a38e043f51e102f315a216a3ef90d"
+      },
+      {
+        "treeSize": 3,
+        "rootHash": "c6bf965e6914f257ce372287fb402776aa24ae5a071af6d7ab1e406bdadab7c0"
+      },
+      {
+        "treeSize": 4,
+        "rootHash": "5d4185c8aaa184d908437280f8ca5ecef88bf7a127d0ab2a072b332482e163ca"
+      }
+    ],
+    "inclusion": [
+      {
+        "leafIndex": 0,
+        "treeSize": 1,
+        "auditPath": []
+      },
+      {
+        "leafIndex": 0,
+        "treeSize": 2,
+        "auditPath": [
+          "8a05428f013e4a93125014ce458fef25b2665ba358e8e0648a3c2eff6504351d"
+        ]
+      },
+      {
+        "leafIndex": 0,
+        "treeSize": 3,
+        "auditPath": [
+          "8a05428f013e4a93125014ce458fef25b2665ba358e8e0648a3c2eff6504351d",
+          "92ca10e2f8412dbc13ae5e7ea4b95ba511b4e8395df7ab5893b4e161852c3fa6"
+        ]
+      },
+      {
+        "leafIndex": 0,
+        "treeSize": 4,
+        "auditPath": [
+          "8a05428f013e4a93125014ce458fef25b2665ba358e8e0648a3c2eff6504351d",
+          "4abcde402245466bded288baf6a230914918b58dcef1d06f08a4e7d2fe277f05"
+        ]
+      },
+      {
+        "leafIndex": 1,
+        "treeSize": 2,
+        "auditPath": [
+          "7762016b840f273eb025af27d28ddd857a963b956765522ee995645bf06a0b4c"
+        ]
+      },
+      {
+        "leafIndex": 1,
+        "treeSize": 3,
+        "auditPath": [
+          "7762016b840f273eb025af27d28ddd857a963b956765522ee995645bf06a0b4c",
+          "92ca10e2f8412dbc13ae5e7ea4b95ba511b4e8395df7ab5893b4e161852c3fa6"
+        ]
+      },
+      {
+        "leafIndex": 1,
+        "treeSize": 4,
+        "auditPath": [
+          "7762016b840f273eb025af27d28ddd857a963b956765522ee995645bf06a0b4c",
+          "4abcde402245466bded288baf6a230914918b58dcef1d06f08a4e7d2fe277f05"
+        ]
+      },
+      {
+        "leafIndex": 2,
+        "treeSize": 3,
+        "auditPath": [
+          "13e612128ba234ff9bf89282e52236ad201a38e043f51e102f315a216a3ef90d"
+        ]
+      },
+      {
+        "leafIndex": 2,
+        "treeSize": 4,
+        "auditPath": [
+          "9e8b990aa1a8de951456e298b269ef272303989bb078457c361bd42af5d37895",
+          "13e612128ba234ff9bf89282e52236ad201a38e043f51e102f315a216a3ef90d"
+        ]
+      },
+      {
+        "leafIndex": 3,
+        "treeSize": 4,
+        "auditPath": [
+          "92ca10e2f8412dbc13ae5e7ea4b95ba511b4e8395df7ab5893b4e161852c3fa6",
+          "13e612128ba234ff9bf89282e52236ad201a38e043f51e102f315a216a3ef90d"
+        ]
+      }
+    ],
+    "consistency": [
+      {
+        "first": 1,
+        "second": 2,
+        "consistencyPath": [
+          "8a05428f013e4a93125014ce458fef25b2665ba358e8e0648a3c2eff6504351d"
+        ]
+      },
+      {
+        "first": 1,
+        "second": 3,
+        "consistencyPath": [
+          "8a05428f013e4a93125014ce458fef25b2665ba358e8e0648a3c2eff6504351d",
+          "92ca10e2f8412dbc13ae5e7ea4b95ba511b4e8395df7ab5893b4e161852c3fa6"
+        ]
+      },
+      {
+        "first": 1,
+        "second": 4,
+        "consistencyPath": [
+          "8a05428f013e4a93125014ce458fef25b2665ba358e8e0648a3c2eff6504351d",
+          "4abcde402245466bded288baf6a230914918b58dcef1d06f08a4e7d2fe277f05"
+        ]
+      },
+      {
+        "first": 2,
+        "second": 3,
+        "consistencyPath": [
+          "92ca10e2f8412dbc13ae5e7ea4b95ba511b4e8395df7ab5893b4e161852c3fa6"
+        ]
+      },
+      {
+        "first": 2,
+        "second": 4,
+        "consistencyPath": [
+          "4abcde402245466bded288baf6a230914918b58dcef1d06f08a4e7d2fe277f05"
+        ]
+      },
+      {
+        "first": 3,
+        "second": 4,
+        "consistencyPath": [
+          "92ca10e2f8412dbc13ae5e7ea4b95ba511b4e8395df7ab5893b4e161852c3fa6",
+          "9e8b990aa1a8de951456e298b269ef272303989bb078457c361bd42af5d37895",
+          "13e612128ba234ff9bf89282e52236ad201a38e043f51e102f315a216a3ef90d"
+        ]
+      }
+    ]
+  }
+}

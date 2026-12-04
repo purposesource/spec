@@ -2198,6 +2198,59 @@ value inside `v1` is not additive (versioning policy 1).*
   checkpoint began in. The schema is not in the platform's schema manifest, so no pin moves.
   `edge-public.v1` 1.27.3 says the same of `/ct/checkpoint-latest.json`.
 
+### 1.1.0 — unreleased (2026-12-05; FS08-110's dated note of 2026-12-03, URS §21 OPEN-37 answered; PS-3321)
+
+- Additive under policy 1: two optional members, `treeSize` and `rootHash`, which come together or not at all
+  (`dependentRequired`). They are the checkpoint's commitment to the log's Merkle tree, which OPEN-37's answer adds beside
+  the flat log and changes nothing in it: RFC 6962 §2.1 over the entries seq 0 through `headSeq`, each leaf hashed from the
+  RFC 8785 form of the entry as its segment publishes it (`ct-proof.v1` 1.0.0 states the rule and carries the proofs).
+  `treeSize` is always `headSeq` + 1. JSON Schema cannot compare two members, so a reader refuses a payload where it is not,
+  as the platform's signer and renderer do.
+- Nothing already signed moves. A checkpoint signed before carries neither member and validates as it did (the first
+  example still does), and the four required members are unchanged. From the platform change that goes with this release,
+  `jobs.ct-publish` composes every checkpoint with both members and `hooks.signer` signs them.
+- New example: `ct-checkpoint.v1.tree.example.json`, a checkpoint over the four entries of `ct-segment.v1.example.json`.
+  `check:ct-proof` (new) holds its `rootHash` to those entries and its `treeSize` to `headSeq` + 1.
+- Landing order: this release before the platform's. The website's schema gate reads the contract from the spec checkout,
+  and the 1.0 contract (`additionalProperties: false`) refuses a payload carrying the tree.
+
+## ct-proof.v1.json
+
+### 1.0.0 — unreleased (2026-12-05; FS08-110's dated note of 2026-12-03, URS §21 OPEN-37 answered; PS-3321)
+
+- New. The transparency log's Merkle proofs, at two paths. `/ct/proof/inclusion/{seq}.json` proves that the entry at `seq`
+  is in the tree a signed checkpoint commits to. `/ct/proof/consistency/{treeSize}.json` proves that the log the next signed
+  checkpoint commits to extends the log the checkpoint of `treeSize` entries commits to, entry for entry. The tree is
+  RFC 6962 §2.1's, over the log's entries in `seq` order. A leaf's input is the UTF-8 bytes of the RFC 8785 form of the entry
+  exactly as its segment publishes it, `seq` included. Leaves are hashed with the byte 0x00 and nodes with 0x01 before
+  SHA-256, and a reader checks a proof with RFC 9162 §2.1.3.2 and §2.1.4.2.
+- **Which checkpoint a proof names.** Only a signed checkpoint that carries the tree (`ct-checkpoint.v1` 1.1.0) and whose
+  root the published log reproduces. An inclusion proof is against the FIRST such checkpoint that covers its entry, so it is
+  written once that checkpoint is signed and does not move as the log grows. A file per entry against the newest checkpoint
+  would be written again, every file of the log, at every checkpoint. A consistency proof leads from one tree size to the
+  next larger one any such checkpoint commits to, so a reader walks from the checkpoint it holds to the newest one file at
+  a time. A checkpoint signed late can come between two others: the files it touches are written again, and every version
+  of a file is a valid proof against the checkpoints it names.
+- Each proof carries the compact JWS of every checkpoint it names, beside copies of `treeSize` and `rootHash`, so it verifies
+  offline with the key set. `leafHash` is a convenience copy as well. `generatedAt` is the instant the checkpoint the proof
+  leads to was signed, so the bytes move only when the checkpoint they name changes. No `source` member: the tokens'
+  `kid` says which keys signed them, and a proof is a pure function of the log and those tokens.
+- `x-psn.authoritative` is `false`: the log and the signed checkpoints are the record, and a proof only lets a reader check
+  them without rebuilding the tree.
+- Examples: `ct-proof.v1.example.json` (the revocation at seq 1 of the segment example, in the tree of three entries the
+  first checkpoint covers) and `ct-proof.v1.consistency.example.json` (from that checkpoint to the next, of four). Golden:
+  `ct-proof.v1.golden.json`, the vectors both implementations run. Its parts are RFC 6962's reference tree as the Certificate
+  Transparency reference implementation tests it (every root from one leaf to eight, its audit paths and consistency proofs),
+  RFC 6962 §2.1.3's worked tree of seven leaves with the node lists the section prints, and the four entries of
+  `ct-segment.v1.example.json` as leaves. `scripts/lib/merkle.mjs` is the reference implementation, with no dependency
+  beyond `node:crypto`. `check:ct-proof` holds the module to the vectors, the examples to the module, and 14 documents the
+  contracts refuse. It also plants wrong proofs (a bit flipped, a node swapped, dropped or added, another index or root),
+  and the verifiers refuse every one. It holds both verifiers past 2^32 as well, to the proofs RFC 6962's own recursion
+  writes over a tree too large to build, because a reader copies them: the module tests a power of two by halving, since
+  JavaScript's `&` reads 32 bits.
+- Nothing is published under it yet: the platform's `jobs.index-build` renders the files from the first signed checkpoint
+  that carries the tree, on dev first, and the edge routes the two paths (`edge-public.v1` 1.28.0).
+
 ## jwks.v1.json
 
 ### 1.0.0 — unreleased (2026-10-22; FS-08 §11 and its dated note of 2026-09-26; the go-live backlog's GLB:1067, PS-2080)
@@ -7050,6 +7103,18 @@ which kind of change each entry was.
 - `coverage/waiver-certificate-vectors.json` names this version, `specVersion` 1.27.3, as `check:certificate-vectors`
   requires of it. No vector, certificate or key set moved; the website's generator (`scripts/waiver-certificate-vectors.mjs`)
   names the same version in the website's change beside this one, so it writes these bytes again, byte for byte.
+
+### 1.28.0 — unreleased (2026-12-05; FS08-110's dated note of 2026-12-03, URS §21 OPEN-37 answered; `ct-proof.v1` 1.0.0, `ct-checkpoint.v1` 1.1.0; PS-3321)
+
+- Two routes, both answering `ct-proof.v1`. `getCtInclusionProof` is `/ct/proof/inclusion/{seq}.json`: the entry at `seq`
+  in the tree of the first signed checkpoint that covers it. `getCtConsistencyProof` is
+  `/ct/proof/consistency/{treeSize}.json`: from the checkpoint of `treeSize` entries to the next. Both are `404` while
+  absent and cached for a day when present, since every version of either file is a valid proof.
+- `getCtCheckpoint` gains the example `treeCheckpoint`, whose payload carries `treeSize` and `rootHash`. The component is
+  unchanged: its `payload` references `ct-checkpoint.v1`, which admits the two members from 1.1.0.
+- `coverage/waiver-certificate-vectors.json` names this version, as `check:certificate-vectors` requires of it. No vector,
+  certificate or key set moved; the website's generator (`scripts/waiver-certificate-vectors.mjs`) names the same version
+  in the website's change beside this one, so it writes these bytes again, byte for byte.
 
 ## coverage/cov-v1.ts
 
