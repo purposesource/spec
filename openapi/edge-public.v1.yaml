@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: Purpose Source Network — public read API
-  version: 1.27.3
+  version: 1.28.0
   summary: Keyless, unauthenticated read access to every published artifact of the Purpose Source Network.
   description: |
     Every route here is **unauthenticated, keyless and CORS-open for GET**. There is no
@@ -4172,6 +4172,141 @@ paths:
                       headSegmentSha256: 9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d
                       kid: psn-prod-2027-1
                       iss: https://api.purposesource.org
+                treeCheckpoint:
+                  summary: A checkpoint that commits to the Merkle tree (ct-checkpoint.v1 1.1.0)
+                  value:
+                    schemaVersion: 1
+                    generatedAt: '2027-04-01T01:20:11Z'
+                    jws: eyJhbGciOiJFUzI1NiIsImtpZCI6InBzbi1wcm9kLTIwMjctMSIsInR5cCI6ImFwcGxpY2F0aW9uL3Bzbi1jdC1jaGVja3BvaW50K2p3cyJ9.eyJhc09mIjoiMjAyNy0wNC0wMVQwMToyMDowMFoiLCJoZWFkU2VnbWVudCI6MCwiaGVhZFNlZ21lbnRTaGEyNTYiOiIwMmZmZDczYjY5Njg5ZDY1MDU2N2YwMzU0NWQ1NjQ4MGQ0NTNlNTE2MzQyZWUyMzRkMmZiM2NjOTc5YWM1N2RmIiwiaGVhZFNlcSI6MywiaXNzIjoiaHR0cHM6Ly9hcGkucHVycG9zZXNvdXJjZS5vcmciLCJraWQiOiJwc24tcHJvZC0yMDI3LTEiLCJyb290SGFzaCI6IjVkNDE4NWM4YWFhMTg0ZDkwODQzNzI4MGY4Y2E1ZWNlZjg4YmY3YTEyN2QwYWIyYTA3MmIzMzI0ODJlMTYzY2EiLCJ0cmVlU2l6ZSI6NH0.ZXhhbXBsZSBvbmx5LCBub3QgYSBzaWduYXR1cmU
+                    payload:
+                      asOf: '2027-04-01T01:20:00Z'
+                      headSeq: 3
+                      headSegment: 0
+                      headSegmentSha256: 02ffd73b69689d650567f03545d56480d453e516342ee234d2fb3cc979ac57df
+                      treeSize: 4
+                      rootHash: 5d4185c8aaa184d908437280f8ca5ecef88bf7a127d0ab2a072b332482e163ca
+                      kid: psn-prod-2027-1
+                      iss: https://api.purposesource.org
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/ArtifactsUnavailable'
+
+  /ct/proof/inclusion/{seq}.json:
+    get:
+      operationId: getCtInclusionProof
+      summary: An entry's inclusion proof, against the first signed checkpoint that covers it
+      description: |
+        Proves that the log entry at `seq` is in the Merkle tree a signed checkpoint commits
+        to (`ct-proof.v1`). The tree is RFC 6962's, built beside the flat log over its entries
+        in `seq` order, each leaf the RFC 8785 form of the entry exactly as its segment
+        publishes it. The proof is against the FIRST signed checkpoint that carries the tree
+        and covers the entry, and it carries that checkpoint's compact JWS, so it verifies
+        offline with the key set. Verify the signature, recompute the leaf hash from the
+        entry, and hold the audit path to the SIGNED root (RFC 9162 §2.1.3.2); a later
+        checkpoint is reached from this one by the consistency proofs.
+
+        Absent until a signed checkpoint that carries the tree covers the entry. A checkpoint
+        signed late can cover the entry with a smaller tree than the one a file names, and the
+        file is then written again against it; every version of the file is a valid proof, so
+        it is cached for a day.
+      tags: [certificates]
+      x-psn-phase: P-M3
+      parameters:
+        - name: seq
+          in: path
+          required: true
+          description: The entry's global sequence number, which is its leaf index.
+          schema:
+            type: integer
+            minimum: 0
+          example: 1
+      responses:
+        '200':
+          description: The inclusion proof. Cached 86400 s.
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/ct-proof.v1.json'
+              examples:
+                inclusion:
+                  summary: The revocation at seq 1, in the tree of the first checkpoint that covers it
+                  value:
+                    schemaVersion: 1
+                    generatedAt: '2027-04-01T00:02:09Z'
+                    proof: inclusion
+                    seq: 1
+                    leafHash: 8a05428f013e4a93125014ce458fef25b2665ba358e8e0648a3c2eff6504351d
+                    auditPath:
+                      - 7762016b840f273eb025af27d28ddd857a963b956765522ee995645bf06a0b4c
+                      - 92ca10e2f8412dbc13ae5e7ea4b95ba511b4e8395df7ab5893b4e161852c3fa6
+                    checkpoint:
+                      treeSize: 3
+                      rootHash: c6bf965e6914f257ce372287fb402776aa24ae5a071af6d7ab1e406bdadab7c0
+                      jws: eyJhbGciOiJFUzI1NiIsImtpZCI6InBzbi1wcm9kLTIwMjctMSIsInR5cCI6ImFwcGxpY2F0aW9uL3Bzbi1jdC1jaGVja3BvaW50K2p3cyJ9.eyJhc09mIjoiMjAyNy0wNC0wMVQwMDowMjowMFoiLCJoZWFkU2VnbWVudCI6MCwiaGVhZFNlZ21lbnRTaGEyNTYiOiI0YWJhYzAyNzBkZTM4ZDI5NDE0YTA2ZDMxZjU3ZjFkOGUxZDI1YjRlMGM2YmY4YTczM2E1ZDRlYWIxZmMyNDM3IiwiaGVhZFNlcSI6MiwiaXNzIjoiaHR0cHM6Ly9hcGkucHVycG9zZXNvdXJjZS5vcmciLCJraWQiOiJwc24tcHJvZC0yMDI3LTEiLCJyb290SGFzaCI6ImM2YmY5NjVlNjkxNGYyNTdjZTM3MjI4N2ZiNDAyNzc2YWEyNGFlNWEwNzFhZjZkN2FiMWU0MDZiZGFkYWI3YzAiLCJ0cmVlU2l6ZSI6M30.ZXhhbXBsZSBvbmx5LCBub3QgYSBzaWduYXR1cmU
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/ArtifactsUnavailable'
+
+  /ct/proof/consistency/{treeSize}.json:
+    get:
+      operationId: getCtConsistencyProof
+      summary: The consistency proof from one signed checkpoint to the next
+      description: |
+        Proves that the log the next signed checkpoint commits to extends the log the
+        checkpoint of `treeSize` entries commits to, entry for entry (`ct-proof.v1`; RFC 6962
+        §2.1.2): nothing it covered was removed, reordered or rewritten. "Next" is the next
+        larger tree size any signed checkpoint that carries the tree commits to, so a reader
+        holding a checkpoint walks to the newest (`/ct/checkpoint-latest.json`) one file at a
+        time, each file naming the size of the next. Both checkpoints travel with their
+        compact JWS: verify both signatures and hold the path to the SIGNED roots (RFC 9162
+        §2.1.4.2).
+
+        Absent for the newest checkpoint's size until a larger one is signed. A checkpoint
+        signed late can come between two others, and the file is then written again to lead
+        to it; every version of the file is a valid proof, so it is cached for a day.
+      tags: [certificates]
+      x-psn-phase: P-M3
+      parameters:
+        - name: treeSize
+          in: path
+          required: true
+          description: The tree size the first checkpoint commits to (its `headSeq` + 1).
+          schema:
+            type: integer
+            minimum: 1
+          example: 3
+      responses:
+        '200':
+          description: The consistency proof. Cached 86400 s.
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/ct-proof.v1.json'
+              examples:
+                consistency:
+                  summary: From the checkpoint of three entries to the next one, of four
+                  value:
+                    schemaVersion: 1
+                    generatedAt: '2027-04-01T01:20:11Z'
+                    proof: consistency
+                    first:
+                      treeSize: 3
+                      rootHash: c6bf965e6914f257ce372287fb402776aa24ae5a071af6d7ab1e406bdadab7c0
+                      jws: eyJhbGciOiJFUzI1NiIsImtpZCI6InBzbi1wcm9kLTIwMjctMSIsInR5cCI6ImFwcGxpY2F0aW9uL3Bzbi1jdC1jaGVja3BvaW50K2p3cyJ9.eyJhc09mIjoiMjAyNy0wNC0wMVQwMDowMjowMFoiLCJoZWFkU2VnbWVudCI6MCwiaGVhZFNlZ21lbnRTaGEyNTYiOiI0YWJhYzAyNzBkZTM4ZDI5NDE0YTA2ZDMxZjU3ZjFkOGUxZDI1YjRlMGM2YmY4YTczM2E1ZDRlYWIxZmMyNDM3IiwiaGVhZFNlcSI6MiwiaXNzIjoiaHR0cHM6Ly9hcGkucHVycG9zZXNvdXJjZS5vcmciLCJraWQiOiJwc24tcHJvZC0yMDI3LTEiLCJyb290SGFzaCI6ImM2YmY5NjVlNjkxNGYyNTdjZTM3MjI4N2ZiNDAyNzc2YWEyNGFlNWEwNzFhZjZkN2FiMWU0MDZiZGFkYWI3YzAiLCJ0cmVlU2l6ZSI6M30.ZXhhbXBsZSBvbmx5LCBub3QgYSBzaWduYXR1cmU
+                    second:
+                      treeSize: 4
+                      rootHash: 5d4185c8aaa184d908437280f8ca5ecef88bf7a127d0ab2a072b332482e163ca
+                      jws: eyJhbGciOiJFUzI1NiIsImtpZCI6InBzbi1wcm9kLTIwMjctMSIsInR5cCI6ImFwcGxpY2F0aW9uL3Bzbi1jdC1jaGVja3BvaW50K2p3cyJ9.eyJhc09mIjoiMjAyNy0wNC0wMVQwMToyMDowMFoiLCJoZWFkU2VnbWVudCI6MCwiaGVhZFNlZ21lbnRTaGEyNTYiOiIwMmZmZDczYjY5Njg5ZDY1MDU2N2YwMzU0NWQ1NjQ4MGQ0NTNlNTE2MzQyZWUyMzRkMmZiM2NjOTc5YWM1N2RmIiwiaGVhZFNlcSI6MywiaXNzIjoiaHR0cHM6Ly9hcGkucHVycG9zZXNvdXJjZS5vcmciLCJraWQiOiJwc24tcHJvZC0yMDI3LTEiLCJyb290SGFzaCI6IjVkNDE4NWM4YWFhMTg0ZDkwODQzNzI4MGY4Y2E1ZWNlZjg4YmY3YTEyN2QwYWIyYTA3MmIzMzI0ODJlMTYzY2EiLCJ0cmVlU2l6ZSI6NH0.ZXhhbXBsZSBvbmx5LCBub3QgYSBzaWduYXR1cmU
+                    consistencyPath:
+                      - 92ca10e2f8412dbc13ae5e7ea4b95ba511b4e8395df7ab5893b4e161852c3fa6
+                      - 9e8b990aa1a8de951456e298b269ef272303989bb078457c361bd42af5d37895
+                      - 13e612128ba234ff9bf89282e52236ad201a38e043f51e102f315a216a3ef90d
+        '404':
+          $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/RateLimited'
         '503':

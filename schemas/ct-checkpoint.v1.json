@@ -2,16 +2,16 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://purposesource.org/spec/schemas/ct-checkpoint.v1.json",
   "title": "Transparency-log checkpoint — the JWS payload published at /ct/checkpoint-latest.json",
-  "description": "A signed commitment to the transparency log's head, which is what makes retroactive tampering PROVABLE rather than merely unlikely (FS08-112). Signed with the same keys and JWKS as certificates — one of the signer's payload families — and published monthly, and for each batch of log entries, at P-M3 (FS08-002, PS-3319: one checkpoint per run of the publisher covers every entry of any kind, `issue`, `revoke`, `status` or `record` (`ct-segment.v1` 1.4.0), that lies past the head every earlier checkpoint commits to; ops decision D71 item 4 first asked it for the batches that record a waiver), so the per-batch checkpoint planned for P-M4 holds from P-M3; monthly only at P-M2. At P-M2 the operator script emits it against Key Vault and commits it beside the log, together with a signed git tag on the website repository (FS08-113, VS-28).\n\nThis schema describes the DECODED payload. The published artifact at `/ct/checkpoint-latest.json` carries the compact JWS plus the decoded payload for convenience; a verifier must check the signature, not the convenience copy.",
+  "description": "A signed commitment to the transparency log's head, which is what makes retroactive tampering PROVABLE rather than merely unlikely (FS08-112). Signed with the same keys and JWKS as certificates — one of the signer's payload families — and published monthly, and for each batch of log entries, at P-M3 (FS08-002, PS-3319: one checkpoint per run of the publisher covers every entry of any kind, `issue`, `revoke`, `status` or `record` (`ct-segment.v1` 1.4.0), that lies past the head every earlier checkpoint commits to; ops decision D71 item 4 first asked it for the batches that record a waiver), so the per-batch checkpoint planned for P-M4 holds from P-M3; monthly only at P-M2. At P-M2 the operator script emits it against Key Vault and commits it beside the log, together with a signed git tag on the website repository (FS08-113, VS-28).\n\nThis schema describes the DECODED payload. The published artifact at `/ct/checkpoint-latest.json` carries the compact JWS plus the decoded payload for convenience; a verifier must check the signature, not the convenience copy.\n\nSince 1.1.0 a checkpoint also commits to the log's Merkle tree (FS08-110's dated note of 2026-12-03; URS §21 OPEN-37, answered: the flat log stays as written, and an RFC 6962 tree is added beside it). `treeSize` is the number of entries the tree covers, seq 0 through `headSeq`, so always `headSeq` + 1; `rootHash` is the RFC 6962 Merkle tree hash over those entries in `seq` order, each leaf hashed from the RFC 8785 (JCS) form of the entry exactly as its segment publishes it (`ct-proof.v1` states the whole rule, and publishes the inclusion and consistency proofs against these two values). The two come together or not at all. A checkpoint signed before 1.1.0 carries neither and stays valid as it was signed; every checkpoint composed from then on carries both. A reader that knows nothing of the tree verifies the checkpoint exactly as before.",
   "x-psn": {
-    "specVersion": "1.0.2",
+    "specVersion": "1.1.0",
     "phase": "P-M2 (monthly)",
     "artifactPath": "/ct/checkpoint-latest.json",
     "authoritative": true,
     "producer": "P-M2: operator script against Key Vault (VS-28) · P-M3: signer",
     "consumers": ["independent auditors", "verify page (advanced check)"],
     "signature": { "alg": "ES256", "typHeader": "application/psn-ct-checkpoint+jws", "canonicalisation": "RFC 8785 (JCS) before signing" },
-    "fsRefs": ["FS-00 §6.2 amendment note 2026-09-01", "FS-08 §12 (FS08-112, FS08-113)", "CERT-032", "CERT-034"],
+    "fsRefs": ["FS-00 §6.2 amendment note 2026-09-01", "FS-08 §12 (FS08-110 and its dated note of 2026-12-03, FS08-112, FS08-113)", "URS §21 OPEN-37", "RFC 6962 §2.1", "CERT-032", "CERT-034"],
     "vsRefs": ["VS-28"],
     "changelog": "CHANGELOG.md#ct-checkpointv1json"
   },
@@ -23,9 +23,12 @@
     "headSeq": { "type": "integer", "minimum": 0, "description": "Global sequence number of the last entry in the log at `asOf`." },
     "headSegment": { "type": "integer", "minimum": 0 },
     "headSegmentSha256": { "$ref": "#/$defs/sha256", "description": "SHA-256 of the head segment document as published." },
+    "treeSize": { "type": "integer", "minimum": 1, "description": "1.1.0. The number of log entries the Merkle tree covers: seq 0 through `headSeq`, so always `headSeq` + 1, which JSON Schema cannot state and a reader refuses otherwise. Present exactly when `rootHash` is." },
+    "rootHash": { "$ref": "#/$defs/sha256", "description": "1.1.0. The RFC 6962 Merkle tree hash (MTH) over the first `treeSize` entries in `seq` order, lowercase hex; `ct-proof.v1` states the leaf rule. Present exactly when `treeSize` is." },
     "kid": { "$ref": "#/$defs/kid", "description": "Echo of the JWS header `kid`, for readers of the decoded payload alone." },
     "iss": { "type": "string", "format": "uri" }
   },
+  "dependentRequired": { "treeSize": ["rootHash"], "rootHash": ["treeSize"] },
   "$defs": {
     "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
     "kid": { "type": "string", "pattern": "^psn-(dev|prod|sandbox)-[0-9]{4}-[0-9]+$" }

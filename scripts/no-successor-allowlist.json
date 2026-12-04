@@ -13,6 +13,11 @@
       "reason": "history: the same notes say att-1 carries the card the withdrawn pre-launch att-4 carried (D103 item 3)"
     },
     {
+      "path": "scripts/check-ct-proof.mjs",
+      "text": "schemaVersion: 2",
+      "reason": "negative test: proves ct-proof.v1 refuses a proof of another schema version; it is never published"
+    },
+    {
       "path": "scripts/check-kits.mjs",
       "text": "kit-9",
       "reason": "negative test: the kit gate's self-test builds a hypothetical kit-9 to prove each rule can fail; it is never published"

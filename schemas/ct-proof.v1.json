@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://purposesource.org/spec/schemas/ct-proof.v1.json",
+  "title": "Transparency-log Merkle proof — /ct/proof/inclusion/{seq}.json and /ct/proof/consistency/{treeSize}.json",
+  "description": "A proof against the transparency log's Merkle tree, which is built beside the flat log and changes nothing in it (FS08-110's dated note of 2026-12-03; URS §21 OPEN-37, answered: the flat log stays as written). An INCLUSION proof shows that one entry is in the log a signed checkpoint commits to; a CONSISTENCY proof shows that the log one signed checkpoint commits to extends the log an earlier one commits to, entry for entry, so nothing in between was removed, reordered or rewritten. Both hold only against a signed checkpoint (`ct-checkpoint.v1` 1.1.0, `treeSize` and `rootHash`), and both carry its compact JWS, so a reader holding the key set (`/jwks.json`) can verify one offline.\n\nTHE TREE IS RFC 6962's (§2.1), over the log's entries in `seq` order. A leaf's input is the UTF-8 bytes of the RFC 8785 (JCS) form of the entry exactly as its segment publishes it (`ct-segment.v1`: every member, `seq` included, for example `{\"h\":\"…\",\"kind\":\"issue\",\"ref\":null,\"seq\":0,\"ts\":\"2027-03-01T09:00:00Z\",\"typ\":\"supporter\"}`). A leaf hash is SHA-256 of the byte 0x00 and that input; an interior node is SHA-256 of the byte 0x01, its left child and its right child; and the tree hash, the audit path (`PATH`) and the consistency proof (`PROOF`) are RFC 6962 §2.1's, §2.1.1's and §2.1.2's. A reader checks them with RFC 9162 §2.1.3.2 (inclusion) and §2.1.4.2 (consistency). The vectors both implementations run, RFC 6962 §2.1.3's worked tree among them, are `examples/ct-proof.v1.golden.json`.\n\nWHICH CHECKPOINT A PROOF NAMES. Only a signed checkpoint that carries the tree and whose `rootHash` the published log reproduces. An inclusion proof is against the FIRST such checkpoint that covers its entry, the one with the smallest `treeSize` greater than its `seq`, so it is published once that checkpoint is signed and does not move as the log grows; a later checkpoint is reached from it by consistency proofs. The consistency proof at `/ct/proof/consistency/{treeSize}.json` leads from the checkpoint of that tree size to the NEXT larger tree size any such checkpoint commits to: consecutive checkpoints, so a reader walks from the size it holds to the newest (`/ct/checkpoint-latest.json`) one file at a time. Checkpoints that commit to one tree size commit to one root, and the proof names the earliest by `asOf`. A reader who holds a checkpoint of that size compares its signed pair (`treeSize`, `rootHash`) with the proof's, never its token, which may be another checkpoint's of the same size. A checkpoint signed late (an older request answered after a newer one) can come between two others: the files it touches are then written again, and every version of a file is a valid proof against the checkpoints it names.\n\nThe `treeSize` and `rootHash` beside each token, and `leafHash`, are convenience copies: verify the signature, hold the proof to the SIGNED values, and recompute the leaf hash from the entry the segment publishes. `generatedAt` is the instant the checkpoint the proof leads to was signed (for a consistency proof, the second): every byte of the document was fixed then. The documents carry hashes, sizes and the checkpoints' tokens and nothing else, so no person's data is in them (CERT-031).",
+  "x-psn": {
+    "specVersion": "1.0.0",
+    "phase": "P-M3 (producer: `jobs.index-build`, from the log and the signed checkpoints that carry the tree). Dev first; production from the jobs release that opens it. Nothing is published under this contract until a checkpoint carrying the tree is signed.",
+    "artifactPath": "/ct/proof/inclusion/{seq}.json · /ct/proof/consistency/{treeSize}.json",
+    "authoritative": false,
+    "producer": "P-M3: `jobs.index-build` renders both from `ct_entry` and the signed `ct_checkpoints` rows; `jobs.ct-publish` computes the tree the checkpoint commits to, and `hooks.signer` signs it",
+    "consumers": ["independent auditors and monitors", "verify page (advanced check)"],
+    "fsRefs": ["FS-08 §12 (FS08-110 and its dated note of 2026-12-03, FS08-112)", "URS §21 OPEN-37", "RFC 6962 §2.1", "RFC 9162 §2.1.3.2 and §2.1.4.2", "CERT-031", "CERT-034"],
+    "changelog": "CHANGELOG.md#ct-proofv1json"
+  },
+  "type": "object",
+  "oneOf": [{ "$ref": "#/$defs/inclusion" }, { "$ref": "#/$defs/consistency" }],
+  "$defs": {
+    "inclusion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "generatedAt", "proof", "seq", "leafHash", "auditPath", "checkpoint"],
+      "description": "`/ct/proof/inclusion/{seq}.json`: the entry at `seq` is leaf `seq` of the tree `checkpoint` commits to.",
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "generatedAt": { "$ref": "#/$defs/instant" },
+        "proof": { "const": "inclusion" },
+        "seq": { "type": "integer", "minimum": 0, "description": "The entry's global sequence number, which is its leaf index, and the `{seq}` of the path. Less than `checkpoint.treeSize`." },
+        "leafHash": { "$ref": "#/$defs/sha256", "description": "SHA-256 of 0x00 and the entry's JCS form. A convenience copy: a reader recomputes it from the entry its segment publishes." },
+        "auditPath": {
+          "type": "array",
+          "maxItems": 64,
+          "items": { "$ref": "#/$defs/sha256" },
+          "description": "RFC 6962 §2.1.1's PATH(seq, D[treeSize]), the deepest sibling first. Empty when the tree holds this one entry."
+        },
+        "checkpoint": { "$ref": "#/$defs/checkpoint" }
+      }
+    },
+    "consistency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "generatedAt", "proof", "first", "second", "consistencyPath"],
+      "description": "`/ct/proof/consistency/{treeSize}.json`, named by `first.treeSize`: the tree `second` commits to extends the tree `first` commits to.",
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "generatedAt": { "$ref": "#/$defs/instant" },
+        "proof": { "const": "consistency" },
+        "first": { "$ref": "#/$defs/checkpoint" },
+        "second": { "$ref": "#/$defs/checkpoint" },
+        "consistencyPath": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": { "$ref": "#/$defs/sha256" },
+          "description": "RFC 6962 §2.1.2's PROOF(first.treeSize, D[second.treeSize]). `second.treeSize` is greater than `first.treeSize`, so it is never empty."
+        }
+      }
+    },
+    "checkpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["treeSize", "rootHash", "jws"],
+      "description": "A signed checkpoint that commits to the tree: its compact JWS, whose payload is `ct-checkpoint.v1` 1.1.0, and copies of the payload's `treeSize` and `rootHash`.",
+      "properties": {
+        "treeSize": { "type": "integer", "minimum": 1, "description": "The payload's `treeSize`, copied." },
+        "rootHash": { "$ref": "#/$defs/sha256", "description": "The payload's `rootHash`, copied." },
+        "jws": { "type": "string", "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$", "description": "The checkpoint as `hooks.signer` signed it (`typ` `application/psn-ct-checkpoint+jws`): the artifact that carries trust." }
+      }
+    },
+    "instant": { "type": "string", "format": "date-time", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

@@ -243,6 +243,7 @@ const SETTINGS = 'contributor-page-settings.v1.json';
 const ALIAS = 'contributor-page-alias.v1.json';
 const PAGE_EXAMPLES = ['contributor-page.v1.example.json', 'contributor-page.v1.anonymous.example.json'];
 const GOLDENS = [
+  'ct-proof.v1.golden.json',
   'link-rules.v1.golden.json',
   'contributor-page-contrast.v1.golden.json',
   'contributor-page-accent.v1.golden.json',
