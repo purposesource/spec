@@ -2,12 +2,12 @@
   "$comment": [
     "Vectors of the contributor page's about block (1.2.0; ops decision D163; schemas/contributor-page-about.v1.json): what a renderer draws from our versioned words and the page document. The words are the texts file's at `version`, or at the version a vector's `input.version` names: a document keeps the version it was published with (`contributor-page.v1` `about.version`), and its block is drawn with that version's words, so every version is drawn by at least one block. `textsSha256` names the texts by the SHA-256 of their bytes, so this file moves with every new version.",
     "`sentences`: the proof sentence and the invite composed from a document's sections. `input.sections` is the slice of `contributor-page.v1` `sections` the rule reads (a certificates item's `status`, the repositories section's rows, the summary's `projects`, the adopter items); `input.certificatesIssued` is the renderer's own knowledge of the plane (false on production until ops decision D160 item 8 opens certificates there). `expect.proof` and `expect.invite` are the sentences, null when left out, the invite with its link words as plain text; `expect.link` is the block's one link: the invite's words and path, `inSentence` true, or Learn more and the site's root where the invite is withheld.",
-    "`blocks`: whole blocks per variant, the heading and the paragraphs as drawn (link words as plain text), and the link. For `own`, `input.text` is the document's `about.text` and the paragraphs are the person's words, then our one line, which Learn more follows. A block whose paragraphs name the predecessor writes them on one line after a `lint` member, which is not part of the expected block: this repository's copy-lint reads its allow marker line by line. AB-10 is AB-9's document at version 2 of the texts (2026-12-01), whose one difference from version 1 is the heading over a person's own words.",
+    "`blocks`: whole blocks per variant, the heading and the paragraphs as drawn (link words as plain text), and the link. For `own`, `input.text` is the document's `about.text` and the paragraphs are the person's words, then our one line, which Learn more follows. A block whose paragraphs name the predecessor writes them on one line after a `lint` member, which is not part of the expected block: this repository's copy-lint reads its allow marker line by line. AB-10 is AB-9's document at version 2 of the texts (2026-12-01), whose one difference from version 1 is the heading over a person's own words. AB-11 is AB-3's document at version 3 (2026-12-04), whose one difference from version 2 is the sentence of Long's second paragraph that names the seven areas of care: it ends \"animal welfare and charitable research.\" (ops decision D257).",
     "`certificatesIssued`: whether certificates are issued on each plane a document names (`contributor-page.v1` `source`), as a renderer must know it today, and so whether the invite is drawn there: on the development planes (`fixture`) yes; on production (`platform`) not until ops decision D160 item 8 opens certificates there, whose act moves this line and the renderer's together; and the public sample (`sample`), a made-up page every site build draws, production's included, follows production. A vector's `input.certificatesIssued` is one of these values.",
-    "check:contributor-page recomputes every vector with its own reading of the rule (not the renderer). The strings of `blocks` AB-1 to AB-5 and of every sentence are the ones the texts' claim check passed (design D163-ABOUT-TEXTS-2026-10-16, the design's version 2, which is version 1 of the texts; version 2 of the texts changes none of them)."
+    "check:contributor-page recomputes every vector with its own reading of the rule (not the renderer). The strings of `blocks` AB-1 to AB-5 and of every sentence are the ones the texts' claim check passed (design D163-ABOUT-TEXTS-2026-10-16, the design's version 2, which is version 1 of the texts; version 2 of the texts changes none of them, and version 3 only that sentence of Long's, which AB-11 draws)."
   ],
   "specVersion": "1.0.0",
-  "textsSha256": "62240d3c2c44f8420f2827e2cbbe9eb273b2388e724a81af36d5ca28add319e6",
+  "textsSha256": "105aad580fce965d24c638a746922b4c4062f90a85acb514fe137f7788b87856",
   "version": 1,
   "certificatesIssued": {
     "fixture": true,
@@ -1029,6 +1029,57 @@
           "words": "Learn more",
           "path": "/",
           "inSentence": false
+        }
+      }
+    },
+    {
+      "id": "AB-11",
+      "note": "AB-3's document at version 3 of the texts (its `about.version` 3): the same block but for the sentence of Long's second paragraph that names the seven areas of care, which ends \"animal welfare and charitable research.\" (ops decision D257). AB-3 is the same page published under version 1.",
+      "input": {
+        "variant": "long",
+        "version": 3,
+        "sections": [
+          {
+            "id": "summary",
+            "projects": 2
+          },
+          {
+            "id": "certificates",
+            "items": [
+              {
+                "status": "valid"
+              },
+              {
+                "status": "expired"
+              }
+            ]
+          },
+          {
+            "id": "repositories",
+            "groups": [
+              {
+                "owner": "example-org",
+                "repos": [
+                  {
+                    "name": "ledger-tools"
+                  },
+                  {
+                    "name": "tax-tables"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "certificatesIssued": true
+      },
+      "expect": {
+        "heading": "The purpose behind this work",
+        "lint": "copy-lint-allow: mention", "paragraphs": ["Open source already helps people. Under Purpose Source, the work on this page can do even more good, for people its makers may never meet.", "Anyone may use, change and share it under its licence. It stays free for personal use, smaller organisations, non-profits, state schools, universities and public bodies in their own work. Large companies that use it pay a published fee, which maintainers can waive for any organisation they choose. The fees fund listed charities, chosen within seven areas of care: health, education, poverty relief, humanitarian aid, the environment, animal welfare and charitable research. Every cost and every transfer is published.", "The people who build the software keep their copyright, and maintainers keep control. Each release also becomes available under Apache-2.0 four years after its publication. No one is paid from these fees for a contribution. Contributors are credited instead, and have a say in the causes their work supports.", "Further down, you will find my certificates and the projects that credited me: proof of my part in this work. If you contribute to Purpose Source projects, you can earn certificates for your own work too."],
+        "link": {
+          "words": "earn certificates for your own work",
+          "path": "/for/contributors",
+          "inSentence": true
         }
       }
     }

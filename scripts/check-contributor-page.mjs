@@ -2159,6 +2159,9 @@ const ABOUT_FROZEN = {
   1: 'aba6a333bc05cd1f09667423567cc804bb3dc5ffa0827f7f620519360f79b01f',
   // 2026-12-01 (PS-3703): version 1's words, but the heading over a person's own words, "A few thoughts in my own words".
   2: '9f14d52c3871ff44cc3ef110e6eb3e37aa30d91cbfdfc05303af38c7fb7c6222',
+  // 2026-12-04 (PS-3541, ops decision D257): version 2's words, but Long's sentence that names the seven areas of care ends
+  // "animal welfare and charitable research.", the menu's name for the category.
+  3: '5e856375b386501604a02d62b20b6ab658fb9592738ac2b1aaa562f20d02b510',
 };
 const OUR_VARIANTS = ['short', 'medium', 'long'];
 /** Each text's reach in code points, heading and paragraphs together: Short a few sentences, Medium a paragraph, Long a short read. */
@@ -3040,6 +3043,7 @@ const SELF_TEST = [
   ['about', (s) => { s.aboutTexts.current -= 1; }],
   ['about', (s) => { s.aboutTexts.versions.pop(); s.aboutTexts.current -= 1; }],
   ['about', (s) => { s.aboutTexts.versions[1].own.heading = s.aboutTexts.versions[0].own.heading; }],
+  ['about', (s) => { s.aboutTexts.versions[2].long.paragraphs[1] = s.aboutTexts.versions[1].long.paragraphs[1]; }],
   ['about', (s) => { const v = s.aboutTexts.versions[0]; v.invite.withCertificates = v.invite.withoutCertificates; }],
   ['about', (s) => { delete s.aboutTexts.versions[0].medium.lint; }],
   ['about', (s) => { s.aboutGolden.textsSha256 = '0'.repeat(64); }],
@@ -3048,7 +3052,8 @@ const SELF_TEST = [
   ['about', (s) => { s.aboutGolden.sentences = s.aboutGolden.sentences.filter((v) => v.id !== 'AV-10'); }],
   ['about', (s) => { s.aboutGolden.blocks[2].expect.paragraphs.pop(); }],
   ['about', (s) => { delete s.aboutGolden.blocks.find((v) => v.input.version === 2).input.version; }],
-  ['about', (s) => { s.aboutGolden.blocks.find((v) => v.input.version === 2).input.version = 3; }],
+  ['about', (s) => { s.aboutGolden.blocks.find((v) => v.input.version === 2).input.version = s.aboutTexts.versions.length + 1; }],
+  ['about', (s) => { s.aboutGolden.blocks.find((v) => v.input.version === 3).expect.paragraphs[1] = s.aboutTexts.versions[1].long.paragraphs[1]; }],
   ['about', (s) => { s.aboutGolden.blocks = s.aboutGolden.blocks.filter((v) => v.input.version === undefined); }],
   ['about', (s) => { delete s.aboutGolden.certificatesIssued.sample; }],
   ['about', (s) => { s.aboutGolden.certificatesIssued.sample = true; }],

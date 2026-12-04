@@ -5806,6 +5806,16 @@ SHA-256 and every vendored copy and pin. `check:contributor-page` records versio
 (`input.version`), and every version of the texts is drawn by at least one block. The settings defaults example carries
 `about.version` 2, the texts' `current`, as the gate requires.*
 
+*Dated note, 2026-12-04 (PS-3541, ops decision D257): version 3 of the texts. Its words are version 2's but for one sentence
+of Long's second paragraph, the one that names the seven areas of care: it now ends "animal welfare and charitable
+research.", the name the category menu gives that area since D257. Short, Medium and the frame of a person's own words, its
+heading included, read as version 2's. `current` is 3, so the api stamps version 3 into a draft at its next save, and a page
+published under version 1 or 2 keeps its words until its holder publishes again. The schema does not change, so
+`specVersion` stays 1.0.0; the example's bytes move, and with them its SHA-256 and every vendored copy and pin.
+`check:contributor-page` records version 3's digest beside those of versions 1 and 2. AB-11 is added, AB-3's document at
+version 3; every other vector stays at its version. The settings defaults example carries `about.version` 3, the texts'
+`current`, as the gate requires.*
+
 ## consultation-index.v1.json
 
 ### 1.0.0 — unreleased (2026-10-23; ops decision D143; platform migration 0098, PS-1777) — pre-release
