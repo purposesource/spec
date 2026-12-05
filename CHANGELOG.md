@@ -2162,6 +2162,23 @@ value inside `v1` is not additive (versioning policy 1).*
   and a key id spelled otherwise) and 3 admissions (the example, a dev key, and a `status` entry
   without the member).
 
+### 1.5.1 — unreleased (2026-12-05; FS08-110's dated note of 2026-12-03, URS §21 OPEN-37 answered; PS-3859) — wording only
+
+- A patch under policy 3: the description said that a Merkle upgrade "would add an inclusion-proof field additively" (URS §21
+  OPEN-37). OPEN-37's answer added the tree beside the flat log and changed nothing in it: a checkpoint commits to the tree
+  (`treeSize` and `rootHash`, `ct-checkpoint.v1` 1.1.0), and the tree's inclusion and consistency proofs are documents of
+  their own (`ct-proof.v1` 1.0.0), so no entry gained a member. The description now says so, and points to both contracts.
+- No member, constraint, pattern or example moved; `x-psn` moved only its version. The schema is not in the platform's schema
+  manifest, so no pin moves, and every reader validates the same documents as before.
+- Two changes in the same release to the tree's reference module and its gate, which publish no contract:
+  - `scripts/lib/merkle.mjs`: the power-of-two test answers false first for anything not above 0, since halving 0 went on
+    for ever. Its one caller, `verifyConsistency`, refuses a first size below 1 before it asks, so no verdict moves, but a
+    reader may copy the module. The test is now exported, and answers every size above 0 as before.
+  - `check:ct-proof` holds it with one row: 0 is no power of two, and the call returns (under a time bound, so a call that
+    does not return fails the row instead of stalling the gate). Its section 6, the verifiers past 2^32, gains three plants
+    that sections 1 and 3 make: another root and another index for an audit path, and another second root for a consistency
+    proof. The verifiers refused all three already; the rows hold them to it.
+
 ## ct-checkpoint.v1.json
 
 ### 1.0.0 — unreleased

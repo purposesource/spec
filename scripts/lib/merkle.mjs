@@ -92,10 +92,12 @@ export function consistencyProof(m, leaves) {
 const equal = (a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)) === 0;
 
 /**
- * Whether n, a positive safe integer, is an exact power of two. By halving, never by `n & (n - 1)`: JavaScript's bitwise
- * operators read 32 bits, so that test calls 2^32 + 2 a power of two.
+ * Whether n is an exact power of two. By halving, never by `n & (n - 1)`: JavaScript's bitwise operators read 32 bits, so
+ * that test calls 2^32 + 2 a power of two. Anything not above 0 is no power of two and is answered first, since halving 0
+ * gives 0 for ever: `verifyConsistency` asks only of a size above 0, but a reader may copy the test. Exported for the gate.
  */
-const isPowerOfTwo = (n) => {
+export const isPowerOfTwo = (n) => {
+  if (!(n > 0)) return false;
   let m = n;
   while (m % 2 === 0) m /= 2;
   return m === 1;

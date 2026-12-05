@@ -25,11 +25,14 @@
  *   5. WHAT THE CONTRACTS STILL REFUSE: half a tree in a checkpoint, a size of 0, a proof of one kind carrying the
  *      other's members, an empty consistency path, a token-less checkpoint, an instant with a fraction;
  *   6. THE VERIFIERS PAST 2^32, where JavaScript's 32-bit bitwise operators would misread a size: the true proofs RFC 6962's
- *      own recursion writes for sizes up to the largest safe integer are accepted, and the same plants are refused.
+ *      own recursion writes for sizes up to the largest safe integer are accepted, and the same plants are refused, another
+ *      index and another root among them. The module's power-of-two test, which the consistency verifier asks, answers 0
+ *      with false and returns: halving 0 never ends, so the call runs under a time bound, and one that does not return fails.
  *
  * Run: node scripts/check-ct-proof.mjs
  */
 import { join } from 'node:path';
+import { runInNewContext } from 'node:vm';
 
 import { EXAMPLE_DIR, config, createValidatorWithAllSchemas, readJson, fail } from './lib/spec.mjs';
 import {
@@ -37,6 +40,7 @@ import {
   consistencyProof,
   entryLeafInput,
   hex,
+  isPowerOfTwo,
   jcs,
   leafHash,
   nodeHash,
@@ -351,6 +355,7 @@ for (const [first, second] of far) {
     expect(!verifyConsistency(first, second, firstRoot, secondRoot, planted), `past 2^32: the verifier accepts the proof from ${first} to ${second} with ${how}`);
   }
   expect(!verifyConsistency(first, second, leafHash(Buffer.from('another root')), secondRoot, proof), `past 2^32: the verifier accepts the proof from ${first} to ${second} with another first root`);
+  expect(!verifyConsistency(first, second, firstRoot, leafHash(Buffer.from('another root')), proof), `past 2^32: the verifier accepts the proof from ${first} to ${second} with another second root`);
 }
 for (const [index, size] of [[2 ** 32 + 1, 2 ** 32 + 3], [5, 2 ** 33], [2 ** 52, Number.MAX_SAFE_INTEGER]]) {
   const { path, root } = farPath(index, 0, size);
@@ -358,6 +363,20 @@ for (const [index, size] of [[2 ** 32 + 1, 2 ** 32 + 3], [5, 2 ** 33], [2 ** 52,
   for (const [how, planted] of plantedPaths(path)) {
     expect(!verifyInclusion(index, size, subtree(index, index + 1), planted, root), `past 2^32: the verifier accepts the audit path of leaf ${index} in ${size} with ${how}`);
   }
+  const other = (index + 1) % size;
+  expect(!verifyInclusion(other, size, subtree(index, index + 1), path, root), `past 2^32: the verifier accepts the audit path of leaf ${index} in ${size} at index ${other}`);
+  expect(!verifyInclusion(index, size, subtree(index, index + 1), path, leafHash(Buffer.from('another root'))), `past 2^32: the verifier accepts the audit path of leaf ${index} in ${size} against another root`);
 }
 
-fail(problems, `ct-proof: ${checks} checks hold (RFC 6962's reference tree and §2.1.3's example, the log's leaf rule, the examples, ${refused.length} refusals, ${far.length + 3} sizes past 2^32)`);
+// The test the consistency verifier asks whether a first size is a power of two: 0 is none, and the call returns. Halving 0
+// gives 0 for ever, so the call runs where a time bound stops it, and a test that does not return fails this row instead of
+// stalling the gate. The verifier never asks it of a size below 1; a reader who copies the test may.
+let zero;
+try {
+  zero = JSON.stringify(runInNewContext('isPowerOfTwo(0)', { isPowerOfTwo }, { timeout: 5000 }));
+} catch (error) {
+  zero = `no answer (${error})`;
+}
+expect(zero === 'false', `the power-of-two test gives ${zero} for 0, and 0 is no power of two`);
+
+fail(problems, `ct-proof: ${checks} checks hold (RFC 6962's reference tree and §2.1.3's example, the log's leaf rule, the examples, ${refused.length} refusals, ${far.length + 3} sizes past 2^32, the power-of-two test at 0)`);
