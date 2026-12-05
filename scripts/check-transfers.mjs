@@ -99,6 +99,13 @@
  *   release mark, one paid in another currency with its rate, the rate's day and charges below 0,
  *   the short form of attempts 1, 2 and 9, and an invoice of the class `fees-account-charges`.
  *
+ *   A RATE OF ZERO (added 2026-12-05: `transfers.v1` 1.4.0 and `cost-support.v1` 1.9.0; ops decision D273). A transfer's
+ *   rate refuses a rate of zero, by the lookahead `(?![0.]+$)` right after the `^` of its form, which is itself unchanged.
+ *   The record's transfer paid in euros, and a cost-support document's own row paid that way, are each refused, with every
+ *   `format` keyword removed too, at each spelling of zero with one to three digits before the point and none to nine after
+ *   it (30), and admitted at the smallest rate nine places can write, with a leading zero and written whole with a zero
+ *   fraction.
+ *
  * Run: node scripts/check-transfers.mjs
  */
 import { createHash } from 'node:crypto';
@@ -668,6 +675,18 @@ for (const [what, doc, before] of mustPass) {
 
 /* ------------------------------------------------------------------------------ refusals */
 
+/* transfers.v1 1.4.0 and cost-support.v1 1.9.0 (ops decision D273, 2026-12-05; PS-3516): a transfer's rate refuses a rate of
+   zero, by the lookahead `(?![0.]+$)` right after the `^` of its published form, which is itself unchanged. The plants set the
+   rate of a converted transfer to each spelling of zero with one to three digits before the point and none to nine after it,
+   and to the smallest rate nine places can write, a leading zero and a whole rate with a zero fraction, which stay admitted. */
+const ZERO_RATES = ['0', '00', '000'].flatMap((whole) => ['', ...Array.from({ length: 9 }, (_, n) => `.${'0'.repeat(n + 1)}`)].map((fraction) => whole + fraction));
+/** [what, a rate the form admits]. */
+const POSITIVE_RATES = [
+  ['the smallest rate nine places can write', '0.000000001'],
+  ['a rate with a leading zero, which the form keeps', '00.5'],
+  ['a whole rate written with a zero fraction', '1.0'],
+];
+
 const refuse = [
   ['an account number on a row', edit(main, (d) => { row(d, EDUCATION_SENT).iban = 'CH0000000000000000000'; })],
   ['a recipient\'s name on a row', edit(main, (d) => { row(d, EDUCATION_SENT).recipientName = 'SAMPLE recipient'; })],
@@ -701,6 +720,7 @@ const refuse = [
   ['a rate with an exponent', edit(main, (d) => { row(d, HEALTH_RECEIPTED).rate = '1.0612e0'; })],
   ['a rate with a sign', edit(main, (d) => { row(d, HEALTH_RECEIPTED).rate = '-1.0612'; })],
   ['a rate with a comma', edit(main, (d) => { row(d, HEALTH_RECEIPTED).rate = '1,0612'; })],
+  ...ZERO_RATES.map((rate) => [`a rate of zero, spelled ${rate}`, edit(main, (d) => { row(d, HEALTH_RECEIPTED).rate = rate; })]),
   ['a release mark that is not true', edit(main, (d) => { row(d, EDUCATION_SENT).singleRelease = false; })],
   ['a release mark on a scheduled share', edit(main, (d) => { row(d, EDUCATION_RETRIED).singleRelease = true; })],
   ['what a transfer paid on a scheduled share', edit(main, (d) => { row(d, EDUCATION_RETRIED).paidAmountMinor = 24316; })],
@@ -810,6 +830,7 @@ const admit = [
   ['a production plane', edit(main, (d) => { d.source = 'platform'; })],
   ['a share paid before two people had signed it off whose bank gave no reference', edit(paidEarly, (d) => { delete row(d, EDUCATION_RETRIED).evidence; })],
   ['a share paid before two people had signed it off, with a note', edit(paidEarly, (d) => { row(d, EDUCATION_RETRIED).note = 'SAMPLE note.'; })],
+  ...POSITIVE_RATES.map(([what, rate]) => [what, edit(main, (d) => { row(d, HEALTH_RECEIPTED).rate = rate; })]),
 ];
 for (const [what, doc] of admit) {
   if (!transfersSchema(doc)) problems.push(`transfers.v1: refuses ${what} — ${JSON.stringify(transfersSchema.errors?.[0] ?? {})}`);
@@ -876,6 +897,7 @@ const costSupportRefuse = [
   ['a rate with an exponent', ownRow((r) => converting(r, { rate: '1.0612e0' }))],
   ['a rate with a sign', ownRow((r) => converting(r, { rate: '-1.0612' }))],
   ['a rate with a comma', ownRow((r) => converting(r, { rate: '1,0612' }))],
+  ...ZERO_RATES.map((rate) => [`a rate of zero, spelled ${rate}`, ownRow((r) => converting(r, { rate }))]),
   ['a release mark that is not true', ownRow((r) => paying(r, { singleRelease: false }))],
   ['a payment of 0', ownRow((r) => paying(r, { paidAmountMinor: 0 }))],
   ['a payment in fractions of a minor unit', ownRow((r) => paying(r, { paidAmountMinor: 4983.5 }))],
@@ -900,6 +922,7 @@ const costSupportAdmit = [
   ['a transfer with what it paid in the document\'s currency, charges of 0 and the release mark', ownRow((r) => paying(r, { singleRelease: true }))],
   ['a transfer two board members released, its charges above 0', ownRow((r) => paying(r, { chargesMinor: 45 }))],
   ['a transfer paid in another currency with its rate and the rate\'s day, its charges below 0', ownRow((r) => converting(r))],
+  ...POSITIVE_RATES.map(([what, rate]) => [`a transfer paid in another currency at ${what}`, ownRow((r) => converting(r, { rate }))]),
   ['the short form of a first attempt', ownRow((r) => { r.endToEndId = OWN_SHORT; })],
   ['the second attempt', ownRow((r) => { r.endToEndId = `${OWN_SHORT}-2`; })],
   ['the ninth attempt', ownRow((r) => { r.endToEndId = `${OWN_SHORT}-9`; })],

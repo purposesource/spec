@@ -3907,6 +3907,30 @@ reasoning: no month export has ever been published with a row in it.
   (January 2028, a debit of 30000 against a payout of 9000) and `examples/cost-support.v1.pool-carry.example.json` (February
   2028, which carries the −21000).
 
+### 1.9.0 — unreleased (2026-12-05; ops decision D273, with `transfers.v1` 1.4.0; PS-3516, PS-3891) — pre-release
+
+- **Pre-release (versioning rule 5): no rate of the document is zero.** A rate of zero is refused, by the rule set for every
+  rate member: the lookahead `(?![0.]+$)` right after the `^` of the member's published pattern, the form itself unchanged
+  (ops decision D273, 2026-12-05). Five members move: a reserve movement's `fxRate`, the quotes of `rateSource.perEuro` and
+  `$defs.transfer.rate` become `^(?![0.]+$)[0-9]+(\.[0-9]+)?$`, and the month's `rate` and
+  `$defs.directCost.invoiceRate` become `^(?![0.]+$)[0-9]+(\.[0-9]{1,6})?$`. Leading zeros and the number of places
+  stay exactly as they were, and only each form's spellings of zero (`0`, `0.0`, `00.000` and the like) are refused. Each
+  member's description says so in one sentence.
+- Until now the descriptions of the month's `rate` and of the quotes said "above zero", and told a reader to refuse a rate
+  at or below zero, but each pattern admitted `"0"` and `"0.0"`, and the other three members said nothing. A rate or a
+  quote of zero values a converted amount at nothing, and identities (7), (8) and (9), which divide by a rate, cannot be
+  checked against one.
+- Nothing else moves. No member, type, enum, conditional, `required` list or `dependentRequired` changes, and every example
+  keeps its bytes: none carries a rate or a quote of zero. A document valid under 1.8.0 is valid under 1.9.0 unless one of
+  the five carries a spelling of zero.
+- `check:examples` holds four of the five to planted documents edited from the fees-currency example, with and without
+  format. The month's `rate` and an invoice's `invoiceRate` are refused at each spelling of zero with one to three digits
+  before the point and none to six after it (21 each), and a quote and the bank's rate of a reserve movement at each with
+  none to nine after it (30 each). All four are admitted at the smallest rate those places can write (`0.000001`,
+  `0.000000001`), with a leading zero (`00.5`) and written whole with a zero fraction (`1.0`). `check:transfers` holds a
+  document's own transfer row the same way (30 refused, 3 admitted). So a rule that moved anything but zero refuses or admits
+  one of them, and the earlier plants (a sign, an exponent, a comma, seven places) still stand.
+
 ## transfers.v1.json
 
 ### 1.0.0 — unreleased (2026-10-29; ops decision D64 item 1, the checked register's row 24; FS-07's dated note of 2026-10-29) — pre-release
@@ -4108,6 +4132,22 @@ reasoning: no month export has ever been published with a row in it.
   `generatedAt`'s and `status`'s. `check-transfers` moves with it: a share paid that way may become `scheduled` or `held`
   again, and a `held` share may become one, each now among the cases it passes; one re-dated while it stays so, or one that
   becomes `transferred` at once, is still flagged.
+
+### 1.4.0 — unreleased (2026-12-05; ops decision D273, with `cost-support.v1` 1.9.0; PS-3516, PS-3891) — pre-release
+
+- **Pre-release (versioning rule 5): `rate` refuses a rate of zero.** A rate of zero is refused, by the rule set for every
+  rate member: the lookahead `(?![0.]+$)` right after the `^` of the member's published pattern, the form itself unchanged
+  (ops decision D273, 2026-12-05). So `$defs.transfer.rate` becomes `^(?![0.]+$)[0-9]+(\.[0-9]+)?$`, the form a cost-support
+  document's own transfer row takes with it (`cost-support.v1` 1.9.0). Leading zeros and the open number of places stay as
+  they were, and only the form's spellings of zero (`0`, `0.0`, `00.000` and the like) are refused. The member's description
+  says so in one sentence.
+- Nothing else moves. No member, type, enum, conditional or `required` list changes, and every example keeps its bytes: the
+  converted transfers carry `1.0612` and `0.8913`. A record valid under 1.3.0 is valid under 1.4.0 unless a transfer's rate
+  is a spelling of zero.
+- `check:transfers` holds the rule to planted records edited from the main example's transfer paid in euros, with and without
+  format: refused at each spelling of zero with one to three digits before the point and none to nine after it (30);
+  admitted at the smallest rate nine places can write (`0.000000001`), with a leading zero (`00.5`) and written whole with a
+  zero fraction (`1.0`).
 
 ## fees-account-statement.v1.json
 

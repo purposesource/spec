@@ -394,6 +394,35 @@ holdToPlants('cost-support.v1.json', {
   ],
 });
 
+/* cost-support.v1 1.9.0 (ops decision D273, 2026-12-05; PS-3516): a rate of zero is refused. The lookahead `(?![0.]+$)` stands
+   right after the `^` of each rate member's published form, and the form itself is unchanged. No example carries a rate or a
+   quote of zero, so each plant sets one member of the fees-currency example: the month's rate and an invoice's rate, on the form
+   of six places, and a quote and the bank's rate of a reserve movement, on the open form (a transfer's rate is held to the same
+   plants by check:transfers). The refusals are each spelling of zero with one to three digits before the point and none, or one
+   up to the form's places, after it: 21 on the six-place form, and 30 on the open one, counted to nine places. The admissions
+   are the smallest rate those places can write, a leading zero, which the form keeps, and a whole rate written with a zero
+   fraction. So a rule that moved anything but zero refuses or admits one of them, and the plants above (a sign, an exponent, a
+   comma, seven places) still stand. */
+/** Every spelling of zero with one to three digits before the point and no fraction, or one of one to `places` digits. */
+const zeroSpellings = (places) =>
+  ['0', '00', '000'].flatMap((whole) => ['', ...Array.from({ length: places }, (_, n) => `.${'0'.repeat(n + 1)}`)].map((fraction) => whole + fraction));
+/** [what, the places its spellings of zero run to, the smallest rate those places can write, how a plant sets the member]. */
+const RATE_PLANTS = [
+  ["the month's rate", 6, '0.000001', (d, rate) => { d.rate = rate; }],
+  ["an invoice's rate", 6, '0.000001', (d, rate) => { inEuros(d).invoiceRate = rate; }],
+  ['a quote', 9, '0.000000001', (d, rate) => { d.rateSource.perEuro.CHF = rate; }],
+  ["the bank's rate of a reserve movement", 9, '0.000000001', (d, rate) => { retention(d).fxRate = rate; }],
+];
+const atRate = (set, rate) => edit(feesCurrency, (d) => set(d, rate));
+holdToPlants('cost-support.v1.json', {
+  refuse: RATE_PLANTS.flatMap(([what, places, , set]) => zeroSpellings(places).map((zero) => [`${what} of zero, spelled ${zero}`, atRate(set, zero)])),
+  admit: RATE_PLANTS.flatMap(([what, , smallest, set]) => [
+    [`${what} at ${smallest}, the smallest its places can write`, atRate(set, smallest)],
+    [`${what} with a leading zero, which the form keeps (00.5)`, atRate(set, '00.5')],
+    [`${what} written whole with a zero fraction (1.0)`, atRate(set, '1.0')],
+  ]),
+});
+
 /* publish-log.v1: one rule across members, which no keyword can state. `generatedAt` is derived from the build's inputs, never
    from a clock, and `sourceDigest` is the hash of those inputs, so a batch whose `sourceDigest` equals the envelope's carries the
    envelope's `generatedAt`, the same value ("unchanged data produces unchanged bytes"). An envelope or a batch with no digest says
