@@ -2391,6 +2391,12 @@ value inside `v1` is not additive (versioning policy 1).*
 - Patch: the description says that the key set names each list from the key it concerns (`jwks.v1` 1.3.0,
   `psn:incidents`). No member moved.
 
+### 1.0.2 — unreleased (2026-12-06; PS-168) — wording only
+
+- Patch: `x-psn.phase` no longer says that the edge does not route the path. It has routed it since PS-2058, and
+  `edge-public.v1` 1.29.0 describes the route (`getCtIncidentList`). Nothing is published under it yet, because no key
+  has been compromised. No member moved.
+
 ## ledger-row.v1.json
 
 ### 1.0.0 — unreleased
@@ -7132,6 +7138,29 @@ which kind of change each entry was.
 - `coverage/waiver-certificate-vectors.json` names this version, as `check:certificate-vectors` requires of it. No vector,
   certificate or key set moved; the website's generator (`scripts/waiver-certificate-vectors.mjs`) names the same version
   in the website's change beside this one, so it writes these bytes again, byte for byte.
+
+### 1.29.0 — unreleased (2026-12-06; the description says what the edge answers; PS-168, PS-2184, PS-475)
+
+- Three routes the edge already serves gain their operations, each with its schema's own example document.
+  `getCertificatePolicy` is `/certs/policy/latest.json` (`certificate-policy.v1`, cached an hour). `getPublishLog` is
+  `/meta/publish-log.json` (`publish-log.v1`, five minutes). `getCtIncidentList` is `/ct/incident-{date}.json`
+  (`key-incidents.v1`, a day; P-M3, and `404` for every date until a key is compromised).
+- `ErrorEnvelope`'s `code` gains the five codes the edge answers with and the enumeration lacked: `route_not_enabled`
+  (`404`, a route the deployment has not switched on) and `method_not_allowed` (`405`), the router's own answers;
+  `invalid_query` (`400`), the change feed's answer to a `cursor` outside its grammar; and FS11-093's
+  `origin_direct_denied` (`403`) and `service_degraded` (`503`), which only paths outside this document answer. The
+  enumeration is now the edge's whole code space, the list `/v1/meta` publishes in `contracts.errorCodes`.
+- Status codes the edge answers and the operations did not list: `404` on the artifact routes whose file may not be
+  published yet, on the sandbox key set and on the change feed, and `429` on the artifact routes that are metered like
+  every other. `NotFound` names `artifact_not_found` and `route_not_enabled`, with an example of each.
+- Wording. The caching paragraph says that the `ETag` is taken from the artifact's bytes (it read as if it equalled
+  `generatedAt`) and that `Last-Modified` comes with an artifact that states its `generatedAt`. The errors paragraph
+  says how the router answers a route that is off, a method a route does not take, and a path that is no route. The
+  apex paragraph names the aliases this host answers (`/v1/jwks.json`, `/v1/stats.json`, `/meta`) and says that
+  `/registry.json`, `/transparency.json` and `/schedule.json` are the site's redirects, not this worker's routes.
+- `coverage/waiver-certificate-vectors.json` names this version, as `check:certificate-vectors` requires of it. No
+  vector, certificate or key set moved; the website's generator names the same version in the website's change beside
+  this one.
 
 ## coverage/cov-v1.ts
 
