@@ -2294,6 +2294,45 @@ value inside `v1` is not additive (versioning policy 1).*
 - Nothing is published under it yet: the platform's `jobs.index-build` renders the files from the first signed checkpoint
   that carries the tree, on dev first, and the edge routes the two paths (`edge-public.v1` 1.28.0).
 
+### 1.1.0 — unreleased (2026-12-08; FS08-110's dated note of 2026-12-03; a size older than the open month two files from the newest checkpoint; PS-3857, PS-3927)
+
+- Two more families of the `consistency` document, so that a reader who holds a size older than the open month reaches the newest
+  checkpoint in two files, not in one file per committed size between. `/ct/proof/month-end/{treeSize}.json` leads from the
+  checkpoint of `treeSize` entries to the smallest month's end above it. `/ct/proof/latest/{YYYY-MM}.json` leads from the end of
+  the closed month `YYYY-MM` to the newest committed size. A UTC month's end is the largest tree size committed by a checkpoint
+  proofs may name whose signed `asOf` lies before the next month's first instant, and the month is closed once some such
+  checkpoint, of any size, has a signed `asOf` at or after that instant: both are read from the signed `asOf` alone, never from a
+  clock. Each size names the checkpoint the 1.0.0 rule names, the earliest by `asOf`, and `generatedAt` is the signing instant of
+  `second`. Sizes of the open month walk the consistency files, as before.
+- No member is added and no schema is tightened, so a 1.0.0 validator admits every new file. The two paths are in
+  `x-psn.artifactPath`, and their rules are in the description with three statements:
+  - **No file has equal sizes.** While the newest committed size equals a closed month's end, that month has no `latest/` file;
+    one a late signing left in that state stays as it was published, a valid proof that ends at the newest pair.
+  - **Written once, but for a late signing.** A `month-end/` file is written once, when the month it leads to closes; a late
+    signing is its one exception. A reader who holds a replaced file is not misled: it verifies, it ends at a committed size,
+    and the walk goes on from there. The edge may serve the replaced bytes for up to its day.
+  - **The same judgement and the same events.** A file that cannot be rendered is withheld under `jobs.index-build`'s EventId
+    322, and a checkpoint whose root the log does not reproduce is its EventId 323, as for every proof.
+- The reader's walk is `scripts/lib/merkle.mjs`'s `walkToNewest`. It starts with `month-end/{S}`, and from each `second` it stops
+  at the newest pair or takes `latest/{YYYY-MM}` for the month of the signed `asOf` of `second`, wherever the month file leads on:
+  it starts at the pair just reached and leads no further than the newest checkpoint the reader holds. Elsewhere it takes
+  `consistency/{treeSize}`, which leads to the next committed size and so never past that checkpoint. This carries a reader who
+  still holds a replaced `month-end/` file, and one whose `/ct/checkpoint-latest.json` is older than a `latest/` file the edge
+  serves: the two are cached five minutes each, apart, so for a while after each checkpoint a `latest/` file can lead past it.
+- Vectors: `ct-proof.v1.walk.golden.json`, a modelled log of 30 entries and 22 checkpoints over six closed months and part of a
+  seventh. Its cases: a month's last checkpoint signed after the next month's first; a month's first signed after later ones of
+  its month; one signed two days late; a month's last signed a day late; a quiet month that ends above the month before and one
+  that ends at its size; and a late signing that makes a month's end the newest size. It replays the signings in order with the
+  files each writes, and gives the walks. Examples: `ct-proof.v1.month-end.example.json` and `ct-proof.v1.latest.example.json`,
+  two of its files.
+- `check:ct-proof` holds the vectors to its own reading of the rules, every version of every file to the verifier and to the
+  contract, each case by name, and the reference walk to the vectors' walks and, over every signing, from every size committed
+  then, to the newest checkpoint of one signing over the files of the next. It runs three controls: a `month-end/` file whose
+  path leads one size past its month's end while it claims the end's root (refused), one that truly leads to a size that is no
+  month's end (the walk is only longer), and one whose second is its first (refused).
+- Nothing is published under the two paths yet: the platform's `jobs.index-build` renders them from the first month a signed
+  checkpoint that carries the tree closes, on dev first, and the edge routes them (`edge-public.v1` 1.30.0).
+
 ## jwks.v1.json
 
 ### 1.0.0 — unreleased (2026-10-22; FS-08 §11 and its dated note of 2026-09-26; the go-live backlog's GLB:1067, PS-2080)
@@ -7187,6 +7226,18 @@ which kind of change each entry was.
 - `coverage/waiver-certificate-vectors.json` names this version, as `check:certificate-vectors` requires of it. No
   vector, certificate or key set moved; the website's generator names the same version in the website's change beside
   this one.
+
+### 1.30.0 — unreleased (2026-12-08; `ct-proof.v1` 1.1.0; PS-3857, PS-3927)
+
+- Two routes, both answering `ct-proof.v1`. `getCtMonthEndProof` is `/ct/proof/month-end/{treeSize}.json`: from the checkpoint of
+  `treeSize` entries to the smallest month's end above it, cached for a day as the other proof files are. `getCtLatestProof` is
+  `/ct/proof/latest/{month}.json`: from the end of a closed month to the newest signed checkpoint, cached 300 s as
+  `/ct/checkpoint-latest.json` is, since it is written again whenever a larger size is committed. Both are `404` while absent.
+  Their examples are `ct-proof.v1.month-end.example.json` and `ct-proof.v1.latest.example.json`, and `check:ct-proof` holds them
+  to those files.
+- `coverage/waiver-certificate-vectors.json` names this version, as `check:certificate-vectors` requires of it. No vector,
+  certificate or key set moved; the website's generator (`scripts/waiver-certificate-vectors.mjs`) names the same version in the
+  website's change beside this one, so it writes these bytes again, byte for byte.
 
 ## coverage/cov-v1.ts
 

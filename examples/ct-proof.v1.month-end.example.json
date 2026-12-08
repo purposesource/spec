@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2027-06-02T01:20:31Z",
+  "proof": "consistency",
+  "first": {
+    "treeSize": 17,
+    "rootHash": "2b64066c9506cdc9f87f75e1e9e3cbeca3754e2d80aa09358f6f1f6c69df1e7f",
+    "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InBzbi1wcm9kLTIwMjctMSIsInR5cCI6ImFwcGxpY2F0aW9uL3Bzbi1jdC1jaGVja3BvaW50K2p3cyJ9.eyJhc09mIjoiMjAyNy0wNS0wMVQwMDoyMDowMFoiLCJoZWFkU2VnbWVudCI6MCwiaGVhZFNlZ21lbnRTaGEyNTYiOiI4ZmQ4N2RkYzEzMjAyNTc2NTExYjExNzYzN2M5OWY5ZjJkN2VhYzlhY2IwOTliMDY3MDZjZGVjZTAwZDI0ZjQ4IiwiaGVhZFNlcSI6MTYsImlzcyI6Imh0dHBzOi8vYXBpLnB1cnBvc2Vzb3VyY2Uub3JnIiwia2lkIjoicHNuLXByb2QtMjAyNy0xIiwicm9vdEhhc2giOiIyYjY0MDY2Yzk1MDZjZGM5Zjg3Zjc1ZTFlOWUzY2JlY2EzNzU0ZTJkODBhYTA5MzU4ZjZmMWY2YzY5ZGYxZTdmIiwidHJlZVNpemUiOjE3fQ.ZXhhbXBsZSBvbmx5LCBub3QgYSBzaWduYXR1cmU"
+  },
+  "second": {
+    "treeSize": 23,
+    "rootHash": "cc8799013e23da2f0e6d0d6dc2fb0437aca24408e6c4ccab108b6542659cee84",
+    "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InBzbi1wcm9kLTIwMjctMSIsInR5cCI6ImFwcGxpY2F0aW9uL3Bzbi1jdC1jaGVja3BvaW50K2p3cyJ9.eyJhc09mIjoiMjAyNy0wNS0zMVQyMzoyMDowMFoiLCJoZWFkU2VnbWVudCI6MCwiaGVhZFNlZ21lbnRTaGEyNTYiOiI2MGVkYmJlOTEzNGIyOGIzZDVhOTUyNjI0NmNiNTBmZThmZjM0OWE4ODA0YmQxZGQzZTE4YjE3Mzk5NjY2NmMwIiwiaGVhZFNlcSI6MjIsImlzcyI6Imh0dHBzOi8vYXBpLnB1cnBvc2Vzb3VyY2Uub3JnIiwia2lkIjoicHNuLXByb2QtMjAyNy0xIiwicm9vdEhhc2giOiJjYzg3OTkwMTNlMjNkYTJmMGU2ZDBkNmRjMmZiMDQzN2FjYTI0NDA4ZTZjNGNjYWIxMDhiNjU0MjY1OWNlZTg0IiwidHJlZVNpemUiOjIzfQ.ZXhhbXBsZSBvbmx5LCBub3QgYSBzaWduYXR1cmU"
+  },
+  "consistencyPath": [
+    "1ece1903253673ed54063d930d2e142034ef3929e887782fddabe3644c1a993b",
+    "a131c59eb897f9abd74a527f37b8356ed8d4ff23ba95108e89bc613c1e70bfee",
+    "61a5ddccfbc9fcd74fe1038af3a32b1dd92d812420b44fe5d5ee1a1008edbb2e",
+    "7303695f855fe4b4223e2ddf808af09506493dd4cfc8cc3b73d85454d1dc8d16",
+    "6d4c51cae31d0b5d81d4cd15fbe52ad6f1ded58ffdbfbbfa169940b36a05454c"
+  ]
+}
