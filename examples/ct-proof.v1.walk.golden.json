@@ -1,0 +1,1343 @@
+{
+  "about": "The vectors of ct-proof.v1 1.1.0's month files and the reader's walk (scripts/lib/merkle.mjs walkToNewest), which both implementations run. A modelled log of 30 entries and 22 checkpoints over six closed months and part of a seventh, hourly runs as ct-publish makes them, carrying the cases these rules turn on: a month's last checkpoint signed after the next month's first, a month's first signed after later ones of its month, one signed two days late, a month's last signed a day late, a quiet month that ends above the month before, a quiet month that ends at the size the month before ends at, and a late signing that makes a month's end the newest size. `log` is the entries exactly as a segment publishes them. `checkpoints` is the signed checkpoints in publication order (asOf), each with its token: its payload is the ct-checkpoint.v1 1.1.0 body over the log, its headSegmentSha256 stands for the segment's hash, and its signature is a placeholder, as every example token in this repository is. `signings` replays them in signing order: after each, the closed months' ends, the newest committed size, every file of the three consistency families whose pair is new or changed (`written`, path to the ids of its first and second checkpoints), and every path the previous render gave and this one does not (`unrendered`; a published file is never removed, so it stays as last written). `walks` gives the files the walk takes from a size held to the newest pair over the files published after a signing (`after`), every committed size after the last, with `served` the earlier version of a file the edge may still serve, and with `newest` an older newest checkpoint the reader holds, by its size, which the edge's two five-minute caches allow for a while after a signing.",
+  "log": [
+    {
+      "h": "69913a97e9f931ceb9b11fdfba1532fa43a6f7064b95cb398c64e422a5dc96e8",
+      "kind": "issue",
+      "ref": null,
+      "seq": 0,
+      "ts": "2027-01-04T08:40:00Z",
+      "typ": "supporter"
+    },
+    {
+      "h": "a8e1776584a85cc42b07c3852ba3991dcc68651c69ee859907e12ffe5bf0467a",
+      "kind": "issue",
+      "ref": null,
+      "seq": 1,
+      "ts": "2027-01-04T08:50:00Z",
+      "typ": "supporter"
+    },
+    {
+      "h": "690396b0e760bb1a655c81fe146dd04fdd7ed9686a1916cf90e4c223914ae917",
+      "kind": "issue",
+      "ref": null,
+      "seq": 2,
+      "ts": "2027-01-12T13:30:00Z",
+      "typ": "supporter"
+    },
+    {
+      "h": "40093ead2c5f20a05dfd08796e7f24d7b8ccf0b2345f71d0fdb80c493e331a07",
+      "kind": "issue",
+      "ref": null,
+      "seq": 3,
+      "ts": "2027-01-12T13:40:00Z",
+      "typ": "supporter"
+    },
+    {
+      "h": "2351aa422d6bdddf2c439428b9bdf8de2543b126eea823ed49c4fa4cdc9f0305",
+      "kind": "issue",
+      "ref": null,
+      "seq": 4,
+      "ts": "2027-01-12T13:50:00Z",
+      "typ": "supporter"
+    },
+    {
+      "h": "7bc4956fdc9e23e961db83224792c179f11c35ec3f393a79fe5433968887e43e",
+      "kind": "issue",
+      "ref": null,
+      "seq": 5,
+      "ts": "2027-01-25T17:40:00Z",
+      "typ": "supporter"
+    },
+    {
+      "h": "106c411261819e5a35192eab47324d72ae3caf362762d66613aa74cdc1c2a993",
+      "kind": "issue",
+      "ref": null,
+      "seq": 6,
+      "ts": "2027-01-25T17:50:00Z",
+      "typ": "supporter"
+    },
+    {
+      "h": "1218017b88f3838d00aac097dcb8ebe897d403ab9ea4aea973389e0bd7cbabc5",
+      "kind": "issue",
+      "ref": null,
+      "seq": 7,
+      "ts": "2027-02-09T09:30:00Z",
+      "typ": "supporter"
+    },
+    {
+      "h": "d7610a0d3453a114870bffe1b3698348a4f9b3e4029c7af904901a0e94ba4b45",
+      "kind": "issue",
+      "ref": null,
+      "seq": 8,
+      "ts": "2027-02-09T09:45:00Z",
+      "typ": "supporter"
+    },
+    {
+      "h": "c3ef3248448be4e6aa3acca1db51b779e957dac1e87d9bcdb803af76b2027a74",
+      "kind": "issue",
+      "ref": null,
+      "seq": 9,
+      "ts": "2027-02-20T15:30:00Z",
+      "typ": "supporter"
+    },
+    {
+      "h": "bb61787a0dfba7c43b7397cac63bd8f908ee55a83e4bed28b915bd39528d6a78",
+      "kind": "issue",
+      "ref": null,
+      "seq": 10,
+      "ts": "2027-02-20T15:40:00Z",
+      "typ": "supporter"
+    },
+    {
+      "h": "afea3b48724f6561b66ab11ea8e4cf891ffc15f5b9a1f1137d7d0078527e376a",
+      "kind": "issue",
+      "ref": null,
+      "seq": 11,
+      "ts": "2027-02-20T15:50:00Z",
+      "typ": "supporter"
+    },
+    {
+      "h": "1e073457ecc052bb527759f80ae0f4859494f5b909eb447ce3b8b6fbc0907838",
+      "kind": "issue",
+      "ref": null,
+      "seq": 12,
+      "ts": "2027-02-28T22:40:00Z",
+      "typ": "supporter"
+    },
+    {
+      "h": "dc0750e69ba6f9b8f885d80348e8f045a32493a4600d34647fcb76106d1b6cdf",
+      "kind": "issue",
+      "ref": null,
+      "seq": 13,
+      "ts": "2027-02-28T23:35:00Z",
+      "typ": "supporter"
+    },
+    {
+      "h": "4db3eea6c9f9ed22eafc87a31be1256942507d0ff2b0614b400aefce4537f680",
+      "kind": "issue",
+      "ref": null,
+      "seq": 14,
+      "ts": "2027-02-28T23:50:00Z",
+      "typ": "supporter"
+    },
+    {
+      "h": "fe504b7987a3fbcf217aab991a8bca5d651cfa219133cafea367d7d72be74b54",
+      "kind": "issue",
+      "ref": null,
+      "seq": 15,
+      "ts": "2027-05-01T00:05:00Z",
+      "typ": "supporter"
+    },
+    {
+      "h": "6d955314bd79404c611d8a9441cee04cd2cee20bcb7b0658e3fcf9ac125d36cc",
+      "kind": "issue",
+      "ref": null,
+      "seq": 16,
+      "ts": "2027-05-01T00:10:00Z",
+      "typ": "supporter"
+    },
+    {
+      "h": "4d4f84eb64555c29a358cec03fc291a7c0d94f0e2a7b0a76acbbc4085df073e4",
+      "kind": "issue",
+      "ref": null,
+      "seq": 17,
+      "ts": "2027-05-01T00:40:00Z",
+      "typ": "supporter"
+    },
+    {
+      "h": "bab0c4c1dce874d24bd589d618d05c8bceaf1d602884c1a5f7d992722663438c",
+      "kind": "issue",
+      "ref": null,
+      "seq": 18,
+      "ts": "2027-05-01T01:40:00Z",
+      "typ": "supporter"
+    },
+    {
+      "h": "286cf09a464d3e8ac7f2eeb6da4e3bc5f69840f12cb40efc606fe720e2ff94e2",
+      "kind": "issue",
+      "ref": null,
+      "seq": 19,
+      "ts": "2027-05-14T10:30:00Z",
+      "typ": "supporter"
+    },
+    {
+      "h": "19af3a0240700848f3e59c1bb7175f55b5a82816583c9c93124b5a48f6f8c44e",
+      "kind": "issue",
+      "ref": null,
+      "seq": 20,
+      "ts": "2027-05-14T10:50:00Z",
+      "typ": "supporter"
+    },
+    {
+      "h": "533fbf8d556a3f190c2816c5f860db9d76e2708c71a3a203696aa6c8447bbf14",
+      "kind": "issue",
+      "ref": null,
+      "seq": 21,
+      "ts": "2027-05-31T20:50:00Z",
+      "typ": "supporter"
+    },
+    {
+      "h": "d2ba96140f09b80c6ed9b563926354b5ff566d8462d62ab4c693d0f026382006",
+      "kind": "issue",
+      "ref": null,
+      "seq": 22,
+      "ts": "2027-05-31T22:50:00Z",
+      "typ": "supporter"
+    },
+    {
+      "h": "a655fdf4a4fc18aea10b1a8a52561e4caa427d233d99a07c6b26798fb30df479",
+      "kind": "issue",
+      "ref": null,
+      "seq": 23,
+      "ts": "2027-06-01T00:10:00Z",
+      "typ": "supporter"
+    },
+    {
+      "h": "33326c56a00f10dae792f3d267d300a13456d263d49bde32d5b1c66317f24688",
+      "kind": "issue",
+      "ref": null,
+      "seq": 24,
+      "ts": "2027-06-01T22:30:00Z",
+      "typ": "supporter"
+    },
+    {
+      "h": "bf006797102ac0faaa5d34221176d2887eb0240ed6d78e674a61af999869ab3b",
+      "kind": "issue",
+      "ref": null,
+      "seq": 25,
+      "ts": "2027-06-15T09:50:00Z",
+      "typ": "supporter"
+    },
+    {
+      "h": "b9e451ca7dd49ad5eda589d5fb2eb0533e2fa8298b2108c4e6ad67477027475d",
+      "kind": "issue",
+      "ref": null,
+      "seq": 26,
+      "ts": "2027-06-30T22:45:00Z",
+      "typ": "supporter"
+    },
+    {
+      "h": "164418ad0c37faaa9df7391fcd6e2885fda2f8d1b4f7f5920616fbe1c5305ba3",
+      "kind": "issue",
+      "ref": null,
+      "seq": 27,
+      "ts": "2027-07-03T14:40:00Z",
+      "typ": "supporter"
+    },
+    {
+      "h": "0e72601949786694eb5c2bd87d3a713a861c34982b075f9730ca0a8aecddeca9",
+      "kind": "issue",
+      "ref": null,
+      "seq": 28,
+      "ts": "2027-07-03T14:55:00Z",
+      "typ": "supporter"
+    },
+    {
+      "h": "ac04fcc5981a2e1197954ac09835ad48236c04c76b69895948ab9c3f02eca1e9",
+      "kind": "issue",
+      "ref": null,
+      "seq": 29,
+      "ts": "2027-07-09T07:50:00Z",
+      "typ": "supporter"
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "c01",
+      "asOf": "2027-01-04T09:20:00Z",
+      "signedAt": "2027-01-04T09:20:31Z",
+      "treeSize": 2,
+      "rootHash": "ee1af0451ca2a8e8ff285d798ccdd7a12ad636dd21dae493f87fe85845f2d130",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InBzbi1wcm9kLTIwMjctMSIsInR5cCI6ImFwcGxpY2F0aW9uL3Bzbi1jdC1jaGVja3BvaW50K2p3cyJ9.eyJhc09mIjoiMjAyNy0wMS0wNFQwOToyMDowMFoiLCJoZWFkU2VnbWVudCI6MCwiaGVhZFNlZ21lbnRTaGEyNTYiOiJkOTZkMmIwYzdiNTQ3ZmRiNzgwNzY4NWVhZDZjMmE3ZDQ0ZWRiMmM2OWMxY2QwZGViYTAyNjgwMTk1OGFjYjBiIiwiaGVhZFNlcSI6MSwiaXNzIjoiaHR0cHM6Ly9hcGkucHVycG9zZXNvdXJjZS5vcmciLCJraWQiOiJwc24tcHJvZC0yMDI3LTEiLCJyb290SGFzaCI6ImVlMWFmMDQ1MWNhMmE4ZThmZjI4NWQ3OThjY2RkN2ExMmFkNjM2ZGQyMWRhZTQ5M2Y4N2ZlODU4NDVmMmQxMzAiLCJ0cmVlU2l6ZSI6Mn0.ZXhhbXBsZSBvbmx5LCBub3QgYSBzaWduYXR1cmU"
+    },
+    {
+      "id": "c02",
+      "asOf": "2027-01-12T14:20:00Z",
+      "signedAt": "2027-01-12T14:20:31Z",
+      "treeSize": 5,
+      "rootHash": "f9ca37a829877385fbb0e91b2da8bb761235a0e128009d4e763949bb61ef8c22",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InBzbi1wcm9kLTIwMjctMSIsInR5cCI6ImFwcGxpY2F0aW9uL3Bzbi1jdC1jaGVja3BvaW50K2p3cyJ9.eyJhc09mIjoiMjAyNy0wMS0xMlQxNDoyMDowMFoiLCJoZWFkU2VnbWVudCI6MCwiaGVhZFNlZ21lbnRTaGEyNTYiOiIzZGVlNzk2ZTI3MTY5OTcyMjY3NDc3YmNkNTRmMDNjOTYzMmZmY2IwYTU3OTI3OGFmYTEwZTg5ZTRiZDlkMjUzIiwiaGVhZFNlcSI6NCwiaXNzIjoiaHR0cHM6Ly9hcGkucHVycG9zZXNvdXJjZS5vcmciLCJraWQiOiJwc24tcHJvZC0yMDI3LTEiLCJyb290SGFzaCI6ImY5Y2EzN2E4Mjk4NzczODVmYmIwZTkxYjJkYThiYjc2MTIzNWEwZTEyODAwOWQ0ZTc2Mzk0OWJiNjFlZjhjMjIiLCJ0cmVlU2l6ZSI6NX0.ZXhhbXBsZSBvbmx5LCBub3QgYSBzaWduYXR1cmU"
+    },
+    {
+      "id": "c03",
+      "asOf": "2027-01-25T18:20:00Z",
+      "signedAt": "2027-01-25T18:20:31Z",
+      "treeSize": 7,
+      "rootHash": "d801ba3bb7b16377db8b407afa4e0b01802697ac99f1165a10b9d2e7d7c2e7f8",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InBzbi1wcm9kLTIwMjctMSIsInR5cCI6ImFwcGxpY2F0aW9uL3Bzbi1jdC1jaGVja3BvaW50K2p3cyJ9.eyJhc09mIjoiMjAyNy0wMS0yNVQxODoyMDowMFoiLCJoZWFkU2VnbWVudCI6MCwiaGVhZFNlZ21lbnRTaGEyNTYiOiI1ZGE3MDkxMDhlNDk2MTRhYWEwNDM3ODY1Y2MyOTljZmYxMGU1MDQxZWVmZDAwMGY3ZGM2Y2UzN2M1YWJiY2VmIiwiaGVhZFNlcSI6NiwiaXNzIjoiaHR0cHM6Ly9hcGkucHVycG9zZXNvdXJjZS5vcmciLCJraWQiOiJwc24tcHJvZC0yMDI3LTEiLCJyb290SGFzaCI6ImQ4MDFiYTNiYjdiMTYzNzdkYjhiNDA3YWZhNGUwYjAxODAyNjk3YWM5OWYxMTY1YTEwYjlkMmU3ZDdjMmU3ZjgiLCJ0cmVlU2l6ZSI6N30.ZXhhbXBsZSBvbmx5LCBub3QgYSBzaWduYXR1cmU"
+    },
+    {
+      "id": "c04",
+      "case": "February's own checkpoint: no entry since the last, so it commits January's size again, and January closes at the newest size",
+      "asOf": "2027-02-01T00:20:00Z",
+      "signedAt": "2027-02-01T00:20:31Z",
+      "treeSize": 7,
+      "rootHash": "d801ba3bb7b16377db8b407afa4e0b01802697ac99f1165a10b9d2e7d7c2e7f8",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InBzbi1wcm9kLTIwMjctMSIsInR5cCI6ImFwcGxpY2F0aW9uL3Bzbi1jdC1jaGVja3BvaW50K2p3cyJ9.eyJhc09mIjoiMjAyNy0wMi0wMVQwMDoyMDowMFoiLCJoZWFkU2VnbWVudCI6MCwiaGVhZFNlZ21lbnRTaGEyNTYiOiI1ZGE3MDkxMDhlNDk2MTRhYWEwNDM3ODY1Y2MyOTljZmYxMGU1MDQxZWVmZDAwMGY3ZGM2Y2UzN2M1YWJiY2VmIiwiaGVhZFNlcSI6NiwiaXNzIjoiaHR0cHM6Ly9hcGkucHVycG9zZXNvdXJjZS5vcmciLCJraWQiOiJwc24tcHJvZC0yMDI3LTEiLCJyb290SGFzaCI6ImQ4MDFiYTNiYjdiMTYzNzdkYjhiNDA3YWZhNGUwYjAxODAyNjk3YWM5OWYxMTY1YTEwYjlkMmU3ZDdjMmU3ZjgiLCJ0cmVlU2l6ZSI6N30.ZXhhbXBsZSBvbmx5LCBub3QgYSBzaWduYXR1cmU"
+    },
+    {
+      "id": "c05",
+      "asOf": "2027-02-09T10:20:00Z",
+      "signedAt": "2027-02-09T10:20:31Z",
+      "treeSize": 9,
+      "rootHash": "560c8649a92f0f5b6ca1a9dac01f10275fe7a5bc9e2cc674fb25fb233d3a442e",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InBzbi1wcm9kLTIwMjctMSIsInR5cCI6ImFwcGxpY2F0aW9uL3Bzbi1jdC1jaGVja3BvaW50K2p3cyJ9.eyJhc09mIjoiMjAyNy0wMi0wOVQxMDoyMDowMFoiLCJoZWFkU2VnbWVudCI6MCwiaGVhZFNlZ21lbnRTaGEyNTYiOiJkYmEyOTRhZWUxYTlmMzJkYmQyZDZmMjcyMDIxNWNkMDRhODhiM2JkOTExZTEyN2EzZjFkM2FmMDQwYjUyNjBmIiwiaGVhZFNlcSI6OCwiaXNzIjoiaHR0cHM6Ly9hcGkucHVycG9zZXNvdXJjZS5vcmciLCJraWQiOiJwc24tcHJvZC0yMDI3LTEiLCJyb290SGFzaCI6IjU2MGM4NjQ5YTkyZjBmNWI2Y2ExYTlkYWMwMWYxMDI3NWZlN2E1YmM5ZTJjYzY3NGZiMjVmYjIzM2QzYTQ0MmUiLCJ0cmVlU2l6ZSI6OX0.ZXhhbXBsZSBvbmx5LCBub3QgYSBzaWduYXR1cmU"
+    },
+    {
+      "id": "c06",
+      "asOf": "2027-02-20T16:20:00Z",
+      "signedAt": "2027-02-20T16:20:31Z",
+      "treeSize": 12,
+      "rootHash": "294ee35974489e388de2cf25fb4499bece424ff4f6318c782f70edc42ec7b92e",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InBzbi1wcm9kLTIwMjctMSIsInR5cCI6ImFwcGxpY2F0aW9uL3Bzbi1jdC1jaGVja3BvaW50K2p3cyJ9.eyJhc09mIjoiMjAyNy0wMi0yMFQxNjoyMDowMFoiLCJoZWFkU2VnbWVudCI6MCwiaGVhZFNlZ21lbnRTaGEyNTYiOiJmYmU5YzY3NTkxMTNlYjdjZjU5YzJiMWRkZDgzMmZlYzU3MmRmODkwYjVkNDE0ZjkyYzU4MDcyYzdhMjhhZGI4IiwiaGVhZFNlcSI6MTEsImlzcyI6Imh0dHBzOi8vYXBpLnB1cnBvc2Vzb3VyY2Uub3JnIiwia2lkIjoicHNuLXByb2QtMjAyNy0xIiwicm9vdEhhc2giOiIyOTRlZTM1OTc0NDg5ZTM4OGRlMmNmMjVmYjQ0OTliZWNlNDI0ZmY0ZjYzMThjNzgyZjcwZWRjNDJlYzdiOTJlIiwidHJlZVNpemUiOjEyfQ.ZXhhbXBsZSBvbmx5LCBub3QgYSBzaWduYXR1cmU"
+    },
+    {
+      "id": "c07",
+      "case": "February's last checkpoint, signed five hours late, after March's first: February's end moves, and the files that led to the old end and February's latest file are written again",
+      "asOf": "2027-02-28T23:20:00Z",
+      "signedAt": "2027-03-01T04:20:31Z",
+      "treeSize": 13,
+      "rootHash": "4228d003240d4b43cee9ff5ffbe6b52670a468c7607ef9016fc18e2a4dfb7217",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InBzbi1wcm9kLTIwMjctMSIsInR5cCI6ImFwcGxpY2F0aW9uL3Bzbi1jdC1jaGVja3BvaW50K2p3cyJ9.eyJhc09mIjoiMjAyNy0wMi0yOFQyMzoyMDowMFoiLCJoZWFkU2VnbWVudCI6MCwiaGVhZFNlZ21lbnRTaGEyNTYiOiI2NTVjMWRlMGQ2NDlmMWFmYzM2ZWE1ZmQyODc1MTZmYjliYWE0YTA5YjlhZDNlNGIzNGQ0OTc4ZjM5YjQ0YjhmIiwiaGVhZFNlcSI6MTIsImlzcyI6Imh0dHBzOi8vYXBpLnB1cnBvc2Vzb3VyY2Uub3JnIiwia2lkIjoicHNuLXByb2QtMjAyNy0xIiwicm9vdEhhc2giOiI0MjI4ZDAwMzI0MGQ0YjQzY2VlOWZmNWZmYmU2YjUyNjcwYTQ2OGM3NjA3ZWY5MDE2ZmMxOGUyYTRkZmI3MjE3IiwidHJlZVNpemUiOjEzfQ.ZXhhbXBsZSBvbmx5LCBub3QgYSBzaWduYXR1cmU"
+    },
+    {
+      "id": "c08",
+      "case": "March's own checkpoint and its only one: the quiet month, no entry stamped in it, ending above February because two entries came after February's last checkpoint",
+      "asOf": "2027-03-01T00:20:00Z",
+      "signedAt": "2027-03-01T00:20:31Z",
+      "treeSize": 15,
+      "rootHash": "4c4d612e2cb6d1f53d4c10939783c91773433762beefeac7769404726d73fe34",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InBzbi1wcm9kLTIwMjctMSIsInR5cCI6ImFwcGxpY2F0aW9uL3Bzbi1jdC1jaGVja3BvaW50K2p3cyJ9.eyJhc09mIjoiMjAyNy0wMy0wMVQwMDoyMDowMFoiLCJoZWFkU2VnbWVudCI6MCwiaGVhZFNlZ21lbnRTaGEyNTYiOiI3ODU3OTEyOTllMjc3NjRlODkwY2NkNTEwYTZkOWNjNTI2YjkyMjgxNzk1MzA1MGRmYzc1OWY4MjRkNWMyZGM0IiwiaGVhZFNlcSI6MTQsImlzcyI6Imh0dHBzOi8vYXBpLnB1cnBvc2Vzb3VyY2Uub3JnIiwia2lkIjoicHNuLXByb2QtMjAyNy0xIiwicm9vdEhhc2giOiI0YzRkNjEyZTJjYjZkMWY1M2Q0YzEwOTM5NzgzYzkxNzczNDMzNzYyYmVlZmVhYzc3Njk0MDQ3MjZkNzNmZTM0IiwidHJlZVNpemUiOjE1fQ.ZXhhbXBsZSBvbmx5LCBub3QgYSBzaWduYXR1cmU"
+    },
+    {
+      "id": "c09",
+      "case": "April's own checkpoint: no entry since March's, so April ends at March's size, and March closes at the newest size",
+      "asOf": "2027-04-01T00:20:00Z",
+      "signedAt": "2027-04-01T00:20:31Z",
+      "treeSize": 15,
+      "rootHash": "4c4d612e2cb6d1f53d4c10939783c91773433762beefeac7769404726d73fe34",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InBzbi1wcm9kLTIwMjctMSIsInR5cCI6ImFwcGxpY2F0aW9uL3Bzbi1jdC1jaGVja3BvaW50K2p3cyJ9.eyJhc09mIjoiMjAyNy0wNC0wMVQwMDoyMDowMFoiLCJoZWFkU2VnbWVudCI6MCwiaGVhZFNlZ21lbnRTaGEyNTYiOiI3ODU3OTEyOTllMjc3NjRlODkwY2NkNTEwYTZkOWNjNTI2YjkyMjgxNzk1MzA1MGRmYzc1OWY4MjRkNWMyZGM0IiwiaGVhZFNlcSI6MTQsImlzcyI6Imh0dHBzOi8vYXBpLnB1cnBvc2Vzb3VyY2Uub3JnIiwia2lkIjoicHNuLXByb2QtMjAyNy0xIiwicm9vdEhhc2giOiI0YzRkNjEyZTJjYjZkMWY1M2Q0YzEwOTM5NzgzYzkxNzczNDMzNzYyYmVlZmVhYzc3Njk0MDQ3MjZkNzNmZTM0IiwidHJlZVNpemUiOjE1fQ.ZXhhbXBsZSBvbmx5LCBub3QgYSBzaWduYXR1cmU"
+    },
+    {
+      "id": "c10",
+      "case": "May's first checkpoint, signed three hours late, after two later ones of May: consistency files only",
+      "asOf": "2027-05-01T00:20:00Z",
+      "signedAt": "2027-05-01T03:20:31Z",
+      "treeSize": 17,
+      "rootHash": "2b64066c9506cdc9f87f75e1e9e3cbeca3754e2d80aa09358f6f1f6c69df1e7f",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InBzbi1wcm9kLTIwMjctMSIsInR5cCI6ImFwcGxpY2F0aW9uL3Bzbi1jdC1jaGVja3BvaW50K2p3cyJ9.eyJhc09mIjoiMjAyNy0wNS0wMVQwMDoyMDowMFoiLCJoZWFkU2VnbWVudCI6MCwiaGVhZFNlZ21lbnRTaGEyNTYiOiI4ZmQ4N2RkYzEzMjAyNTc2NTExYjExNzYzN2M5OWY5ZjJkN2VhYzlhY2IwOTliMDY3MDZjZGVjZTAwZDI0ZjQ4IiwiaGVhZFNlcSI6MTYsImlzcyI6Imh0dHBzOi8vYXBpLnB1cnBvc2Vzb3VyY2Uub3JnIiwia2lkIjoicHNuLXByb2QtMjAyNy0xIiwicm9vdEhhc2giOiIyYjY0MDY2Yzk1MDZjZGM5Zjg3Zjc1ZTFlOWUzY2JlY2EzNzU0ZTJkODBhYTA5MzU4ZjZmMWY2YzY5ZGYxZTdmIiwidHJlZVNpemUiOjE3fQ.ZXhhbXBsZSBvbmx5LCBub3QgYSBzaWduYXR1cmU"
+    },
+    {
+      "id": "c11",
+      "case": "closes April, which ends at the size March ends at: two latest files with one pair",
+      "asOf": "2027-05-01T01:20:00Z",
+      "signedAt": "2027-05-01T01:20:31Z",
+      "treeSize": 18,
+      "rootHash": "48643c102dae101c95b0288873c64b9e76822716f5165992da46645876da76b6",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InBzbi1wcm9kLTIwMjctMSIsInR5cCI6ImFwcGxpY2F0aW9uL3Bzbi1jdC1jaGVja3BvaW50K2p3cyJ9.eyJhc09mIjoiMjAyNy0wNS0wMVQwMToyMDowMFoiLCJoZWFkU2VnbWVudCI6MCwiaGVhZFNlZ21lbnRTaGEyNTYiOiI4ODZiNjUzY2ZhYWE4MWQzNjliYzhhMWFjMGI4MzU2ZmI5MDU3OGM5NWE0ODU4NjA2Y2RiM2NhYjE2ZTg4MDhmIiwiaGVhZFNlcSI6MTcsImlzcyI6Imh0dHBzOi8vYXBpLnB1cnBvc2Vzb3VyY2Uub3JnIiwia2lkIjoicHNuLXByb2QtMjAyNy0xIiwicm9vdEhhc2giOiI0ODY0M2MxMDJkYWUxMDFjOTViMDI4ODg3M2M2NGI5ZTc2ODIyNzE2ZjUxNjU5OTJkYTQ2NjQ1ODc2ZGE3NmI2IiwidHJlZVNpemUiOjE4fQ.ZXhhbXBsZSBvbmx5LCBub3QgYSBzaWduYXR1cmU"
+    },
+    {
+      "id": "c12",
+      "asOf": "2027-05-01T02:20:00Z",
+      "signedAt": "2027-05-01T02:20:31Z",
+      "treeSize": 19,
+      "rootHash": "aeecd60e26a619842effc3ac9022fdf277c08fdefaf0e8918810946b9895291f",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InBzbi1wcm9kLTIwMjctMSIsInR5cCI6ImFwcGxpY2F0aW9uL3Bzbi1jdC1jaGVja3BvaW50K2p3cyJ9.eyJhc09mIjoiMjAyNy0wNS0wMVQwMjoyMDowMFoiLCJoZWFkU2VnbWVudCI6MCwiaGVhZFNlZ21lbnRTaGEyNTYiOiI1YjRlOTM2MDAxMzUyZjA3YmMxOGNiNjUzNTkyNDY2MmJlOTBmNDk0ZmMyODVkMDk2ZjRmYTRlZjFiMjZkYmMzIiwiaGVhZFNlcSI6MTgsImlzcyI6Imh0dHBzOi8vYXBpLnB1cnBvc2Vzb3VyY2Uub3JnIiwia2lkIjoicHNuLXByb2QtMjAyNy0xIiwicm9vdEhhc2giOiJhZWVjZDYwZTI2YTYxOTg0MmVmZmMzYWM5MDIyZmRmMjc3YzA4ZmRlZmFmMGU4OTE4ODEwOTQ2Yjk4OTUyOTFmIiwidHJlZVNpemUiOjE5fQ.ZXhhbXBsZSBvbmx5LCBub3QgYSBzaWduYXR1cmU"
+    },
+    {
+      "id": "c13",
+      "asOf": "2027-05-14T11:20:00Z",
+      "signedAt": "2027-05-14T11:20:31Z",
+      "treeSize": 21,
+      "rootHash": "e586a6b55006c3c09d7c6b9f9096795f432df7f1a749e0bb6262a4e5e06e7eb8",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InBzbi1wcm9kLTIwMjctMSIsInR5cCI6ImFwcGxpY2F0aW9uL3Bzbi1jdC1jaGVja3BvaW50K2p3cyJ9.eyJhc09mIjoiMjAyNy0wNS0xNFQxMToyMDowMFoiLCJoZWFkU2VnbWVudCI6MCwiaGVhZFNlZ21lbnRTaGEyNTYiOiI3YWZiZDg0YzZkNmEzMmI5ZDA2YjZlMWMzNjBiZTIwNTYwYmI1MjFlMTU1MmIzMjUyNDdjNzk3Y2Q3MGJiZWMxIiwiaGVhZFNlcSI6MjAsImlzcyI6Imh0dHBzOi8vYXBpLnB1cnBvc2Vzb3VyY2Uub3JnIiwia2lkIjoicHNuLXByb2QtMjAyNy0xIiwicm9vdEhhc2giOiJlNTg2YTZiNTUwMDZjM2MwOWQ3YzZiOWY5MDk2Nzk1ZjQzMmRmN2YxYTc0OWUwYmI2MjYyYTRlNWUwNmU3ZWI4IiwidHJlZVNpemUiOjIxfQ.ZXhhbXBsZSBvbmx5LCBub3QgYSBzaWduYXR1cmU"
+    },
+    {
+      "id": "c14",
+      "case": "May's second-to-last checkpoint, signed two days late: a size between two others, and a month-end file of its own",
+      "asOf": "2027-05-31T21:20:00Z",
+      "signedAt": "2027-06-02T21:20:31Z",
+      "treeSize": 22,
+      "rootHash": "b0d1b8f9ea5cff99ce944bd903dace00d2fe73d91d124fc4e2d40862d2ad6a02",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InBzbi1wcm9kLTIwMjctMSIsInR5cCI6ImFwcGxpY2F0aW9uL3Bzbi1jdC1jaGVja3BvaW50K2p3cyJ9.eyJhc09mIjoiMjAyNy0wNS0zMVQyMToyMDowMFoiLCJoZWFkU2VnbWVudCI6MCwiaGVhZFNlZ21lbnRTaGEyNTYiOiIwNmFmMGFhNWI2ODIxYjQzOTM5NjdjYWRhZTUzY2ZhYmI1ZDMzODM3ZTNjNTZkNjdlYjVlNDVmMzIyYmQwOWVmIiwiaGVhZFNlcSI6MjEsImlzcyI6Imh0dHBzOi8vYXBpLnB1cnBvc2Vzb3VyY2Uub3JnIiwia2lkIjoicHNuLXByb2QtMjAyNy0xIiwicm9vdEhhc2giOiJiMGQxYjhmOWVhNWNmZjk5Y2U5NDRiZDkwM2RhY2UwMGQyZmU3M2Q5MWQxMjRmYzRlMmQ0MDg2MmQyYWQ2YTAyIiwidHJlZVNpemUiOjIyfQ.ZXhhbXBsZSBvbmx5LCBub3QgYSBzaWduYXR1cmU"
+    },
+    {
+      "id": "c15",
+      "case": "May's last checkpoint, signed a day late, after June's first two: May's end moves, and the files that led to the old end and May's latest file are written again",
+      "asOf": "2027-05-31T23:20:00Z",
+      "signedAt": "2027-06-02T01:20:31Z",
+      "treeSize": 23,
+      "rootHash": "cc8799013e23da2f0e6d0d6dc2fb0437aca24408e6c4ccab108b6542659cee84",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InBzbi1wcm9kLTIwMjctMSIsInR5cCI6ImFwcGxpY2F0aW9uL3Bzbi1jdC1jaGVja3BvaW50K2p3cyJ9.eyJhc09mIjoiMjAyNy0wNS0zMVQyMzoyMDowMFoiLCJoZWFkU2VnbWVudCI6MCwiaGVhZFNlZ21lbnRTaGEyNTYiOiI2MGVkYmJlOTEzNGIyOGIzZDVhOTUyNjI0NmNiNTBmZThmZjM0OWE4ODA0YmQxZGQzZTE4YjE3Mzk5NjY2NmMwIiwiaGVhZFNlcSI6MjIsImlzcyI6Imh0dHBzOi8vYXBpLnB1cnBvc2Vzb3VyY2Uub3JnIiwia2lkIjoicHNuLXByb2QtMjAyNy0xIiwicm9vdEhhc2giOiJjYzg3OTkwMTNlMjNkYTJmMGU2ZDBkNmRjMmZiMDQzN2FjYTI0NDA4ZTZjNGNjYWIxMDhiNjU0MjY1OWNlZTg0IiwidHJlZVNpemUiOjIzfQ.ZXhhbXBsZSBvbmx5LCBub3QgYSBzaWduYXR1cmU"
+    },
+    {
+      "id": "c16",
+      "asOf": "2027-06-01T00:20:00Z",
+      "signedAt": "2027-06-01T00:20:31Z",
+      "treeSize": 24,
+      "rootHash": "c4d778236941f1f69d2658b5738b50dc045bc22ff2469d91ff631e1782a2e91a",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InBzbi1wcm9kLTIwMjctMSIsInR5cCI6ImFwcGxpY2F0aW9uL3Bzbi1jdC1jaGVja3BvaW50K2p3cyJ9.eyJhc09mIjoiMjAyNy0wNi0wMVQwMDoyMDowMFoiLCJoZWFkU2VnbWVudCI6MCwiaGVhZFNlZ21lbnRTaGEyNTYiOiJmODdlMTQ5MmQ2M2RiNDY4NzcxYzkzNjVmOWUzYmQwMGIwMzlkZDZlNDMzYTE4ZjgwOWRjMzQ1MDkxYzQzMWI5IiwiaGVhZFNlcSI6MjMsImlzcyI6Imh0dHBzOi8vYXBpLnB1cnBvc2Vzb3VyY2Uub3JnIiwia2lkIjoicHNuLXByb2QtMjAyNy0xIiwicm9vdEhhc2giOiJjNGQ3NzgyMzY5NDFmMWY2OWQyNjU4YjU3MzhiNTBkYzA0NWJjMjJmZjI0NjlkOTFmZjYzMWUxNzgyYTJlOTFhIiwidHJlZVNpemUiOjI0fQ.ZXhhbXBsZSBvbmx5LCBub3QgYSBzaWduYXR1cmU"
+    },
+    {
+      "id": "c17",
+      "asOf": "2027-06-01T23:20:00Z",
+      "signedAt": "2027-06-01T23:20:31Z",
+      "treeSize": 25,
+      "rootHash": "fb66fe83f6f3311c7530ab80bf6aa203ee7c3acc15867a5f1bbf8f17f531e2cb",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InBzbi1wcm9kLTIwMjctMSIsInR5cCI6ImFwcGxpY2F0aW9uL3Bzbi1jdC1jaGVja3BvaW50K2p3cyJ9.eyJhc09mIjoiMjAyNy0wNi0wMVQyMzoyMDowMFoiLCJoZWFkU2VnbWVudCI6MCwiaGVhZFNlZ21lbnRTaGEyNTYiOiJlNTBkYmEzODZhOWVhZmExNzdiNWQ4OTdkZWMxZTI2ODkwNjczYTE3YjI3MDMyMTQ3MmMwNzg4MTBiZjI3OTg0IiwiaGVhZFNlcSI6MjQsImlzcyI6Imh0dHBzOi8vYXBpLnB1cnBvc2Vzb3VyY2Uub3JnIiwia2lkIjoicHNuLXByb2QtMjAyNy0xIiwicm9vdEhhc2giOiJmYjY2ZmU4M2Y2ZjMzMTFjNzUzMGFiODBiZjZhYTIwM2VlN2MzYWNjMTU4NjdhNWYxYmJmOGYxN2Y1MzFlMmNiIiwidHJlZVNpemUiOjI1fQ.ZXhhbXBsZSBvbmx5LCBub3QgYSBzaWduYXR1cmU"
+    },
+    {
+      "id": "c18",
+      "asOf": "2027-06-15T10:20:00Z",
+      "signedAt": "2027-06-15T10:20:31Z",
+      "treeSize": 26,
+      "rootHash": "38f3320d7c36fb55b49cc10f623e7028290f2929b1b1ef61ffb1e256c929b271",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InBzbi1wcm9kLTIwMjctMSIsInR5cCI6ImFwcGxpY2F0aW9uL3Bzbi1jdC1jaGVja3BvaW50K2p3cyJ9.eyJhc09mIjoiMjAyNy0wNi0xNVQxMDoyMDowMFoiLCJoZWFkU2VnbWVudCI6MCwiaGVhZFNlZ21lbnRTaGEyNTYiOiJiZWQxYWVlYTY4MzRlMDQwMzAyNTgzM2IwZTQzNjI0OTY2MWQwODk1MmVmMGE5ODExOTIxNmVjYmE0ZThiYTNhIiwiaGVhZFNlcSI6MjUsImlzcyI6Imh0dHBzOi8vYXBpLnB1cnBvc2Vzb3VyY2Uub3JnIiwia2lkIjoicHNuLXByb2QtMjAyNy0xIiwicm9vdEhhc2giOiIzOGYzMzIwZDdjMzZmYjU1YjQ5Y2MxMGY2MjNlNzAyODI5MGYyOTI5YjFiMWVmNjFmZmIxZTI1NmM5MjliMjcxIiwidHJlZVNpemUiOjI2fQ.ZXhhbXBsZSBvbmx5LCBub3QgYSBzaWduYXR1cmU"
+    },
+    {
+      "id": "c19",
+      "case": "June's last checkpoint, signed late, after July's first, which commits the same size: June's end becomes the newest size, so June has no latest file while it is, and the one published stays as it was",
+      "asOf": "2027-06-30T23:20:00Z",
+      "signedAt": "2027-07-01T09:20:31Z",
+      "treeSize": 27,
+      "rootHash": "f6672edb093ccf116ac6a5fe2764f66ff027d4301c32924512dec9eeb68d1dbc",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InBzbi1wcm9kLTIwMjctMSIsInR5cCI6ImFwcGxpY2F0aW9uL3Bzbi1jdC1jaGVja3BvaW50K2p3cyJ9.eyJhc09mIjoiMjAyNy0wNi0zMFQyMzoyMDowMFoiLCJoZWFkU2VnbWVudCI6MCwiaGVhZFNlZ21lbnRTaGEyNTYiOiI0Mjg5Y2Q2OTRmNWMwNmY3YTk0N2ZkMjYzZGMyYTYwODY4NzI5ZTVmZTUxYmQ0YjJmMmE0YTRiM2I0MDU0NDhjIiwiaGVhZFNlcSI6MjYsImlzcyI6Imh0dHBzOi8vYXBpLnB1cnBvc2Vzb3VyY2Uub3JnIiwia2lkIjoicHNuLXByb2QtMjAyNy0xIiwicm9vdEhhc2giOiJmNjY3MmVkYjA5M2NjZjExNmFjNmE1ZmUyNzY0ZjY2ZmYwMjdkNDMwMWMzMjkyNDUxMmRlYzllZWI2OGQxZGJjIiwidHJlZVNpemUiOjI3fQ.ZXhhbXBsZSBvbmx5LCBub3QgYSBzaWduYXR1cmU"
+    },
+    {
+      "id": "c20",
+      "case": "July's own checkpoint: no entry since June's last",
+      "asOf": "2027-07-01T00:20:00Z",
+      "signedAt": "2027-07-01T00:20:31Z",
+      "treeSize": 27,
+      "rootHash": "f6672edb093ccf116ac6a5fe2764f66ff027d4301c32924512dec9eeb68d1dbc",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InBzbi1wcm9kLTIwMjctMSIsInR5cCI6ImFwcGxpY2F0aW9uL3Bzbi1jdC1jaGVja3BvaW50K2p3cyJ9.eyJhc09mIjoiMjAyNy0wNy0wMVQwMDoyMDowMFoiLCJoZWFkU2VnbWVudCI6MCwiaGVhZFNlZ21lbnRTaGEyNTYiOiI0Mjg5Y2Q2OTRmNWMwNmY3YTk0N2ZkMjYzZGMyYTYwODY4NzI5ZTVmZTUxYmQ0YjJmMmE0YTRiM2I0MDU0NDhjIiwiaGVhZFNlcSI6MjYsImlzcyI6Imh0dHBzOi8vYXBpLnB1cnBvc2Vzb3VyY2Uub3JnIiwia2lkIjoicHNuLXByb2QtMjAyNy0xIiwicm9vdEhhc2giOiJmNjY3MmVkYjA5M2NjZjExNmFjNmE1ZmUyNzY0ZjY2ZmYwMjdkNDMwMWMzMjkyNDUxMmRlYzllZWI2OGQxZGJjIiwidHJlZVNpemUiOjI3fQ.ZXhhbXBsZSBvbmx5LCBub3QgYSBzaWduYXR1cmU"
+    },
+    {
+      "id": "c21",
+      "case": "the first larger size after June's end became the newest: June's latest file is written again",
+      "asOf": "2027-07-03T15:20:00Z",
+      "signedAt": "2027-07-03T15:20:31Z",
+      "treeSize": 29,
+      "rootHash": "7ff5de5f85b1b5241b6fcb3bcdfa980f9785bc521b05bfe3de5f4e31b073b5fb",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InBzbi1wcm9kLTIwMjctMSIsInR5cCI6ImFwcGxpY2F0aW9uL3Bzbi1jdC1jaGVja3BvaW50K2p3cyJ9.eyJhc09mIjoiMjAyNy0wNy0wM1QxNToyMDowMFoiLCJoZWFkU2VnbWVudCI6MCwiaGVhZFNlZ21lbnRTaGEyNTYiOiI5MjUxZWQ0NDUxOTExOWE0ODQ0ZDllY2E5NDNkYTQ4ZGVmNmM3MmI5NmZlMWFjYmMxOWNkZDBiZWMwNDA2YjY1IiwiaGVhZFNlcSI6MjgsImlzcyI6Imh0dHBzOi8vYXBpLnB1cnBvc2Vzb3VyY2Uub3JnIiwia2lkIjoicHNuLXByb2QtMjAyNy0xIiwicm9vdEhhc2giOiI3ZmY1ZGU1Zjg1YjFiNTI0MWI2ZmNiM2JjZGZhOTgwZjk3ODViYzUyMWIwNWJmZTNkZTVmNGUzMWIwNzNiNWZiIiwidHJlZVNpemUiOjI5fQ.ZXhhbXBsZSBvbmx5LCBub3QgYSBzaWduYXR1cmU"
+    },
+    {
+      "id": "c22",
+      "asOf": "2027-07-09T08:20:00Z",
+      "signedAt": "2027-07-09T08:20:31Z",
+      "treeSize": 30,
+      "rootHash": "75d0295bc2455ca4da300040ac37e8c582d7e4019c970bbea723bb1d8ed2ef34",
+      "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InBzbi1wcm9kLTIwMjctMSIsInR5cCI6ImFwcGxpY2F0aW9uL3Bzbi1jdC1jaGVja3BvaW50K2p3cyJ9.eyJhc09mIjoiMjAyNy0wNy0wOVQwODoyMDowMFoiLCJoZWFkU2VnbWVudCI6MCwiaGVhZFNlZ21lbnRTaGEyNTYiOiI5YmNkOTU5MDAzMWI2MmE4NWY2NGRiODBjOTU4N2NmYmY3NDVkODk1MzBjNDVlY2I0OWU2MjYyZmJmMjViOTAzIiwiaGVhZFNlcSI6MjksImlzcyI6Imh0dHBzOi8vYXBpLnB1cnBvc2Vzb3VyY2Uub3JnIiwia2lkIjoicHNuLXByb2QtMjAyNy0xIiwicm9vdEhhc2giOiI3NWQwMjk1YmMyNDU1Y2E0ZGEzMDAwNDBhYzM3ZThjNTgyZDdlNDAxOWM5NzBiYmVhNzIzYmIxZDhlZDJlZjM0IiwidHJlZVNpemUiOjMwfQ.ZXhhbXBsZSBvbmx5LCBub3QgYSBzaWduYXR1cmU"
+    }
+  ],
+  "signings": [
+    {
+      "id": "c01",
+      "monthEnds": {},
+      "newest": 2,
+      "written": {}
+    },
+    {
+      "id": "c02",
+      "monthEnds": {},
+      "newest": 5,
+      "written": {
+        "/ct/proof/consistency/2.json": [
+          "c01",
+          "c02"
+        ]
+      }
+    },
+    {
+      "id": "c03",
+      "monthEnds": {},
+      "newest": 7,
+      "written": {
+        "/ct/proof/consistency/5.json": [
+          "c02",
+          "c03"
+        ]
+      }
+    },
+    {
+      "id": "c04",
+      "monthEnds": {
+        "2027-01": 7
+      },
+      "newest": 7,
+      "written": {
+        "/ct/proof/month-end/2.json": [
+          "c01",
+          "c03"
+        ],
+        "/ct/proof/month-end/5.json": [
+          "c02",
+          "c03"
+        ]
+      }
+    },
+    {
+      "id": "c05",
+      "monthEnds": {
+        "2027-01": 7
+      },
+      "newest": 9,
+      "written": {
+        "/ct/proof/consistency/7.json": [
+          "c03",
+          "c05"
+        ],
+        "/ct/proof/latest/2027-01.json": [
+          "c03",
+          "c05"
+        ]
+      }
+    },
+    {
+      "id": "c06",
+      "monthEnds": {
+        "2027-01": 7
+      },
+      "newest": 12,
+      "written": {
+        "/ct/proof/consistency/9.json": [
+          "c05",
+          "c06"
+        ],
+        "/ct/proof/latest/2027-01.json": [
+          "c03",
+          "c06"
+        ]
+      }
+    },
+    {
+      "id": "c08",
+      "monthEnds": {
+        "2027-01": 7,
+        "2027-02": 12
+      },
+      "newest": 15,
+      "written": {
+        "/ct/proof/consistency/12.json": [
+          "c06",
+          "c08"
+        ],
+        "/ct/proof/latest/2027-01.json": [
+          "c03",
+          "c08"
+        ],
+        "/ct/proof/latest/2027-02.json": [
+          "c06",
+          "c08"
+        ],
+        "/ct/proof/month-end/7.json": [
+          "c03",
+          "c06"
+        ],
+        "/ct/proof/month-end/9.json": [
+          "c05",
+          "c06"
+        ]
+      }
+    },
+    {
+      "id": "c07",
+      "monthEnds": {
+        "2027-01": 7,
+        "2027-02": 13
+      },
+      "newest": 15,
+      "written": {
+        "/ct/proof/consistency/12.json": [
+          "c06",
+          "c07"
+        ],
+        "/ct/proof/consistency/13.json": [
+          "c07",
+          "c08"
+        ],
+        "/ct/proof/latest/2027-02.json": [
+          "c07",
+          "c08"
+        ],
+        "/ct/proof/month-end/12.json": [
+          "c06",
+          "c07"
+        ],
+        "/ct/proof/month-end/7.json": [
+          "c03",
+          "c07"
+        ],
+        "/ct/proof/month-end/9.json": [
+          "c05",
+          "c07"
+        ]
+      }
+    },
+    {
+      "id": "c09",
+      "monthEnds": {
+        "2027-01": 7,
+        "2027-02": 13,
+        "2027-03": 15
+      },
+      "newest": 15,
+      "written": {
+        "/ct/proof/month-end/13.json": [
+          "c07",
+          "c08"
+        ]
+      }
+    },
+    {
+      "id": "c11",
+      "monthEnds": {
+        "2027-01": 7,
+        "2027-02": 13,
+        "2027-03": 15,
+        "2027-04": 15
+      },
+      "newest": 18,
+      "written": {
+        "/ct/proof/consistency/15.json": [
+          "c08",
+          "c11"
+        ],
+        "/ct/proof/latest/2027-01.json": [
+          "c03",
+          "c11"
+        ],
+        "/ct/proof/latest/2027-02.json": [
+          "c07",
+          "c11"
+        ],
+        "/ct/proof/latest/2027-03.json": [
+          "c08",
+          "c11"
+        ],
+        "/ct/proof/latest/2027-04.json": [
+          "c08",
+          "c11"
+        ]
+      }
+    },
+    {
+      "id": "c12",
+      "monthEnds": {
+        "2027-01": 7,
+        "2027-02": 13,
+        "2027-03": 15,
+        "2027-04": 15
+      },
+      "newest": 19,
+      "written": {
+        "/ct/proof/consistency/18.json": [
+          "c11",
+          "c12"
+        ],
+        "/ct/proof/latest/2027-01.json": [
+          "c03",
+          "c12"
+        ],
+        "/ct/proof/latest/2027-02.json": [
+          "c07",
+          "c12"
+        ],
+        "/ct/proof/latest/2027-03.json": [
+          "c08",
+          "c12"
+        ],
+        "/ct/proof/latest/2027-04.json": [
+          "c08",
+          "c12"
+        ]
+      }
+    },
+    {
+      "id": "c10",
+      "monthEnds": {
+        "2027-01": 7,
+        "2027-02": 13,
+        "2027-03": 15,
+        "2027-04": 15
+      },
+      "newest": 19,
+      "written": {
+        "/ct/proof/consistency/15.json": [
+          "c08",
+          "c10"
+        ],
+        "/ct/proof/consistency/17.json": [
+          "c10",
+          "c11"
+        ]
+      }
+    },
+    {
+      "id": "c13",
+      "monthEnds": {
+        "2027-01": 7,
+        "2027-02": 13,
+        "2027-03": 15,
+        "2027-04": 15
+      },
+      "newest": 21,
+      "written": {
+        "/ct/proof/consistency/19.json": [
+          "c12",
+          "c13"
+        ],
+        "/ct/proof/latest/2027-01.json": [
+          "c03",
+          "c13"
+        ],
+        "/ct/proof/latest/2027-02.json": [
+          "c07",
+          "c13"
+        ],
+        "/ct/proof/latest/2027-03.json": [
+          "c08",
+          "c13"
+        ],
+        "/ct/proof/latest/2027-04.json": [
+          "c08",
+          "c13"
+        ]
+      }
+    },
+    {
+      "id": "c16",
+      "monthEnds": {
+        "2027-01": 7,
+        "2027-02": 13,
+        "2027-03": 15,
+        "2027-04": 15,
+        "2027-05": 21
+      },
+      "newest": 24,
+      "written": {
+        "/ct/proof/consistency/21.json": [
+          "c13",
+          "c16"
+        ],
+        "/ct/proof/latest/2027-01.json": [
+          "c03",
+          "c16"
+        ],
+        "/ct/proof/latest/2027-02.json": [
+          "c07",
+          "c16"
+        ],
+        "/ct/proof/latest/2027-03.json": [
+          "c08",
+          "c16"
+        ],
+        "/ct/proof/latest/2027-04.json": [
+          "c08",
+          "c16"
+        ],
+        "/ct/proof/latest/2027-05.json": [
+          "c13",
+          "c16"
+        ],
+        "/ct/proof/month-end/15.json": [
+          "c08",
+          "c13"
+        ],
+        "/ct/proof/month-end/17.json": [
+          "c10",
+          "c13"
+        ],
+        "/ct/proof/month-end/18.json": [
+          "c11",
+          "c13"
+        ],
+        "/ct/proof/month-end/19.json": [
+          "c12",
+          "c13"
+        ]
+      }
+    },
+    {
+      "id": "c17",
+      "monthEnds": {
+        "2027-01": 7,
+        "2027-02": 13,
+        "2027-03": 15,
+        "2027-04": 15,
+        "2027-05": 21
+      },
+      "newest": 25,
+      "written": {
+        "/ct/proof/consistency/24.json": [
+          "c16",
+          "c17"
+        ],
+        "/ct/proof/latest/2027-01.json": [
+          "c03",
+          "c17"
+        ],
+        "/ct/proof/latest/2027-02.json": [
+          "c07",
+          "c17"
+        ],
+        "/ct/proof/latest/2027-03.json": [
+          "c08",
+          "c17"
+        ],
+        "/ct/proof/latest/2027-04.json": [
+          "c08",
+          "c17"
+        ],
+        "/ct/proof/latest/2027-05.json": [
+          "c13",
+          "c17"
+        ]
+      }
+    },
+    {
+      "id": "c15",
+      "monthEnds": {
+        "2027-01": 7,
+        "2027-02": 13,
+        "2027-03": 15,
+        "2027-04": 15,
+        "2027-05": 23
+      },
+      "newest": 25,
+      "written": {
+        "/ct/proof/consistency/21.json": [
+          "c13",
+          "c15"
+        ],
+        "/ct/proof/consistency/23.json": [
+          "c15",
+          "c16"
+        ],
+        "/ct/proof/latest/2027-05.json": [
+          "c15",
+          "c17"
+        ],
+        "/ct/proof/month-end/15.json": [
+          "c08",
+          "c15"
+        ],
+        "/ct/proof/month-end/17.json": [
+          "c10",
+          "c15"
+        ],
+        "/ct/proof/month-end/18.json": [
+          "c11",
+          "c15"
+        ],
+        "/ct/proof/month-end/19.json": [
+          "c12",
+          "c15"
+        ],
+        "/ct/proof/month-end/21.json": [
+          "c13",
+          "c15"
+        ]
+      }
+    },
+    {
+      "id": "c14",
+      "monthEnds": {
+        "2027-01": 7,
+        "2027-02": 13,
+        "2027-03": 15,
+        "2027-04": 15,
+        "2027-05": 23
+      },
+      "newest": 25,
+      "written": {
+        "/ct/proof/consistency/21.json": [
+          "c13",
+          "c14"
+        ],
+        "/ct/proof/consistency/22.json": [
+          "c14",
+          "c15"
+        ],
+        "/ct/proof/month-end/22.json": [
+          "c14",
+          "c15"
+        ]
+      }
+    },
+    {
+      "id": "c18",
+      "monthEnds": {
+        "2027-01": 7,
+        "2027-02": 13,
+        "2027-03": 15,
+        "2027-04": 15,
+        "2027-05": 23
+      },
+      "newest": 26,
+      "written": {
+        "/ct/proof/consistency/25.json": [
+          "c17",
+          "c18"
+        ],
+        "/ct/proof/latest/2027-01.json": [
+          "c03",
+          "c18"
+        ],
+        "/ct/proof/latest/2027-02.json": [
+          "c07",
+          "c18"
+        ],
+        "/ct/proof/latest/2027-03.json": [
+          "c08",
+          "c18"
+        ],
+        "/ct/proof/latest/2027-04.json": [
+          "c08",
+          "c18"
+        ],
+        "/ct/proof/latest/2027-05.json": [
+          "c15",
+          "c18"
+        ]
+      }
+    },
+    {
+      "id": "c20",
+      "monthEnds": {
+        "2027-01": 7,
+        "2027-02": 13,
+        "2027-03": 15,
+        "2027-04": 15,
+        "2027-05": 23,
+        "2027-06": 26
+      },
+      "newest": 27,
+      "written": {
+        "/ct/proof/consistency/26.json": [
+          "c18",
+          "c20"
+        ],
+        "/ct/proof/latest/2027-01.json": [
+          "c03",
+          "c20"
+        ],
+        "/ct/proof/latest/2027-02.json": [
+          "c07",
+          "c20"
+        ],
+        "/ct/proof/latest/2027-03.json": [
+          "c08",
+          "c20"
+        ],
+        "/ct/proof/latest/2027-04.json": [
+          "c08",
+          "c20"
+        ],
+        "/ct/proof/latest/2027-05.json": [
+          "c15",
+          "c20"
+        ],
+        "/ct/proof/latest/2027-06.json": [
+          "c18",
+          "c20"
+        ],
+        "/ct/proof/month-end/23.json": [
+          "c15",
+          "c18"
+        ],
+        "/ct/proof/month-end/24.json": [
+          "c16",
+          "c18"
+        ],
+        "/ct/proof/month-end/25.json": [
+          "c17",
+          "c18"
+        ]
+      }
+    },
+    {
+      "id": "c19",
+      "monthEnds": {
+        "2027-01": 7,
+        "2027-02": 13,
+        "2027-03": 15,
+        "2027-04": 15,
+        "2027-05": 23,
+        "2027-06": 27
+      },
+      "newest": 27,
+      "written": {
+        "/ct/proof/consistency/26.json": [
+          "c18",
+          "c19"
+        ],
+        "/ct/proof/latest/2027-01.json": [
+          "c03",
+          "c19"
+        ],
+        "/ct/proof/latest/2027-02.json": [
+          "c07",
+          "c19"
+        ],
+        "/ct/proof/latest/2027-03.json": [
+          "c08",
+          "c19"
+        ],
+        "/ct/proof/latest/2027-04.json": [
+          "c08",
+          "c19"
+        ],
+        "/ct/proof/latest/2027-05.json": [
+          "c15",
+          "c19"
+        ],
+        "/ct/proof/month-end/23.json": [
+          "c15",
+          "c19"
+        ],
+        "/ct/proof/month-end/24.json": [
+          "c16",
+          "c19"
+        ],
+        "/ct/proof/month-end/25.json": [
+          "c17",
+          "c19"
+        ],
+        "/ct/proof/month-end/26.json": [
+          "c18",
+          "c19"
+        ]
+      },
+      "unrendered": [
+        "/ct/proof/latest/2027-06.json"
+      ]
+    },
+    {
+      "id": "c21",
+      "monthEnds": {
+        "2027-01": 7,
+        "2027-02": 13,
+        "2027-03": 15,
+        "2027-04": 15,
+        "2027-05": 23,
+        "2027-06": 27
+      },
+      "newest": 29,
+      "written": {
+        "/ct/proof/consistency/27.json": [
+          "c19",
+          "c21"
+        ],
+        "/ct/proof/latest/2027-01.json": [
+          "c03",
+          "c21"
+        ],
+        "/ct/proof/latest/2027-02.json": [
+          "c07",
+          "c21"
+        ],
+        "/ct/proof/latest/2027-03.json": [
+          "c08",
+          "c21"
+        ],
+        "/ct/proof/latest/2027-04.json": [
+          "c08",
+          "c21"
+        ],
+        "/ct/proof/latest/2027-05.json": [
+          "c15",
+          "c21"
+        ],
+        "/ct/proof/latest/2027-06.json": [
+          "c19",
+          "c21"
+        ]
+      }
+    },
+    {
+      "id": "c22",
+      "monthEnds": {
+        "2027-01": 7,
+        "2027-02": 13,
+        "2027-03": 15,
+        "2027-04": 15,
+        "2027-05": 23,
+        "2027-06": 27
+      },
+      "newest": 30,
+      "written": {
+        "/ct/proof/consistency/29.json": [
+          "c21",
+          "c22"
+        ],
+        "/ct/proof/latest/2027-01.json": [
+          "c03",
+          "c22"
+        ],
+        "/ct/proof/latest/2027-02.json": [
+          "c07",
+          "c22"
+        ],
+        "/ct/proof/latest/2027-03.json": [
+          "c08",
+          "c22"
+        ],
+        "/ct/proof/latest/2027-04.json": [
+          "c08",
+          "c22"
+        ],
+        "/ct/proof/latest/2027-05.json": [
+          "c15",
+          "c22"
+        ],
+        "/ct/proof/latest/2027-06.json": [
+          "c19",
+          "c22"
+        ]
+      }
+    }
+  ],
+  "walks": [
+    {
+      "after": "c22",
+      "from": 2,
+      "files": [
+        "/ct/proof/month-end/2.json",
+        "/ct/proof/latest/2027-01.json"
+      ]
+    },
+    {
+      "after": "c22",
+      "from": 5,
+      "files": [
+        "/ct/proof/month-end/5.json",
+        "/ct/proof/latest/2027-01.json"
+      ]
+    },
+    {
+      "after": "c22",
+      "from": 7,
+      "files": [
+        "/ct/proof/month-end/7.json",
+        "/ct/proof/latest/2027-02.json"
+      ]
+    },
+    {
+      "after": "c22",
+      "from": 9,
+      "files": [
+        "/ct/proof/month-end/9.json",
+        "/ct/proof/latest/2027-02.json"
+      ]
+    },
+    {
+      "after": "c22",
+      "from": 12,
+      "files": [
+        "/ct/proof/month-end/12.json",
+        "/ct/proof/latest/2027-02.json"
+      ]
+    },
+    {
+      "after": "c22",
+      "from": 13,
+      "files": [
+        "/ct/proof/month-end/13.json",
+        "/ct/proof/latest/2027-03.json"
+      ]
+    },
+    {
+      "after": "c22",
+      "from": 15,
+      "files": [
+        "/ct/proof/month-end/15.json",
+        "/ct/proof/latest/2027-05.json"
+      ]
+    },
+    {
+      "after": "c22",
+      "from": 17,
+      "files": [
+        "/ct/proof/month-end/17.json",
+        "/ct/proof/latest/2027-05.json"
+      ]
+    },
+    {
+      "after": "c22",
+      "from": 18,
+      "files": [
+        "/ct/proof/month-end/18.json",
+        "/ct/proof/latest/2027-05.json"
+      ]
+    },
+    {
+      "after": "c22",
+      "from": 19,
+      "files": [
+        "/ct/proof/month-end/19.json",
+        "/ct/proof/latest/2027-05.json"
+      ]
+    },
+    {
+      "after": "c22",
+      "from": 21,
+      "files": [
+        "/ct/proof/month-end/21.json",
+        "/ct/proof/latest/2027-05.json"
+      ]
+    },
+    {
+      "after": "c22",
+      "from": 22,
+      "files": [
+        "/ct/proof/month-end/22.json",
+        "/ct/proof/latest/2027-05.json"
+      ]
+    },
+    {
+      "after": "c22",
+      "from": 23,
+      "files": [
+        "/ct/proof/month-end/23.json",
+        "/ct/proof/latest/2027-06.json"
+      ]
+    },
+    {
+      "after": "c22",
+      "from": 24,
+      "files": [
+        "/ct/proof/month-end/24.json",
+        "/ct/proof/latest/2027-06.json"
+      ]
+    },
+    {
+      "after": "c22",
+      "from": 25,
+      "files": [
+        "/ct/proof/month-end/25.json",
+        "/ct/proof/latest/2027-06.json"
+      ]
+    },
+    {
+      "after": "c22",
+      "from": 26,
+      "files": [
+        "/ct/proof/month-end/26.json",
+        "/ct/proof/latest/2027-06.json"
+      ]
+    },
+    {
+      "after": "c22",
+      "from": 27,
+      "files": [
+        "/ct/proof/consistency/27.json",
+        "/ct/proof/consistency/29.json"
+      ]
+    },
+    {
+      "after": "c22",
+      "from": 29,
+      "files": [
+        "/ct/proof/consistency/29.json"
+      ]
+    },
+    {
+      "after": "c22",
+      "from": 30,
+      "files": []
+    },
+    {
+      "case": "February's late signing replaced month-end/9; a reader still served the earlier file goes on by consistency/12",
+      "after": "c22",
+      "from": 9,
+      "served": {
+        "/ct/proof/month-end/9.json": [
+          "c05",
+          "c06"
+        ]
+      },
+      "files": [
+        "/ct/proof/month-end/9.json",
+        "/ct/proof/consistency/12.json",
+        "/ct/proof/latest/2027-02.json"
+      ]
+    },
+    {
+      "case": "May's late signing replaced month-end/17; a reader still served the earlier file goes on by consistency/21 and consistency/22",
+      "after": "c22",
+      "from": 17,
+      "served": {
+        "/ct/proof/month-end/17.json": [
+          "c10",
+          "c13"
+        ]
+      },
+      "files": [
+        "/ct/proof/month-end/17.json",
+        "/ct/proof/consistency/21.json",
+        "/ct/proof/consistency/22.json",
+        "/ct/proof/latest/2027-05.json"
+      ]
+    },
+    {
+      "case": "after June's late signing: a reader served the earlier month-end/24 reaches the newest pair by June's latest file as last published, which the render no longer gives",
+      "after": "c19",
+      "from": 24,
+      "served": {
+        "/ct/proof/month-end/24.json": [
+          "c16",
+          "c18"
+        ]
+      },
+      "files": [
+        "/ct/proof/month-end/24.json",
+        "/ct/proof/latest/2027-06.json"
+      ]
+    },
+    {
+      "case": "after June's late signing: month-end/26 leads to the newest pair",
+      "after": "c19",
+      "from": 26,
+      "files": [
+        "/ct/proof/month-end/26.json"
+      ]
+    },
+    {
+      "case": "while March ends at the newest size: month-end/13 leads to the newest pair, and March has no latest file",
+      "after": "c09",
+      "from": 13,
+      "files": [
+        "/ct/proof/month-end/13.json"
+      ]
+    },
+    {
+      "case": "while January ends at the newest size: month-end/2 leads to the newest pair",
+      "after": "c04",
+      "from": 2,
+      "files": [
+        "/ct/proof/month-end/2.json"
+      ]
+    },
+    {
+      "case": "a reader whose /ct/checkpoint-latest.json is the one before the last, of 29, the edge's two caches being apart: June's latest file leads past it, so the walk goes on by consistency/27",
+      "after": "c22",
+      "from": 26,
+      "newest": 29,
+      "files": [
+        "/ct/proof/month-end/26.json",
+        "/ct/proof/consistency/27.json"
+      ]
+    },
+    {
+      "case": "a reader whose /ct/checkpoint-latest.json is two signings old, of 25: month-end/24 leads to June's end, past it, so the walk starts by consistency/24",
+      "after": "c20",
+      "from": 24,
+      "newest": 25,
+      "files": [
+        "/ct/proof/consistency/24.json"
+      ]
+    }
+  ]
+}
