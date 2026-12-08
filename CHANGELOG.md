@@ -122,7 +122,7 @@ line, never published — forty-seven schemas in all.
 
 ### Contracts published beyond the initially-scoped ten
 
-Seven schemas were added because another repository's acceptance test names a schema
+Nine schemas were added because another repository's acceptance test names a schema
 published *here* and would otherwise have nothing to validate against:
 
 | Schema | Needed by |
@@ -1162,6 +1162,15 @@ creating one.
   member: coverage is still read from the terms and their dates alone. Every record that validated still validates.
   Nothing has been published against this file (policy 5), so the minor moves in place.
 
+### 1.3.1 — unreleased (2026-12-08; att-1's optional statements left the card, PS-3045; PS-3772) — wording only
+
+- A patch under policy 3, the same wording move as `covered-organisations.v1` 1.1.1. `name`'s description cited
+  "att-1 step 7": since PS-3045 the acceptance att-1 carries no optional statement 7, and asking to be listed is its
+  organisation's listing setting, recorded on its own. The description now reads "its organisation's listing setting,
+  or a later recorded request; ops decision D44 item 5". Opt-in is unchanged: `name` is present only when the payer
+  asked to be listed.
+- No member, type, constraint, example or count changes; `x-psn` moved only its version.
+
 ## covered-organisations.v1.json
 
 ### 1.0.0 — unreleased (2026-09-15; ops decision D44)
@@ -1231,6 +1240,15 @@ value inside `v1` is not additive (versioning policy 1).*
 - The example follows the rule: the sample plane's one registrant is in no count, so it carries
   six entitlement records, one of them without a term; its five lines and its `companiesCovered`
   of 7 are unchanged. The website's sample builder follows the same rule in its own change.
+
+### 1.1.1 — unreleased (2026-12-08; att-1's optional statements left the card, PS-3045; PS-3772) — wording only
+
+- A patch under policy 3. `listed`'s description cited "att-1 step 7" (set by 1.0.1, when the acceptance was renamed):
+  since PS-3045 the acceptance att-1 carries no optional statement 7 — asking to be listed is its organisation's
+  listing setting, recorded on its own — so the description now reads "its organisation's listing setting, or a later
+  recorded request". What the member means does not move: `listed` is true only when the payer asked, and is never a
+  default (WEB-130).
+- No member, type, constraint, example or count changes; `x-psn` moved only its version.
 
 ## purpose-licenses.v1.json
 
@@ -1950,12 +1968,12 @@ value inside `v1` is not additive (versioning policy 1).*
   that is not a published kit byte for byte, because no published kit carries the variant.
 - `check:kits` holds the sample to kit-1 outside its variant, to its SAMPLE note and to the
   document rules, and proves the variant's shape both ways over it: 2 admissions (a contributor
-  share template, a sponsor variant beside the contributor's) and 18 refusals, each by the member
+  share template, a sponsor variant beside the contributor's) and 19 refusals, each by the member
   and the keyword it is about (a face missing a word, with a word of its own, with an empty word,
   with a stray placeholder, with a money line lacking `{amount}`; a contributor variant without a
-  face, for another class too, with a badge, with a line outside the closed set or without the
-  sentence; a face on each of the other three variants; `{login}` or `{projects}` in a supporter
-  line or template, a status-only line or a sponsor line).
+  face, for another class too, with a badge, with no prohibition, with a line outside the closed
+  set or without the sentence; a face on each of the other three variants; `{login}` or
+  `{projects}` in a supporter line or template, a status-only line or a sponsor line).
 
 ### 1.3.0 — unreleased (2026-10-23; ops decision D181) — pre-release
 

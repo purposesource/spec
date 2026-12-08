@@ -6,11 +6,13 @@
  * goes. They therefore have exactly one publication — `examples/category-menu.v1.example.json`
  * — and everything else that names a category carries a COPY of the slug set:
  *
- *   · `schemas/category-menu.v1.json`      `$defs.slug`, `$defs.categoryId`
- *   · `schemas/registry-v0-record.v1.json` `$defs.categorySlug`
- *   · `schemas/repo-record.v1.json`       `$defs.categorySlug`
- *   · `schemas/designations-summary.v1.json` `$defs.categorySlug`
- *   · the curated registry repository       a byte-identical vendored copy of the menu
+ *   · `schemas/category-menu.v1.json`         `$defs.slug`, `$defs.categoryId`
+ *   · `schemas/registry-v0-record.v1.json`    `$defs.categorySlug`
+ *   · `schemas/repo-record.v1.json`           `$defs.categorySlug`
+ *   · `schemas/designations-summary.v1.json`  `$defs.categorySlug`
+ *   · `schemas/recipient-list.v1.json`        `$defs.categorySlug`
+ *   · `schemas/allocation-key.v1.json`        `$defs.categoryId`
+ *   · the curated registry repository         a byte-identical vendored copy of the menu
  *
  * The copies exist because `check-schemas.mjs` forbids an external `$ref`: a published
  * schema must validate on its own download, so a shared enum cannot be referenced across
