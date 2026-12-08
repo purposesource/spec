@@ -356,6 +356,14 @@ The entry as first recorded, kept as history:
   "steward-default allocation" and "the steward default": D117 retires the word. No property, type,
   enum or meaning changes.
 
+### 1.1.2 — unreleased (2026-12-08; ops decisions D100 and D261)
+
+- Wording only. `license.id`'s description stops calling the registered identifier string
+  pending and names the decided names: the identifier is `PurposeSource-1.0`, full name
+  Purpose Source License 1.0 (ops decision D100); the `LicenseRef-PurposeSource-1.0` form
+  belongs only to a file's machine-read `SPDX-License-Identifier:` line until SPDX lists
+  the licence (ops decision D261). No property, type, enum or meaning changes.
+
 ## registry-v0-record.v1.json
 
 ### 1.0.0 — unreleased
