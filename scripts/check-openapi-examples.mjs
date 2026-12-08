@@ -48,8 +48,9 @@
  * skip. CSV examples are read under `paths`, from a media type's `examples` (a singular `example` is not read).
  * Each rule is held to planted cases in a pair of this script's own, never in the description's examples, so an
  * example of any shape is judged by the rules alone: texts the rules must flag (a deleted column must be named),
- * texts they must pass (two rows, a credit-month month, a row in the ledger's own currency), and pairings they must
- * refuse.
+ * texts they must pass (two rows, a credit-month month, a month naming no poolBasis, a row in the ledger's own
+ * currency, a note across two lines), pairings they must refuse, and pairs they must prove by name with the twin
+ * rules.
  *
  * Run: node scripts/check-openapi-examples.mjs
  */
@@ -336,9 +337,10 @@ if (twins.pairs.length === 0) problems.push('no CSV example was held to its JSON
 /*
  * The twin rules, held to planted cases: each refusal must be flagged and each admission must pass, so no rule can pass
  * by being unable to fail, nor refuse a correct shape. They are planted in a pair of this script's own, never in the API
- * description's examples, so an example of any shape (more rows, a credit-month month, a row in the ledger's own
- * currency, another name) is judged by the rules alone. The pair: one intake row of a settlement-month month, with a
- * converted amount and a scope, and the text the producers write from it. Returns the number of cases.
+ * description's examples, so an example of any shape (more rows, a credit-month month, a month naming no poolBasis, a
+ * row in the ledger's own currency, a note across two lines, another name) is judged by the rules alone. The pair: one
+ * intake row of a settlement-month month, with a converted amount and a scope, and the text the producers write from
+ * it. Returns the number of cases.
  */
 function plantTwinRules() {
   const PLANT_RULE = TWIN_RULES['../schemas/ledger-export.v1.json'];
@@ -381,7 +383,8 @@ function plantTwinRules() {
 
   const text = twinOf(PLANT);
   const header = PLANT_RULE.header(PLANT);
-  const line = header.map((column) => cellText(PLANT_ROW[column]));
+  const rowLine = (row) => header.map((column) => cellText(row[column]));
+  const line = rowLine(PLANT_ROW);
   const [headerLine, firstLine] = text.split('\n');
   const csvOf = (records) => `${records.map((record) => record.map(csvField).join(',')).join('\n')}\n`;
   const without = (column) => {
@@ -397,6 +400,17 @@ function plantTwinRules() {
   const noSource = strip(['fxSource']);
   const noDay = strip(['fxDate']);
   const noCurrency = strip(['srcCurrency']);
+  const twoRows = edited((document) => {
+    document.rows.push({
+      ...structuredClone(PLANT_ROW),
+      ledId: 'led_01jm3b7h4rs8w2ce0x5a9y1d3h',
+      seq: 2,
+      prevHash: PLANT_ROW.rowHash,
+      rowHash: '9e2f6a0d3c5b8e1f4a7d0c3b6e9f2a5d'.repeat(2),
+    });
+  });
+  const secondLine = rowLine(twoRows.rows[1]);
+  const secondRowCell = csvOf([header, line, secondLine.map((value, k) => (k === header.indexOf('amountMinor') ? '36001' : value))]);
 
   const mustFlag = [
     // [what, text, document, a word the problems must name]
@@ -406,6 +420,7 @@ function plantTwinRules() {
     ['two columns swapped', swapped('fxSource', 'fxDate'), PLANT, 'order'],
     ['the JSON row\'s members alone as the header', twinText(Object.keys(PLANT_ROW), PLANT.rows), PLANT, '`ppSnapshotId`'],
     ['a cell that is not its JSON value', cell('amountMinor', '36001'), PLANT, '`amountMinor`'],
+    ['a second-row cell that is not its JSON value', secondRowCell, twoRows, '`amountMinor`'],
     ['a cell left empty', cell('fxSource', ''), PLANT, '`fxSource`'],
     ['a cell filled where the row has no member', cell('note', 'x'), PLANT, '`note`'],
     ['the scope in another key order', cell('scope', JSON.stringify({ repos: PLANT_ROW.scope.repos, kind: PLANT_ROW.scope.kind })), PLANT, '`scope`'],
@@ -430,35 +445,34 @@ function plantTwinRules() {
   }
 
   // The other way round: what the producers write passes, whatever the document's shape.
-  const twoRows = edited((document) => {
-    document.rows.push({
-      ...structuredClone(PLANT_ROW),
-      ledId: 'led_01jm3b7h4rs8w2ce0x5a9y1d3h',
-      seq: 2,
-      prevHash: PLANT_ROW.rowHash,
-      rowHash: '9e2f6a0d3c5b8e1f4a7d0c3b6e9f2a5d'.repeat(2),
-    });
-  });
   const creditMonth = edited((document) => { document.poolBasis = 'credit-month'; });
   const ownCurrency = strip(['srcAmountMinor', 'srcCurrency', 'fxRate', 'fxSource', 'fxDate']);
   const scopeReordered = rowEdited((row) => { row.scope = Object.fromEntries(Object.entries(row.scope).reverse()); });
+  const noBasis = edited((document) => { delete document.poolBasis; });
+  const noteTwoLines = rowEdited((row) => { row.note = 'two\nlines'; });
   const mustPass = [
     ['the text the producers write from the planted document', text, PLANT],
     ['that text beside a JSON twin whose scope lists its keys in another order (the cell is its RFC 8785 text)', text, scopeReordered],
     ['two rows as two lines', twinOf(twoRows), twoRows],
     ['a credit-month month with its five columns', twinOf(creditMonth), creditMonth],
+    ['a month that names no poolBasis: the header without the five credit-month columns', text, noBasis],
     ['a row in the ledger\'s own currency: no source amount, currency, rate, source or day', twinOf(ownCurrency), ownCurrency],
+    ['a note holding a line feed, quoted as RFC 4180 writes it', twinOf(noteTwoLines), noteTwoLines],
   ];
   for (const [what, passingText, passingDocument] of mustPass) {
     const found = twinProblems(passingText, passingDocument, PLANT_RULE, 'planted');
     if (found.length !== 0) problems.push(`the twin rules flag ${what}: ${found.join(' | ')}`);
   }
 
-  // The pairing, held to a description of this script's own: its CSV example is paired with the JSON example of its
-  // name, not with the first one listed, and each broken pairing is refused.
+  // The pairing, held to a description of this script's own: every CSV example is read, and each is paired with the
+  // JSON example of its name — proved, not counted: the two pairs are run through the twin rules, and the two documents
+  // are of different shapes (35 and 40 columns), so a pairing by the first name listed or by position is flagged. The
+  // routes answer 206, so the twin is looked up at the CSV example's own status, not at a fixed one; and each broken
+  // pairing is refused.
   const PLANT_JSON = '/planted/{month}.json';
   const PLANT_CSV = '/planted/{month}.csv';
-  const answering = (mediaType, media) => ({ get: { responses: { 200: { content: { [mediaType]: media } } } } });
+  const PLANT_STATUS = 206;
+  const answering = (mediaType, media) => ({ get: { responses: { [PLANT_STATUS]: { content: { [mediaType]: media } } } } });
   const pairingOf = (edit) => {
     const description = {
       paths: {
@@ -466,16 +480,25 @@ function plantTwinRules() {
           schema: { $ref: '../schemas/ledger-export.v1.json' },
           examples: { another: { value: structuredClone(creditMonth) }, planted: { value: structuredClone(PLANT) } },
         }),
-        [PLANT_CSV]: answering('text/csv', { schema: { type: 'string' }, examples: { planted: { value: text } } }),
+        [PLANT_CSV]: answering('text/csv', {
+          schema: { type: 'string' },
+          examples: { planted: { value: text }, another: { value: twinOf(creditMonth) } },
+        }),
       },
     };
     edit(description);
     return csvTwinPairs(description);
   };
-  const jsonTwin = (description) => description.paths[PLANT_JSON].get.responses[200].content['application/json'];
+  const jsonTwin = (description) => description.paths[PLANT_JSON].get.responses[PLANT_STATUS].content['application/json'];
   const paired = pairingOf(() => {});
-  if (paired.found.length !== 0 || paired.pairs.length !== 1) {
-    problems.push(`the pairing does not pair a CSV example with the JSON example of its name: ${paired.found.join(' | ') || `${paired.pairs.length} pair(s)`}`);
+  if (paired.found.length !== 0 || paired.pairs.length !== 2) {
+    problems.push(`the pairing does not read every CSV example of the planted description: ${paired.found.join(' | ') || `${paired.pairs.length} pair(s), where it has 2`}`);
+  }
+  for (const pair of paired.pairs) {
+    const found = twinProblems(pair.text, pair.document, pair.rule, 'planted');
+    if (found.length !== 0) {
+      problems.push(`the pairing does not pair a CSV example with the JSON example of its name (${pair.where}): ${found.join(' | ')}`);
+    }
   }
   const pairing = [
     // [what, edit, a word the problems must name]
@@ -490,7 +513,7 @@ function plantTwinRules() {
       problems.push(`the pairing refuses ${what} without naming ${word}: ${found.join(' | ')}`);
     }
   }
-  return mustFlag.length + mustPass.length + 1 + pairing.length;
+  return mustFlag.length + mustPass.length + 1 + paired.pairs.length + pairing.length;
 }
 const plantedCases = plantTwinRules();
 

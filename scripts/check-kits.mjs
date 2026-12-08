@@ -48,11 +48,11 @@
  *      the contributor's. A face missing one of the renderer's words, with a word of its own, an
  *      empty word, a placeholder its word is not filled with, a money line without its figure or a
  *      share line without its share is refused; so are a contributor variant without a face, without
- *      its volunteer words, for another class too or with a badge, a volunteer word set without a
- *      share line, with a member of its own, without its base line or with a line that does not end
- *      with the verification sentence, a face or a volunteer word set on any other variant, and
- *      `{login}` or `{projects}` in another variant's lines or templates. Each refusal must come from
- *      the member it is about: a document refused for some other reason proves nothing.
+ *      its volunteer words, for another class too, with a badge or with no prohibition, a volunteer
+ *      word set without a share line, with a member of its own, without its base line or with a line
+ *      that does not end with the verification sentence, a face or a volunteer word set on any other
+ *      variant, and `{login}` or `{projects}` in another variant's lines or templates. Each refusal
+ *      must come from the member it is about: a document refused for some other reason proves nothing.
  *
  * The document rules (2 to 6) are proved able to fail: the self-test at the end runs each of them
  * against a document that breaks it, so a rule that stopped matching cannot sit here looking green.
