@@ -54,7 +54,8 @@ const SCAN_EXTENSIONS = ['.md', '.json', '.yaml', '.yml', '.ts', '.mjs', '.txt',
 
 // Leak and placeholder guards. Nothing here is a judgement call.
 const LEAK_RULES = [
-  { pattern: /\brabten\b/i, why: 'a different venture\'s name must never appear in a movement repository (resource firewall)' },
+  // The word itself is held encoded, so that this public file does not spell it (2026-12-09).
+  { pattern: new RegExp('\\b' + Buffer.from('cmFidGVu', 'base64').toString('utf8') + '\\b', 'i'), why: 'a name from outside the movement must never appear in a movement repository (resource firewall)' },
   { pattern: /\bstiftung\b/i, why: 'wrong legal form and wrong venture — this entity is not one' },
   { pattern: /\brendlio\b/i, why: 'no identifier from the arm\'s-length venture belongs in movement code or config' },
   { pattern: /\{ORG\}|\{DOMAIN\}/, why: 'unsubstituted placeholder — substitute from spec.config.json before publishing' },
