@@ -439,6 +439,16 @@ remembering the same rule.
   and its validator refuses one login under two `owner_node_id` values, one `owner_node_id`
   under two logins, and an owner whose records disagree about having one.
 
+### 1.2.1 — unreleased (2026-12-09; ops decisions D100 and D261)
+
+- Wording only, and a patch under versioning policy §3 — nothing this file validates
+  changes. `license.id`'s description stops calling the canonical token string pending and
+  names the decided names: the identifier is `PurposeSource-1.0`, full name Purpose Source
+  License 1.0 (ops decision D100); the `LicenseRef-PurposeSource-1.0` form belongs only to a
+  file's machine-read `SPDX-License-Identifier:` line until SPDX lists the licence (ops
+  decision D261). The `pattern` keeps its bytes, and so does the cross-check with `version`.
+- The curated registry repository re-vendors this file byte for byte in the same change set.
+
 ## registry-index.v1.json
 
 ### 1.0.0 — unreleased

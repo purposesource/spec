@@ -391,14 +391,17 @@ what has been answered. The load-bearing open ones:
 2. **The manifest's `display` section** — published here as explicitly cosmetic, but the
    registry chapter's permitted-key list does not yet include it.
 3. **Organisation and domain names** — everything derives from `spec.config.json` and is
-   subject to final clearance. *(Corrected 2026-09-08: the two names themselves are no
-   longer pending — the GitHub organisation `purposesource` exists and
-   `purposesource.org` is registered, and `spec.config.json` already carries both.
+   subject to final clearance. *(Corrected 2026-09-08 and 2026-12-09: the names themselves
+   are no longer pending — the GitHub organisation `purposesource` exists and
+   `purposesource.org` is registered, and `spec.config.json` already carries both — and
+   neither is the licence identifier: it is `PurposeSource-1.0`, full name Purpose Source
+   License 1.0 (ops decision D100), and the `LicenseRef-PurposeSource-1.0` form belongs
+   only to a file's machine-read `SPDX-License-Identifier:` line until SPDX lists the
+   licence (ops decision D261); `licenseTokenId` here carries the decided identifier.
    What is still undecided is the steward organisation's legal name, which this
-   repository never prints — see [`NOTICE`](NOTICE) — and the final licence identifier
-   (URS §21 OPEN-20), whose working form is `PurposeSource-1.0`. The single
-   substitution point is unchanged, and so is the property that makes it worth having:
-   settling either one is one edit plus a test run.)*
+   repository never prints — see [`NOTICE`](NOTICE). The single substitution point is
+   unchanged, and so is the property that makes it worth having: settling the remaining
+   name is one edit plus a test run.)*
 4. **Package publication** — the npm package is marked private; whether the contract set
    is also published to a registry is undecided.
 
