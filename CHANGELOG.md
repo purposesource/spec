@@ -2366,6 +2366,30 @@ value inside `v1` is not additive (versioning policy 1).*
 - Nothing is published under the two paths yet: the platform's `jobs.index-build` renders them from the first month a signed
   checkpoint that carries the tree closes, on dev first, and the edge routes them (`edge-public.v1` 1.30.0).
 
+### 1.2.0 — unreleased (2026-12-11; the walk's one start rule: a closed month's end one file from the newest checkpoint; PS-3927 §3 item 3, answered 2026-12-08; PS-4120)
+
+- The reader's walk takes ONE rule from every pair held, the start included: `latest/{YYYY-MM}`, the month of the pair's
+  signed `asOf` (the start's from the checkpoint the reader verified, later pairs' from the `second` just verified), where it
+  leads on — it starts at the pair held and its `second` signs no tree larger than the newest checkpoint held — else
+  `month-end/{treeSize}` under the same rule, else `consistency/{treeSize}`. The start was `month-end/{S}`, else
+  `consistency/{S}`: a reader holding the LAST closed month's end, whose `month-end/` file does not exist until the next
+  month closes, walked the open month's consistency files, up to 744 at a month's end at the hourly maximum. Under the one
+  rule that reader takes the month's `latest/` file alone. No walk is longer: over the vectors, from every committed size
+  after every signing (217 walks), the files taken fall from 370 to 316 and the longest walk from 4 files to 3.
+- Nothing the producer writes changes: no file, no path, no byte. The rule is the reader's — the walk paragraph here,
+  `walkToNewest` (whose `held` now carries the signed `asOf` of the checkpoint the reader verified; without it the start has
+  no `latest/` name and begins at `month-end/{S}`), the vectors' walks and the two routes' descriptions (`edge-public.v1`
+  1.30.1). A minor step, as 1.1.0 was: the walk is the contract's normative reader behaviour, not a wording fix, and no
+  member of the document moves.
+- Vectors: the walks gain the starts the rule turns on — at the last closed month's end (its month's `latest/` file alone,
+  where the walk before took the open month's consistency files); at a quiet month's end two `latest/` names share, held by
+  the quiet month's own checkpoint (a walk's `held` names a signed checkpoint of the same size the reader verified); and at
+  a size whose `latest/` file leads past the newest checkpoint held, where the walk falls to `month-end/{treeSize}`
+  (May's file leads to 30, past the 27 held, and `month-end/23` leads exactly there; the fall to `consistency/` was already
+  held by the walk whose newest is two signings old). `check:ct-proof` runs every walk with the pair held carrying the
+  signed `asOf` of the checkpoint the proofs name for its size, or of the walk's own `held`, and holds a closed month's end
+  below the newest size to one file.
+
 ## jwks.v1.json
 
 ### 1.0.0 — unreleased (2026-10-22; FS-08 §11 and its dated note of 2026-09-26; the go-live backlog's GLB:1067, PS-2080)
@@ -7271,6 +7295,17 @@ which kind of change each entry was.
 - `coverage/waiver-certificate-vectors.json` names this version, as `check:certificate-vectors` requires of it. No vector,
   certificate or key set moved; the website's generator (`scripts/waiver-certificate-vectors.mjs`) names the same version in the
   website's change beside this one, so it writes these bytes again, byte for byte.
+
+### 1.30.1 — unreleased (2026-12-11; wording only; `ct-proof.v1` 1.2.0; PS-4120)
+
+- The two month-file descriptions state the walk's start as `ct-proof.v1` 1.2.0's one rule: from every pair held, the start
+  included, the month's `latest/` file where it leads on, else `month-end/{treeSize}`, else `consistency/{treeSize}`. A
+  reader who holds a closed month's end — the last included — takes its month's `latest/` file alone;
+  `getCtMonthEndProof` stays two files at most from any other size older than the open month. No route, parameter, response
+  or component moves.
+- `coverage/waiver-certificate-vectors.json` names this version, as `check:certificate-vectors` requires of it. No vector,
+  certificate or key set moved; the website's generator (`scripts/waiver-certificate-vectors.mjs`) names the same version in
+  the website's change beside this one, so it writes these bytes again, byte for byte.
 
 ## coverage/cov-v1.ts
 

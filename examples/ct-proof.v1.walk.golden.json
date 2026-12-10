@@ -1,5 +1,5 @@
 {
-  "about": "The vectors of ct-proof.v1 1.1.0's month files and the reader's walk (scripts/lib/merkle.mjs walkToNewest), which both implementations run. A modelled log of 30 entries and 22 checkpoints over six closed months and part of a seventh, hourly runs as ct-publish makes them, carrying the cases these rules turn on: a month's last checkpoint signed after the next month's first, a month's first signed after later ones of its month, one signed two days late, a month's last signed a day late, a quiet month that ends above the month before, a quiet month that ends at the size the month before ends at, and a late signing that makes a month's end the newest size. `log` is the entries exactly as a segment publishes them. `checkpoints` is the signed checkpoints in publication order (asOf), each with its token: its payload is the ct-checkpoint.v1 1.1.0 body over the log, its headSegmentSha256 stands for the segment's hash, and its signature is a placeholder, as every example token in this repository is. `signings` replays them in signing order: after each, the closed months' ends, the newest committed size, every file of the three consistency families whose pair is new or changed (`written`, path to the ids of its first and second checkpoints), and every path the previous render gave and this one does not (`unrendered`; a published file is never removed, so it stays as last written). `walks` gives the files the walk takes from a size held to the newest pair over the files published after a signing (`after`), every committed size after the last, with `served` the earlier version of a file the edge may still serve, and with `newest` an older newest checkpoint the reader holds, by its size, which the edge's two five-minute caches allow for a while after a signing.",
+  "about": "The vectors of ct-proof.v1's month files (1.1.0) and the reader's walk (1.2.0: from every pair held, the start included, latest/ for the month of the pair's signed asOf where it leads on, else month-end/, else consistency/) - scripts/lib/merkle.mjs walkToNewest - which both implementations run. A modelled log of 30 entries and 22 checkpoints over six closed months and part of a seventh, hourly runs as ct-publish makes them, carrying the cases these rules turn on: a month's last checkpoint signed after the next month's first, a month's first signed after later ones of its month, one signed two days late, a month's last signed a day late, a quiet month that ends above the month before, a quiet month that ends at the size the month before ends at, and a late signing that makes a month's end the newest size. `log` is the entries exactly as a segment publishes them. `checkpoints` is the signed checkpoints in publication order (asOf), each with its token: its payload is the ct-checkpoint.v1 1.1.0 body over the log, its headSegmentSha256 stands for the segment's hash, and its signature is a placeholder, as every example token in this repository is. `signings` replays them in signing order: after each, the closed months' ends, the newest committed size, every file of the three consistency families whose pair is new or changed (`written`, path to the ids of its first and second checkpoints), and every path the previous render gave and this one does not (`unrendered`; a published file is never removed, so it stays as last written). `walks` gives the files the walk takes from a size held to the newest pair over the files published after a signing (`after`), every committed size after the last, the checkpoint held being the one the proofs name for the size, or `held` another checkpoint of the same size the reader verified; with `served` the earlier version of a file the edge may still serve, and with `newest` an older newest checkpoint the reader holds, by its size, which the edge's two five-minute caches allow for a while after a signing.",
   "log": [
     {
       "h": "69913a97e9f931ceb9b11fdfba1532fa43a6f7064b95cb398c64e422a5dc96e8",
@@ -1120,8 +1120,7 @@
       "after": "c22",
       "from": 7,
       "files": [
-        "/ct/proof/month-end/7.json",
-        "/ct/proof/latest/2027-02.json"
+        "/ct/proof/latest/2027-01.json"
       ]
     },
     {
@@ -1144,16 +1143,14 @@
       "after": "c22",
       "from": 13,
       "files": [
-        "/ct/proof/month-end/13.json",
-        "/ct/proof/latest/2027-03.json"
+        "/ct/proof/latest/2027-02.json"
       ]
     },
     {
       "after": "c22",
       "from": 15,
       "files": [
-        "/ct/proof/month-end/15.json",
-        "/ct/proof/latest/2027-05.json"
+        "/ct/proof/latest/2027-03.json"
       ]
     },
     {
@@ -1200,8 +1197,7 @@
       "after": "c22",
       "from": 23,
       "files": [
-        "/ct/proof/month-end/23.json",
-        "/ct/proof/latest/2027-06.json"
+        "/ct/proof/latest/2027-05.json"
       ]
     },
     {
@@ -1229,11 +1225,11 @@
       ]
     },
     {
+      "case": "the start at the last closed month's end: the month's latest file starts at the pair held and reaches the newest checkpoint, one file where the open month's consistency files would be one per size",
       "after": "c22",
       "from": 27,
       "files": [
-        "/ct/proof/consistency/27.json",
-        "/ct/proof/consistency/29.json"
+        "/ct/proof/latest/2027-06.json"
       ]
     },
     {
@@ -1249,7 +1245,7 @@
       "files": []
     },
     {
-      "case": "February's late signing replaced month-end/9; a reader still served the earlier file goes on by consistency/12",
+      "case": "February's late signing replaced month-end/9; a reader still served the earlier file goes on by month-end/12",
       "after": "c22",
       "from": 9,
       "served": {
@@ -1260,12 +1256,12 @@
       },
       "files": [
         "/ct/proof/month-end/9.json",
-        "/ct/proof/consistency/12.json",
+        "/ct/proof/month-end/12.json",
         "/ct/proof/latest/2027-02.json"
       ]
     },
     {
-      "case": "May's late signing replaced month-end/17; a reader still served the earlier file goes on by consistency/21 and consistency/22",
+      "case": "May's late signing replaced month-end/17; a reader still served the earlier file goes on by month-end/21",
       "after": "c22",
       "from": 17,
       "served": {
@@ -1276,8 +1272,7 @@
       },
       "files": [
         "/ct/proof/month-end/17.json",
-        "/ct/proof/consistency/21.json",
-        "/ct/proof/consistency/22.json",
+        "/ct/proof/month-end/21.json",
         "/ct/proof/latest/2027-05.json"
       ]
     },
@@ -1297,19 +1292,19 @@
       ]
     },
     {
-      "case": "after June's late signing: month-end/26 leads to the newest pair",
+      "case": "after June's late signing: June's latest file as last published starts at the pair held and leads to the newest pair, though the render no longer gives it",
       "after": "c19",
       "from": 26,
       "files": [
-        "/ct/proof/month-end/26.json"
+        "/ct/proof/latest/2027-06.json"
       ]
     },
     {
-      "case": "while March ends at the newest size: month-end/13 leads to the newest pair, and March has no latest file",
+      "case": "while March ends at the newest size March has no latest file, and a reader at February's end takes February's, which leads to the newest pair",
       "after": "c09",
       "from": 13,
       "files": [
-        "/ct/proof/month-end/13.json"
+        "/ct/proof/latest/2027-02.json"
       ]
     },
     {
@@ -1337,6 +1332,24 @@
       "newest": 25,
       "files": [
         "/ct/proof/consistency/24.json"
+      ]
+    },
+    {
+      "case": "a quiet month's end two latest/ names share: the checkpoint held was signed in April, which ends at the size March ends at, and the month of its asOf names April's latest file, the same pair at its own name",
+      "after": "c22",
+      "from": 15,
+      "held": "c09",
+      "files": [
+        "/ct/proof/latest/2027-04.json"
+      ]
+    },
+    {
+      "case": "a size whose latest/ file leads past the newest held: May's latest file leads to 30, past the 27 held, and the walk falls to month-end/23, which leads exactly there",
+      "after": "c22",
+      "from": 23,
+      "newest": 27,
+      "files": [
+        "/ct/proof/month-end/23.json"
       ]
     }
   ]

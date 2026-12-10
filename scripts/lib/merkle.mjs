@@ -16,9 +16,10 @@
  * may copy: it has no dependency beyond node:crypto, and it builds each tree from its leaves on every call, so it is
  * meant for vectors and documents, not for a log of thousands of entries.
  *
- * `walkToNewest`, at the end, is the reader's walk over the published consistency files (`ct-proof.v1` 1.1.0): from a
- * tree size the reader holds to the newest checkpoint, by the month-end files where they lead and one file at a time
- * where they do not.
+ * `walkToNewest`, at the end, is the reader's walk over the published consistency files (`ct-proof.v1` 1.2.0): from the
+ * pair the reader holds to the newest checkpoint, by the month files where they lead — `latest/` for the month of each
+ * pair's signed `asOf`, the start included, else `month-end/` for the size — and one consistency file at a time where
+ * they do not.
  */
 import { createHash } from 'node:crypto';
 
@@ -188,33 +189,37 @@ const monthOf = (asOf) => {
 };
 
 /**
- * THE READER'S WALK (`ct-proof.v1` 1.1.0) from the tree size a reader holds to the newest checkpoint it holds, over the
+ * THE READER'S WALK (`ct-proof.v1` 1.2.0) from the pair a reader holds to the newest checkpoint it holds, over the
  * published consistency files, each held as a consistency proof:
  *
- *   1. Start with `/ct/proof/month-end/{S}.json` where it leads on (below), else `/ct/proof/consistency/{S}.json`, S being
- *      the size held.
+ *   1. From every pair held, the start included, take `/ct/proof/latest/{YYYY-MM}.json`, the month of the pair's signed
+ *      `asOf`, where it leads on (below), else `/ct/proof/month-end/{S}.json` where it leads on, else
+ *      `/ct/proof/consistency/{S}.json`, S being the tree size of the pair. At the start the `asOf` is the one the
+ *      reader's own verified checkpoint signs; after each file it is the one the file's `second` signs.
  *   2. Hold each file: both tokens verify, the SIGNED pair (`treeSize`, `rootHash`) of `first` is the pair held (the pair,
  *      never the token, which may be another checkpoint's of the same size), the tree of `second` is larger, and the path
  *      proves the second signed root extends the first (`verifyConsistency`).
- *   3. From each `second`: stop where its pair is the newest checkpoint's. Otherwise take `/ct/proof/latest/{YYYY-MM}.json`,
- *      the month of the signed `asOf` of `second`, where it leads on, else `/ct/proof/consistency/{treeSize}.json` of the
- *      pair just reached.
+ *   3. Stop where the pair reached is the newest checkpoint's.
  *
- * A month file LEADS ON where it is published, its `first` signs the pair just reached, and its `second` signs no tree larger
+ * A month file LEADS ON where it is published, its `first` signs the pair held, and its `second` signs no tree larger
  * than the newest checkpoint held. Two things make one that does not. A `month-end/` file replaced by a late signing, which the
  * edge may still serve for a day, leads to a size that is no longer its month's end, so the file after it starts elsewhere.
  * And the edge holds `/ct/checkpoint-latest.json` and each `latest/` file five minutes, in caches filled apart, so for a while
  * after a checkpoint is signed a `latest/` file, or a `month-end/` file at a month's close, can lead past the newest checkpoint
- * a reader read a moment earlier. Either way the walk goes on by the consistency file, which leads to the next committed size
- * and so never past the newest checkpoint held: a file that still leads past it is refused, for the log and that checkpoint
- * then disagree.
+ * a reader read a moment earlier. Either way the walk goes on by the next name of the rule, the consistency file last, which
+ * leads to the next committed size and so never past the newest checkpoint held: a file that still leads past it is refused,
+ * for the log and that checkpoint then disagree.
  *
  * Every file it takes makes the tree larger, so the walk ends; verified files compose, so whichever it took, together they
- * prove the newest tree extends the tree of S. Which checkpoints are a month's end is the producer's choice and nothing the
- * walk trusts: a wrong choice can make the walk longer, never make it pass a file the verifier refuses.
+ * prove the newest tree extends the tree of S. It is never longer than a walk without the `latest/` and `month-end/` names,
+ * and a reader who holds a closed month's end takes that month's `latest/` file alone. Which checkpoints are a month's end is
+ * the producer's choice and nothing the walk trusts: a wrong choice can make the walk longer, never make it pass a file the
+ * verifier refuses.
  *
  * @param {object} reader
- * @param {{treeSize: number, rootHash: string}} reader.held   the pair the reader holds, from a checkpoint it verified
+ * @param {{treeSize: number, rootHash: string, asOf?: string}} reader.held the pair the reader holds, from a checkpoint it
+ *   verified, with that checkpoint's signed `asOf` where the reader kept it: the start's `latest/` file is named by its
+ *   month, and without it the start has no `latest/` name and begins at `month-end/{S}`
  * @param {{treeSize: number, rootHash: string}} reader.newest the pair `/ct/checkpoint-latest.json` signs
  * @param {(path: string) => unknown} reader.get      the document published at a path, or undefined or null where none is,
  *   as a fetch wrapper answers a 404; it may answer a promise
@@ -232,21 +237,25 @@ export async function walkToNewest({ held, newest, get, payloadOf }) {
   if (pair === null || target === null) return refuse('the pair held and the newest pair are each a tree size and a root');
   if (samePair(pair, target)) return { ok: true, files };
 
-  /** Whether a month file leads on from the pair reached: published, starting at it, and to no tree past the newest held. */
+  /** Whether a month file leads on from the pair held: published, starting at it, and to no tree past the newest held. */
   const leadsOn = (candidate) => {
     if (candidate == null) return false;
     const to = pairOf(signed(candidate.second));
     return samePair(pairOf(signed(candidate.first)), pair) && to !== null && to.treeSize <= target.treeSize;
   };
-  /** The next file from the pair reached: the month file at `monthPath` where it leads on, else the consistency file. */
-  const next = async (monthPath) => {
-    const candidate = monthPath === null ? null : await get(monthPath);
-    if (leadsOn(candidate)) return [monthPath, candidate];
+  /** The next file from the pair held: `latest/` for `month` where it leads on, else `month-end/`, else the consistency file. */
+  const next = async (month) => {
+    const monthPaths = month === null ? [] : [`/ct/proof/latest/${month}.json`];
+    monthPaths.push(`/ct/proof/month-end/${pair.treeSize}.json`);
+    for (const monthPath of monthPaths) {
+      const candidate = await get(monthPath);
+      if (leadsOn(candidate)) return [monthPath, candidate];
+    }
     const consistencyPath = `/ct/proof/consistency/${pair.treeSize}.json`;
     return [consistencyPath, await get(consistencyPath)];
   };
 
-  let [path, file] = await next(`/ct/proof/month-end/${pair.treeSize}.json`);
+  let [path, file] = await next(monthOf(held.asOf));
   for (;;) {
     if (file == null) return refuse(`nothing leads on from tree size ${pair.treeSize}: ${path} is not published`);
     files.push(path);
@@ -272,7 +281,6 @@ export async function walkToNewest({ held, newest, get, payloadOf }) {
       );
     }
 
-    const month = monthOf(second.asOf);
-    [path, file] = await next(month === null ? null : `/ct/proof/latest/${month}.json`);
+    [path, file] = await next(monthOf(second.asOf));
   }
 }
