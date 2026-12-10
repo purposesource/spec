@@ -38,12 +38,15 @@
  *      two days late between two others gains its own `month-end/` file and nothing more; a quiet month ends above the month
  *      before, another at its size, with one pair under two names; a month that ends at the newest size has no `latest/` file,
  *      and the one a late signing left published stays, leading to the newest pair. The reference walk (`walkToNewest`) takes
- *      the vectors' files from every committed size, two at most from a size older than the open month but the last month's
- *      end, and goes on from a replaced `month-end/` file the edge may still serve and from a newest checkpoint held that is
- *      older than the files: over every signing, from every size committed then, it reaches the newest checkpoint of one
- *      signing over the files of the next, and a `get` answering null for a file not published is read as one answering
- *      undefined. The controls: a `month-end/` file whose path leads one size past its month's end while it claims the end's
- *      root is refused by the verifier and the walk; one
+ *      the vectors' files from every committed size, each pair held with the signed `asOf` of the checkpoint the proofs name
+ *      for it, or of the walk's own `held`: two files at most from a size older than the open month, and from a closed
+ *      month's end, the last included, that month's `latest/` file alone. It goes on from a replaced `month-end/` file the
+ *      edge may still serve and from a newest checkpoint held that is older than the files, a `latest/` file that then leads
+ *      past the newest held falling to `month-end/{size}`, else `consistency/{size}`: over every signing, from every size
+ *      committed then, it reaches the newest checkpoint of one signing over the files of the next, and a `get` answering
+ *      null for a file not published is read as one answering undefined. The controls, from a reader who kept no `asOf`,
+ *      whose start therefore names no `latest/` file: a `month-end/` file whose path leads one size past its month's end
+ *      while it claims the end's root is refused by the verifier and the walk; one
  *      that leads, truly, to a size that is no month's end only makes the walk longer; and one whose second is its first, the
  *      equal sizes the contract forbids, is refused. The two examples of the month files are the vectors' documents, and the
  *      two routes of `edge-public.v1` carry them.
@@ -470,7 +473,7 @@ function filesFor(signed) {
   for (const [month, end] of ends) {
     if (end < newest.treeSize) files.set(`/ct/proof/latest/${month}.json`, [named.get(end).id, newest.id]);
   }
-  return { files, ends, newest, sizes };
+  return { files, ends, newest, sizes, named };
 }
 
 /** The consistency document a file is, from the ids of its two checkpoints, as the plane writes it. */
@@ -513,7 +516,15 @@ for (const signing of months.signings) {
   expect(byKey(Object.fromEntries(now.ends)) === byKey(signing.monthEnds), `walk vectors: after ${signing.id} the months end at ${byKey(Object.fromEntries(now.ends))}, the vectors say ${byKey(signing.monthEnds)}`);
   expect(now.newest.treeSize === signing.newest, `walk vectors: after ${signing.id} the newest size is ${now.newest.treeSize}, the vectors say ${signing.newest}`);
   for (const [path, pair] of Object.entries(written)) published.set(path, pair);
-  after.set(signing.id, { files: new Map(published), rendered: now.files, ends: now.ends, newest: now.newest, sizes: now.sizes });
+  after.set(signing.id, {
+    files: new Map(published),
+    rendered: now.files,
+    ends: now.ends,
+    newest: now.newest,
+    sizes: now.sizes,
+    named: now.named,
+    signed: new Set(signedSoFar.map((checkpoint) => checkpoint.id)),
+  });
   rendered = now.files;
 }
 
@@ -599,9 +610,12 @@ expect(
 );
 expect(signingOf('c21').written['/ct/proof/latest/2027-06.json']?.[0] === 'c19', "walk vectors: June's latest file is not written again from June's end once a larger size is committed");
 
-// 7f. The reader's walk, the reference's, takes the vectors' files; with `newest`, from an older newest checkpoint held.
+// 7f. The reader's walk, the reference's, takes the vectors' files; with `newest`, from an older newest checkpoint held,
+// and with `held`, holding another signed checkpoint of the size, a quiet month's among them.
 const pairOf = (checkpoint) => ({ treeSize: checkpoint.treeSize, rootHash: checkpoint.rootHash });
 const heldAt = (size) => ({ treeSize: size, rootHash: hex(treeHash(monthLeaves.slice(0, size))) });
+/** The pair a reader holds, from a checkpoint it verified, with that checkpoint's signed asOf: the start's latest/ month. */
+const heldBy = (checkpoint) => ({ treeSize: checkpoint.treeSize, rootHash: checkpoint.rootHash, asOf: checkpoint.asOf });
 const servedBy = (files) => (path) => (files.has(path) ? documentOf(files.get(path)) : undefined);
 for (const walk of months.walks) {
   const state = after.get(walk.after);
@@ -609,10 +623,20 @@ for (const walk of months.walks) {
   for (const [path, pair] of Object.entries(walk.served ?? {})) files.set(path, pair);
   const newest = walk.newest === undefined ? pairOf(state.newest) : heldAt(walk.newest);
   expect(walk.newest === undefined || state.sizes.includes(walk.newest), `walk vectors: the newest held from ${walk.from} after ${walk.after}, ${walk.newest}, is no committed size`);
-  const result = await walkToNewest({ held: heldAt(walk.from), newest, get: servedBy(files), payloadOf: signedPayload });
+  const held = walk.held === undefined ? state.named.get(walk.from) : checkpointOf.get(walk.held);
+  expect(
+    held !== undefined && held.treeSize === walk.from && state.signed.has(held.id),
+    `walk vectors: the checkpoint held from ${walk.from} after ${walk.after} is not a signed checkpoint of that size`,
+  );
+  if (held === undefined) continue;
+  const result = await walkToNewest({ held: heldBy(held), newest, get: servedBy(files), payloadOf: signedPayload });
   expect(result.ok && same(result.files, walk.files), `walk vectors: from ${walk.from} after ${walk.after} the walk takes ${JSON.stringify(result)}, the vectors [${walk.files}]`);
 }
 expect(months.walks.some((walk) => walk.newest !== undefined && walk.files.some((path) => path.startsWith('/ct/proof/consistency/'))), 'walk vectors: no walk from an older newest held goes on by a consistency file');
+expect(
+  months.walks.some((walk) => walk.held !== undefined && walk.files.some((path) => path.startsWith('/ct/proof/latest/'))),
+  'walk vectors: no walk holds another signed checkpoint of its size and starts by the month of its asOf',
+);
 
 // The edge holds /ct/checkpoint-latest.json and each latest/ file five minutes, in caches filled apart, so a reader can hold the
 // newest checkpoint of one signing and the files of the next. Over every signing, from every size committed then, the walk over
@@ -623,24 +647,29 @@ for (let at = 1; at < signingIds.length; at += 1) {
   const get = servedBy(after.get(signingIds[at]).files);
   for (const from of reader.sizes) {
     skewed += 1;
-    const result = await walkToNewest({ held: heldAt(from), newest: pairOf(reader.newest), get, payloadOf: signedPayload });
+    const result = await walkToNewest({ held: heldBy(reader.named.get(from)), newest: pairOf(reader.newest), get, payloadOf: signedPayload });
     expect(result.ok, `walk vectors: from ${from}, holding the newest of ${signingIds[at - 1]} over the files of ${signingIds[at]}, the walk refuses: ${result.reason}`);
   }
 }
 // A reader's fetch wrapper may answer null for a file not published, as for a 404: the walk reads it as undefined.
 const nullGet = (path) => (last.files.has(path) ? documentOf(last.files.get(path)) : null);
 for (const from of last.sizes) {
-  const result = await walkToNewest({ held: heldAt(from), newest: pairOf(last.newest), get: nullGet, payloadOf: signedPayload });
+  const result = await walkToNewest({ held: heldBy(last.named.get(from)), newest: pairOf(last.newest), get: nullGet, payloadOf: signedPayload });
   expect(result.ok, `walk vectors: from ${from} after the last signing, with null for a file not published, the walk refuses: ${result.reason}`);
 }
-const finalWalks = months.walks.filter((walk) => walk.after === signingIds.at(-1) && walk.served === undefined && walk.newest === undefined);
+const finalWalks = months.walks.filter((walk) => walk.after === signingIds.at(-1) && walk.served === undefined && walk.newest === undefined && walk.held === undefined);
 expect(same(finalWalks.map((walk) => walk.from), last.sizes), 'walk vectors: the walks after the last signing do not start at every committed size');
 const lastEnd = Math.max(...last.ends.values());
+const endSizes = new Set(last.ends.values());
 for (const walk of finalWalks) {
-  if (walk.from < lastEnd) expect(walk.files.length <= 2, `walk vectors: from ${walk.from}, older than the open month, the walk takes ${walk.files.length} files`);
+  if (walk.from <= lastEnd) expect(walk.files.length <= 2, `walk vectors: from ${walk.from}, older than the open month, the walk takes ${walk.files.length} files`);
+  if (endSizes.has(walk.from) && walk.from < last.newest.treeSize) {
+    expect(walk.files.length === 1, `walk vectors: from the closed month's end ${walk.from} the walk takes ${walk.files.length} files, not its month's latest file alone`);
+  }
 }
 
-// 7g. The controls, over the files published after the last signing.
+// 7g. The controls, over the files published after the last signing, from a reader who kept no asOf: its start names no
+// latest/ file and begins at month-end/{S}, so each planted month-end file is the first file the walk reads.
 const finalGet = servedBy(last.files);
 const newestPair = pairOf(last.newest);
 const plantedAt = '/ct/proof/month-end/2.json';

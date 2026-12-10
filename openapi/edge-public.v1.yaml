@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: Purpose Source Network — public read API
-  version: 1.30.0
+  version: 1.30.1
   summary: Keyless, unauthenticated read access to every published artifact of the Purpose Source Network.
   description: |
     Every route here is **unauthenticated, keyless and CORS-open for GET**. There is no
@@ -4392,14 +4392,18 @@ paths:
         never to an equal one: from a size inside a closed month to that month's end, and from
         a month's end to the next larger one. From its second checkpoint a reader takes
         `/ct/proof/latest/{month}.json`, the month of that checkpoint's signed `asOf`, to the
-        newest checkpoint: two files from any size older than the open month. Both checkpoints
+        newest checkpoint: two files at most from any size older than the open month, and a
+        reader who holds a closed month's end itself starts at its month's `latest/` file
+        instead, one file (`ct-proof.v1` 1.2.0's one rule, the start included). Both checkpoints
         travel with their compact JWS: verify both signatures and hold the path to the SIGNED
         roots (RFC 9162 §2.1.4.2).
 
         Absent for a size of the open month, and for the end of the last closed month until
-        the next month closes: walk on by `/ct/proof/consistency/{treeSize}.json`, as where this
-        file leads past the newest checkpoint a reader holds, which a month's close can bring
-        about for the five minutes `/ct/checkpoint-latest.json` is cached. Written
+        the next month closes — the walk's rule there takes the month's `latest/` file where
+        one leads on (the last closed month's end takes exactly that), else
+        `/ct/proof/consistency/{treeSize}.json`, as it does where this file is absent or leads
+        past the newest checkpoint a reader holds, which a month's close can bring about for
+        the five minutes `/ct/checkpoint-latest.json` is cached. Written
         once, when the month it leads to closes. A checkpoint signed late can raise a month's
         end or be the earlier checkpoint of a size, and the files it touches are then written
         again; a replaced file still verifies and ends at a committed size, and the walk goes
@@ -4457,11 +4461,13 @@ paths:
       description: |
         Proves that the log the newest signed checkpoint commits to (`/ct/checkpoint-latest.json`)
         extends the log at the end of the closed UTC month `month` (`ct-proof.v1` 1.1.0): the
-        second file of a walk from any size older than the open month, after
-        `/ct/proof/month-end/{treeSize}.json`. A reader who holds a checkpoint takes the file of
-        the month of its signed `asOf` where its first checkpoint signs the pair the reader holds
-        and its second leads no further than the newest checkpoint the reader holds, and
-        `/ct/proof/consistency/{treeSize}.json` where it does not: this file and
+        whole walk of a reader who holds that end — the walk's one rule (1.2.0) takes, from
+        every pair held, the start included, the file of the month of the pair's signed `asOf`
+        where its first checkpoint signs the pair the reader holds and its second leads no
+        further than the newest checkpoint the reader holds, else
+        `/ct/proof/month-end/{treeSize}.json` under the same rule, else
+        `/ct/proof/consistency/{treeSize}.json` — and the second file, after a `month-end/`
+        file, from any other size older than the open month: this file and
         `/ct/checkpoint-latest.json` are each cached five minutes, apart, so for a while after a
         checkpoint is signed this file can lead past the newest checkpoint read a moment earlier.
         A month that ends at the size the month before ends at has a file with the same bytes as
