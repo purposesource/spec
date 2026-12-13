@@ -7307,6 +7307,30 @@ which kind of change each entry was.
   certificate or key set moved; the website's generator (`scripts/waiver-certificate-vectors.mjs`) names the same version in
   the website's change beside this one, so it writes these bytes again, byte for byte.
 
+### 1.31.0 — unreleased (2026-12-13; the orchestrator's word of 2026-12-13T16:22Z on audit 7's EDGE-2; design PROFILE-PAGE-2026-10-06 §4.9; PS-4298, PS-4523) — **pre-release** change under versioning policy 5
+
+- Minor, and **pre-release** (policy 5): what one request to `getContributorPageCard` is answered with changes in place. No
+  operation, status code, cache class, error code, parameter, schema member or example moved: the `302` the route has listed
+  since 1.6.0 gains a second case, and its `Location` header gains a description and widens from `uri` to `uri-reference`.
+- **A public page asked with a `v` that is not its current one answers a `302` to the same file at its current `v`**,
+  `no-store`: another value, an older card's, an empty one, or more than one, on any of the five files. It answered `200`
+  with the neutral image, "This contributor page is not public", which is false of a public page: embedded anywhere, or
+  fetched again after a new card by a link preview that kept the older card's address, it said so from this host. While the
+  page's card is not drawn, every `v` gets the generic card, as a request without one does (1.6.0). **1.6.0's "a wrong `v`"
+  among the neutral image's cases is withdrawn.** Those cases are an unknown, hidden, deleted or erased page, whatever its
+  `v`, unchanged in bytes and headers, and both of the description's reasons for the image still hold: no embed shows a
+  broken image, and no probe tells a withdrawn page from one that never existed. The redirect tells nothing new either: the
+  same file asked without `v` already answers a public page's card, and the current `v` is in the page's own `og:image`.
+- **The redirect.** Its location is a relative reference, the file name the route matched and the live page document's `v`,
+  and nothing else the request carried, so it leads only to this host's own card. It is `no-store`: the current `v` moves
+  with every new card, so a kept redirect could point at a replaced card, or loop with a fresh one when a card returns to an
+  earlier drawing (`card.h16` names the drawing's bytes); and a page hidden since must answer the neutral image at once,
+  which no purge can arrange for every `v`. An edge older than this version still answers the neutral image; the website's
+  edge test holds these answers, and the route's listed status codes, to the edge.
+- `coverage/waiver-certificate-vectors.json` names this version, as `check:certificate-vectors` requires of it. No vector,
+  certificate or key set moved; the website's generator (`scripts/waiver-certificate-vectors.mjs`) names the same version in
+  the website's change beside this one, so it writes these bytes again, byte for byte.
+
 ## coverage/cov-v1.ts
 
 The published coverage function, versioned together with its vectors (`coverage/vectors.json`)

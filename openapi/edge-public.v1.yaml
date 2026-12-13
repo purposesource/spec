@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: Purpose Source Network — public read API
-  version: 1.30.1
+  version: 1.31.0
   summary: Keyless, unauthenticated read access to every published artifact of the Purpose Source Network.
   description: |
     Every route here is **unauthenticated, keyless and CORS-open for GET**. There is no
@@ -1288,16 +1288,22 @@ paths:
         HTML), `{pid}-dark.png` and `{pid}-dark@2x.png` (for `<picture>` in dark mode), and
         `{pid}-og.png` (1200×630, the page's `og:image`, addressed with `?v=`).
 
-        **An unknown, hidden, deleted or erased page, or a wrong `v`, answers `200` with one neutral
-        image**, the same bytes in every case ("This contributor page is not public"), so no embed
+        **An unknown, hidden, deleted or erased page answers `200` with one neutral image, whatever
+        its `v`**, the same bytes in every case ("This contributor page is not public"), so no embed
         ever shows a broken image and no probe tells a withdrawn page from one that never existed.
         Only a file name of none of the five shapes is a `404`.
 
-        **A public page whose card is not drawn yet, or whose card cannot be read (an outage),
-        answers a `302` to the site's generic card**, `no-store`. That card asserts nothing about
-        the page; the neutral image would call a public page not public, and an outage knows
-        nothing either way. The drawn card replaces the redirect as soon as the page document names
-        it (`contributor-page.v1` `card.h16`).
+        **A public page asked with a `v` that is not its current one** — another value, an older
+        card's, an empty one, or more than one — **answers a `302` to the same file at its current
+        `v`** (1.31.0), `no-store`, so a link preview that kept an older card's address is led to
+        the card the page shows now. The neutral image would call a public page not public; an
+        edge older than 1.31.0 still answers it.
+
+        **A public page whose card is not drawn yet, whatever its `v`, or whose card cannot be read
+        (an outage), answers a `302` to the site's generic card**, `no-store`. That card asserts
+        nothing about the page; the neutral image would call a public page not public, and an outage
+        knows nothing either way. The drawn card replaces the redirect as soon as the page document
+        names it (`contributor-page.v1` `card.h16`).
       tags: [contributor-pages]
       x-psn-phase: P-M3
       parameters:
@@ -1315,8 +1321,10 @@ paths:
           description: >-
             The first eight hex characters of the card's file id, which the page's `og:image` URL
             carries so that a link-preview cache fetches again after the card changes, and which
-            `getContributorPageVersion` names as `card` (1.21.0). A value that is not the current
-            one answers the neutral image.
+            `getContributorPageVersion` names as `card` (1.21.0). On a public page, a value that is
+            not the current one, or more than one, answers a `302` to the same file at the current
+            one (1.31.0), or to the generic card while no card is drawn; a page that is not public
+            answers the neutral image whatever its `v`.
           schema:
             type: string
             pattern: '^[0-9a-f]{8}$'
@@ -1352,11 +1360,19 @@ paths:
             deployment. It asserts nothing about the page. `no-store`, so the drawn card replaces it
             as soon as the page document names it; the location is fixed and never built from the
             request.
+
+            Or the page is public, its card is drawn, and the request's `v` is not the current one
+            (1.31.0): a redirect to the same card file at its current `v`, written as a relative
+            reference (`/cards/p/7k2m9xq4tpz3r8vd-og.png?v=78169a78`) from the file name the route
+            matched and the live page document, and from nothing else the request carried, so it
+            leads only to this host's own card. `no-store`: the current `v` moves with every new
+            card, and a page hidden since must answer the neutral image at once.
           headers:
             Location:
+              description: The generic card's absolute address, or the card file's own path at its current `v`.
               schema:
                 type: string
-                format: uri
+                format: uri-reference
               example: https://purposesource.org/brand/og-generic-1200x630.png
             Cache-Control:
               schema:
