@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: Purpose Source Network — public read API
-  version: 1.31.1
+  version: 1.31.2
   summary: Keyless, unauthenticated read access to every published artifact of the Purpose Source Network.
   description: |
     Every route here is **unauthenticated, keyless and CORS-open for GET**. There is no
@@ -1472,7 +1472,10 @@ paths:
         `<picture>` with `prefers-color-scheme`); and the same words as a shields.io endpoint body,
         `{cid}.json` (`badge.v1`). The edge draws each from the certificate's published record
         (`certificate-record.v1`) on every cache miss, with every word pre-outlined, so a badge looks
-        the same behind an image proxy, in dark mode and with no fonts. Nothing is stored.
+        the same behind an image proxy, in dark mode and with no fonts; the one exception is the
+        card's live line, which names the live status on the deployment's site and is drawn as live
+        text where that site is not production's, since a deployment's site is configuration, not an
+        outlined word. Nothing is stored.
 
         **What a badge says is fixed words and a period, and nothing a record withholds.** A
         contributor's certificate shown in full (its record's `disclosure` is `full` or absent) and
@@ -1485,8 +1488,10 @@ paths:
         period does not read): no headline, no count and no rosette. A badge names nobody, so anyone can embed anyone's; `Credited contributor` is drawn
         only on a card whose verify page names the holder, and a status-only record's cannot, so its
         card says nothing more than its flat badge does (ops decision D137 item 4). `{years}` is the
-        period's year or its first and last year (`2025–2026`). Every card's last line is
-        `Live status from purposesource.org`. A revoked certificate says `revoked` (a listed company's
+        period's year or its first and last year (`2025–2026`). Every card's last line names the
+        live status on the deployment's site (production's, where the deployment names no site of
+        its own or one the card cannot draw): on production, `Live status from purposesource.org`.
+        A revoked certificate says `revoked` (a listed company's
         Entitlement says it in the claim kit's words, below), a superseded one `updated, see new` when
         its record names the certificate that replaced it (`supersededBy`) and `replaced` when it names
         none (`supersededBy` absent or null: the certificate that replaced it, or a later one in its
@@ -1675,7 +1680,9 @@ paths:
       operationId: getRepositoryBadge
       summary: The README badges and README cards of one repository (SVG)
       description: |
-        The repository badge's own look, drawn by the edge with every word pre-outlined: a flat
+        The repository badge's own look, drawn by the edge with every fixed word pre-outlined (the
+        card's repository name, and its live line when it names a site other than production's, are
+        live text): a flat
         20-pixel badge, `{nodeId}.svg`, and a 420×88 card badge in a light and a dark version,
         `{nodeId}-card.svg` and `{nodeId}-card-dark.svg`. They link to the repository's registry page
         and say what the shields.io endpoint `/badge/{nodeId}.json` says, from the same published

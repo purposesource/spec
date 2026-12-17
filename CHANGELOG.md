@@ -7346,6 +7346,23 @@ which kind of change each entry was.
   certificate or key set moved; the website's generator (`scripts/waiver-certificate-vectors.mjs`) names the same version in
   the website's change beside this one, so it writes these bytes again, byte for byte.
 
+### 1.31.2 — unreleased (2026-12-17; wording only; the orchestrator's word of 2026-12-13T17:59Z on PS-4290's point 6; PS-4290, PS-4535)
+
+- `getCertificateBadge`'s description said that every word of a badge is pre-outlined and that every card's last line is
+  `Live status from purposesource.org`. Since the edge change of PS-4290, a certificate card's live line names its own
+  deployment's site, drawn as live text where that site is not production's: a deployment's site is configuration, not an
+  outlined word. The two sentences now say so — the live line names the live status on the deployment's site; on
+  production it is `Live status from purposesource.org`, byte for byte as before. No route, operation, parameter,
+  response, status code, cache class, error code, schema or example moves.
+- `getRepositoryBadge`'s description said that the badge is drawn with every word pre-outlined, but the card's repository
+  name has always been live text, and since the edge change of PS-4290 the card's live line is live text too where it
+  names a site other than production's. The description now says that every fixed word is pre-outlined and names those
+  two as live text; nothing else in it moves.
+- `coverage/waiver-certificate-vectors.json` names this version, as `check:certificate-vectors` requires of it. No
+  vector, certificate or key set moved. The website's generator (`scripts/waiver-certificate-vectors.mjs`) still names
+  1.31.1 — it is run by hand, not a gate — and its one version line moves with the next website change that
+  touches it (no website mail goes with this one).
+
 ## coverage/cov-v1.ts
 
 The published coverage function, versioned together with its vectors (`coverage/vectors.json`)
