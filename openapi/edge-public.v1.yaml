@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: Purpose Source Network — public read API
-  version: 1.31.0
+  version: 1.31.1
   summary: Keyless, unauthenticated read access to every published artifact of the Purpose Source Network.
   description: |
     Every route here is **unauthenticated, keyless and CORS-open for GET**. There is no
@@ -5842,8 +5842,13 @@ components:
           format: uri
           example: https://purposesource.org/verify
           description: |
-            Where a human verifies a certificate. Published here so that a holder of a
-            certificate naming the page can check this deployment names the same one.
+            Where a human verifies a certificate ON THIS DEPLOYMENT: the `/verify` page
+            of the deployment's own site — production's
+            `https://purposesource.org/verify` on production, and on a deployment that
+            names no site of its own, so the member never falls silent. Published here
+            so that a holder of a certificate naming the page can check this deployment
+            names the same one: on the deployment that issued the certificate the two
+            match, and a mismatch says the holder is asking a different deployment.
         publishedAt:
           type: string
           format: date-time

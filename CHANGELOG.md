@@ -7331,6 +7331,21 @@ which kind of change each entry was.
   certificate or key set moved; the website's generator (`scripts/waiver-certificate-vectors.mjs`) names the same version in
   the website's change beside this one, so it writes these bytes again, byte for byte.
 
+### 1.31.1 — unreleased (2026-12-17; wording only; the orchestrator's word of 2026-12-13T17:59Z on PS-4290, its note's point 5; PS-4534)
+
+- `Meta.verifyAt` says whose page it is: the `/verify` page of THIS DEPLOYMENT's own site — production's
+  `https://purposesource.org/verify` on production, and on a deployment that names no site of its own, so the member never
+  falls silent. The member's type, format and example are untouched, and production's published value does not move, its own
+  site being that page's host. What moves is dev's answer, in the website change beside this one, where the edge reads the
+  site exactly as the certificate badges read it (PS-4290): until then a dev self-description sent a human to another
+  deployment's page. The existing sentence — published so a certificate's holder can check "this deployment names the same
+  one" — keeps its sense and gains its reading: on the deployment that issued the certificate the two match, and a mismatch
+  says the holder is asking a different deployment. No route, status code, cache class, error code, parameter, schema member
+  or example moved.
+- `coverage/waiver-certificate-vectors.json` names this version, as `check:certificate-vectors` requires of it. No vector,
+  certificate or key set moved; the website's generator (`scripts/waiver-certificate-vectors.mjs`) names the same version in
+  the website's change beside this one, so it writes these bytes again, byte for byte.
+
 ## coverage/cov-v1.ts
 
 The published coverage function, versioned together with its vectors (`coverage/vectors.json`)
