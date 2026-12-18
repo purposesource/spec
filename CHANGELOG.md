@@ -7363,6 +7363,17 @@ which kind of change each entry was.
   1.31.1 — it is run by hand, not a gate — and its one version line moves with the next website change that
   touches it (no website mail goes with this one).
 
+### 1.31.3 — unreleased (2026-12-18; wording only; the operator's word of 2026-12-18, "badge: black with mark")
+
+- `getRepositoryBadge`'s description said that the repository badges are text only, with no mark. Since the website
+  change of the same day, the flat badge, `{nodeId}.svg`, carries Purpose Source's mark in front of the words
+  "purpose source", on the same near-black as GitHub's own workflow badge, in every state. The card badge stays text
+  only. The description now says so, and says that the README cards, like the flat badge, are an exception to the
+  text-only rule. No route, operation, parameter, response, status code, cache class, error code, schema or example
+  moves: every badge keeps its address, its words, its accessible name and its cache line.
+- `coverage/waiver-certificate-vectors.json` names this version, as `check:certificate-vectors` requires of it. No
+  vector, certificate or key set moved. The website's generator still names 1.31.1, as the entry above says.
+
 ## coverage/cov-v1.ts
 
 The published coverage function, versioned together with its vectors (`coverage/vectors.json`)

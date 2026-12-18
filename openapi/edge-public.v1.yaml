@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: Purpose Source Network — public read API
-  version: 1.31.2
+  version: 1.31.3
   summary: Keyless, unauthenticated read access to every published artifact of the Purpose Source Network.
   description: |
     Every route here is **unauthenticated, keyless and CORS-open for GET**. There is no
@@ -1690,8 +1690,10 @@ paths:
         for a suspended, quit or delisted repository (a stale artifact never keeps asserting
         registration), and `not registered` for an unknown id, at `200` so a README never shows a
         broken image. The card adds the repository's name and licence version from its published
-        registry record while it is registered. Text only, with no mark: repositories are what
-        organisations display. The shields.io endpoint stays as it is, beside these.
+        registry record while it is registered. The flat badge carries Purpose Source's mark in front
+        of the words "purpose source", on the same near-black as GitHub's own workflow badge, in every
+        state. The card is text only, with no mark: repositories are what organisations display. The
+        shields.io endpoint stays as it is, beside these.
 
         A storage outage answers the neutral badge, which asserts nothing, as the endpoint does.
 
@@ -1711,8 +1713,8 @@ paths:
         README never shows a broken image. The owner's picture is fetched by the edge from GitHub by
         the record's owner id and embedded in the card, which is drawn without it when GitHub does not
         give it or the owner objected to it. The README cards may carry Purpose Source's mark, only
-        beside the words "Purpose Source License" (ops decision D151 item 2): the one exception to the
-        text-only rule above.
+        beside the words "Purpose Source License" (ops decision D151 item 2). Like the flat badge,
+        they are an exception to the text-only rule above.
 
         **The cards are served only where the deployment's README card switch is on, and production's
         is off.** Where it is off, a card name is read as before the cards existed: as the flat badge
