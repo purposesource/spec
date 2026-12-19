@@ -18,9 +18,10 @@
  * exactly three places, each an ops decision; every other rule stayed as it was, in the
  * same order:
  *
- *  1. A PASS COVERS ANY WORK UNDER THE LICENCE, REGISTERED OR NOT (ops decision D48 item 5,
- *     carried out by D82 item 10). A repository with no published record is no longer
- *     only the caller's `404 repo_not_registered`: the caller passes `{ nodeId, state:
+ *  1. A PASS COVERS ANY WORK UNDER THE LICENCE, WHETHER OR NOT IT IS IN THE PURPOSE SOURCE
+ *     REGISTRY (ops decision D48 item 5, carried out by D82 item 10). A repository with no
+ *     published record is no longer only the caller's `404 repo_not_registered`: the
+ *     caller passes `{ nodeId, state:
  *     'no-record' }`, and an organisation holding a Pass inside its term is answered
  *     `yes-via-pass` with `basis.repo.repoState: 'no-record'` and `basis.reason:
  *     'pass-any-work'` — the reason says why a repository with no record is covered.
@@ -258,8 +259,8 @@ export interface CompanyRef {
 /**
  * Why an answer holds when the other basis members cannot show it. One value today:
  * `pass-any-work` — the repository has no published record, and the organisation's Pass
- * covers it because a Pass covers any work under the licence, registered or not (D48
- * item 5). Absent from every other answer.
+ * covers it because a Pass covers any work under the licence, whether or not it is in the
+ * Purpose Source registry (D48 item 5). Absent from every other answer.
  */
 export type CoverageReason = 'pass-any-work';
 
@@ -371,8 +372,9 @@ function publicRepoState(state: RecordRepoState): PublishedRepoState {
 /**
  * Does this term's scope reach this repository?
  *
- * A Pass reaches every work under the licence, registered or not (D48 item 5) — that is
- * what a Pass IS, and why it wins the precedence order (FS-10 §4.3 step 5a). Project terms
+ * A Pass reaches every work under the licence, whether or not it is in the Purpose Source
+ * registry (D48 item 5) — that is what a Pass IS, and why it wins the precedence order
+ * (FS-10 §4.3 step 5a). Project terms
  * match a named node_id. Portfolio terms match the repo record's owner organisation id,
  * which is why a repo transfer changes portfolio matching from the next publish while the
  * repository key itself never moves (FS10-121).
@@ -527,8 +529,9 @@ function activeThreshold(company: CompanyRecord, nowMs: number): ThresholdRegist
  * Step 1 for a repository with NO published record (D48 item 5, D82 item 10).
  *
  * Only a Pass inside its term is answered about it: a Pass covers any work under the
- * licence, registered or not, which is what D82 item 10 asks of the coverage function ("a
- * Pass covers any work under the licence"). Nothing else is answered here. A Portfolio is
+ * licence, whether or not it is in the Purpose Source registry, which is what D82 item 10
+ * asks of the coverage function ("a Pass covers any work under the licence"). Nothing else
+ * is answered here. A Portfolio is
  * matched through the record's owner and a waiver is published under the record's node id,
  * so neither can be read without a record; a Project, a donation term, a threshold
  * self-certification and a Pass in its grace window keep the first text's outcome for a

@@ -7463,6 +7463,8 @@ the edge has served, and the text behind it:
 - `d1a3a4cba8e448d358dc9dfde8f150d76174584fdb4aa8391087331c5d78fe33`, from the edge's next deploy: the same function under this name (1.2.0).
 - `4482b3df50286828f21da44a2804185b760e67c56c74253f19ca58ac764ee7ad`, from the edge's next deploy after 2026-11-05: the same
   function, with the waiver beneficiary typed as `waiver.v1` publishes it (1.2.1).
+- `c0bc14dce6c012443455335a2a83f0a85aaec1ffd6fc601c7236b9cdf38d2606`, from the edge's next deploy after 2026-12-19: the same
+  function, with four doc comments that name the registry (1.2.2).
 
 Until the public launch the function changes in place, with a dated entry here (ops decision
 D136). From the launch a published version is never edited: a change in behaviour is the next
@@ -7481,7 +7483,8 @@ version beside this file, and its pin never moves.
 - Three answers change. They were first published as a separate module beside the first text,
   with its own vector file and runner, under the next version name; 1.2.0 folds them into this
   file, which is where they are described.
-- **A Pass covers any work under the licence, registered or not** (D48 item 5: "Coverage
+- **A Pass covers any work under the licence, whether or not it is in the Purpose Source
+  registry** (D48 item 5: "Coverage
   attaches to the licence, not to registration"; D82 item 10: "… a Pass covers any work under
   the licence; a registered but unclaimed repository is no longer `404 repo_not_registered`").
   The caller passes `{ nodeId, state: 'no-record' }` when the repository has no published
@@ -7594,3 +7597,18 @@ entitlement record carries. The API description says so from `openapi/edge-publi
   and W1-02's entry drops the other company's id it carried. W1-01's id names what it shows now,
   `W1-01-masked-waiver-matches-no-company`; the 54 vectors keep their order. `vectors.json` takes
   `specVersion` 1.2.1, the function's.
+
+### 1.2.2 — unreleased (2026-12-19; ops decision D48 item 5; the operator's words of 2026-12-18) — comments only
+
+- Comments only; no answer moved, and no line of code. Four doc comments said that a Pass covers any work under the
+  licence with words that did not say which registry the work may be missing from. The operator asked that they name
+  it, and they now say "whether or not it is in the Purpose Source registry". The bytes moved, so the pin moves
+  (`check:module`), and so do the edge's mirror in the website repository (`workers/edge/src/coverage/cov-v1.ts`, byte
+  for byte, FS10-020) and the digest it publishes at `/v1/meta` (`workers/edge/src/coverage/digest.ts`), in the same
+  change: the website's CI reads this file. Until the edge's next deploy a deployment still reports 1.2.1's digest,
+  `4482b3df…`, which this file no longer pins.
+- Vectors: VEC-01's and V2-01's descriptions say the same; no input, expectation, id or order moved. `vectors.json`
+  takes `specVersion` 1.2.2, the function's. The runner's test of a malformed date says what it checks: a
+  repository with or without a published record.
+- The headline of 1.1.0's entry above, the same sentence in `coverage/README.md` and the repository's README are
+  worded the same way. What they record does not move.

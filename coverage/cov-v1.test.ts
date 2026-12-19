@@ -346,7 +346,7 @@ test('an unparsable `now` throws rather than silently answering', () => {
   }
 });
 
-test('a malformed date inside a signed record fails closed, registered or not', () => {
+test('a malformed date inside a signed record fails closed, with or without a published record', () => {
   const company: CompanyRecord = {
     coId: 'co_01jf8w2c9km3q7xz5r0v4t6y8b',
     verification: 'officer-attested',

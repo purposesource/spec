@@ -51,7 +51,8 @@ The function's first text was served from 2026-09-17. On 2026-09-30 three answer
 place, each required by an ops decision (before the public launch every contract here changes
 in place, ops decision D136):
 
-1. **A Pass covers any work under the licence, registered or not** (D48 item 5, carried out
+1. **A Pass covers any work under the licence, whether or not it is in the Purpose Source
+   registry** (D48 item 5, carried out
    by D82 item 10). A repository with no published record was always the caller's
    `404 repo_not_registered` under the first text. Now an organisation holding a Pass
    inside its term is answered `yes-via-pass` about it, with `basis.repo.repoState:

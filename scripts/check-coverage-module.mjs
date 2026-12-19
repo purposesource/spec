@@ -47,11 +47,12 @@ const MODULES = [
     version: 'cov-v1',
     file: 'cov-v1.ts',
     vectors: 'vectors.json',
-    // Pinned 2026-11-05 (ops decision D136, in place): 1.2.0's function, with `WaiverBeneficiary`
-    // typed as `waiver.v1` publishes it (an optional `display` and `name`); no answer moved. The
-    // edge served 96b19df4… from 2026-09-17, a2c5f117… from 2026-09-30 and 1.2.0's d1a3a4cb…
-    // after them; the CHANGELOG's coverage/cov-v1.ts section records every digest and what moved.
-    pinned: '4482b3df50286828f21da44a2804185b760e67c56c74253f19ca58ac764ee7ad',
+    // Pinned 2026-12-19 (ops decision D136, in place): 1.2.2's function, 1.2.1's with four doc
+    // comments that name the registry; no answer moved, and no line of code. The edge served
+    // 96b19df4… from 2026-09-17, a2c5f117… from 2026-09-30, 1.2.0's d1a3a4cb… and 1.2.1's
+    // 4482b3df… after them; the CHANGELOG's coverage/cov-v1.ts section records every digest and
+    // what moved.
+    pinned: 'c0bc14dce6c012443455335a2a83f0a85aaec1ffd6fc601c7236b9cdf38d2606',
   },
 ];
 

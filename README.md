@@ -286,8 +286,8 @@ read, no dependencies. Two calls with the same arguments return the same result 
 which is what makes the vector file a real test rather than a snapshot.
 
 On 2026-09-30 the function changed in place in three ways, each an ops decision: a Pass covers
-any work under the licence, registered or not, so a Pass holder asking about a repository
-with no registry record is answered `yes-via-pass` rather than `repo_not_registered` (D48
+any work under the licence, whether or not it is in the Purpose Source registry, so a Pass
+holder asking about a repository with no registry record is answered `yes-via-pass` rather than `repo_not_registered` (D48
 item 5, D82 item 10); a registered repository answers the same whether or not its admins
 claimed it (D82 item 1); and an answer reports one public state, `registered`, for a record
 that says `registered` or the older `verified` (D82's dated note (d)). The `coverage/cov-v1.ts`
