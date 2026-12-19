@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: Purpose Source Network — public read API
-  version: 1.31.3
+  version: 1.32.0
   summary: Keyless, unauthenticated read access to every published artifact of the Purpose Source Network.
   description: |
     Every route here is **unauthenticated, keyless and CORS-open for GET**. There is no
@@ -1382,6 +1382,14 @@ paths:
               schema:
                 type: string
               example: noindex
+            Cross-Origin-Resource-Policy:
+              description: >-
+                `cross-origin`, as on the images (1.32.0): browsers check the policy on every
+                response of an image load, the redirect included, so without it a page under
+                `Cross-Origin-Embedder-Policy: require-corp` is blocked at the redirect itself.
+              schema:
+                type: string
+              example: cross-origin
         '404':
           description: The file name is none of the five card shapes. Nothing was read.
           content:
@@ -1883,6 +1891,14 @@ paths:
               schema:
                 type: string
               example: no-store
+            Cross-Origin-Resource-Policy:
+              description: >-
+                `cross-origin`, as on the images (1.32.0): browsers check the policy on every
+                response of an image load, the redirect included, so without it a page under
+                `Cross-Origin-Embedder-Policy: require-corp` is blocked at the redirect itself.
+              schema:
+                type: string
+              example: cross-origin
         '404':
           description: The file name is not a card file. Nothing was read.
           content:
@@ -1959,6 +1975,14 @@ paths:
               schema:
                 type: string
               example: no-store
+            Cross-Origin-Resource-Policy:
+              description: >-
+                `cross-origin`, as on the images (1.32.0): browsers check the policy on every
+                response of an image load, the redirect included, so without it a page under
+                `Cross-Origin-Embedder-Policy: require-corp` is blocked at the redirect itself.
+              schema:
+                type: string
+              example: cross-origin
         '400':
           description: The value is not a repository node id. Nothing was read.
           content:

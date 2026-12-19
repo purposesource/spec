@@ -7374,6 +7374,24 @@ which kind of change each entry was.
 - `coverage/waiver-certificate-vectors.json` names this version, as `check:certificate-vectors` requires of it. No
   vector, certificate or key set moved. The website's generator still names 1.31.1, as the entry above says.
 
+### 1.32.0 — unreleased (2026-12-19; the orchestrator's word of 2026-12-16T10:01Z on PS-4523's landing, its finding 2; PS-4552)
+
+- **The card routes' `302` answers carry `Cross-Origin-Resource-Policy: cross-origin`, named in each `302`'s header
+  list**: `getContributorPageCard` (the generic card and the current-`v` redirect alike), `getCertificateCard` and
+  `getRepositoryCard`. The images themselves have said `cross-origin` from the start; the redirects to them said
+  nothing. Browsers run the CORP check on every response of an image load, the redirect included (Fetch, HTTP
+  fetch, before the redirect is followed), so a page under `Cross-Origin-Embedder-Policy: require-corp` embedding a
+  card address that answers a redirect — a card not drawn yet, an outage, a public page's card asked with a `v`
+  that is not the current one (1.31.0) — was blocked at the redirect itself, whatever its target would have said.
+  The card files all carry the policy, so the current-`v` redirect now loads end to end on such a page; the generic
+  card's target is the site's own asset, whose headers are the site's, not this contract's. Minor and additive
+  (rules 1 and 3): one response header is added to three listed `302`s; no operation, status code, cache class,
+  error code, parameter, schema member or example moves, and nothing is removed or narrowed.
+- `coverage/waiver-certificate-vectors.json` names this version, as `check:certificate-vectors` requires of it. No
+  vector, certificate or key set moved; the website's generator (`scripts/waiver-certificate-vectors.mjs`), which
+  had stayed at 1.31.1 (as 1.31.2's entry says), names this version in the website change beside this one, so a
+  run of it writes these bytes again, byte for byte.
+
 ## coverage/cov-v1.ts
 
 The published coverage function, versioned together with its vectors (`coverage/vectors.json`)
