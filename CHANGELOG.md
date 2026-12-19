@@ -1204,6 +1204,17 @@ creating one.
   asked to be listed.
 - No member, type, constraint, example or count changes; `x-psn` moved only its version.
 
+### 1.3.2 — unreleased (2026-12-19; ops decision D48 item 5; the operator's words of 2026-12-18) — wording only
+
+- A patch under policy 3. `$defs.scope`'s description said "a Pass covers every registered repository". A Pass
+  covers every work under the licence (D48 item 5; licence 1.0 section 2 "or every work under these terms if it says
+  so"), and `cov-v1` has answered so since 2026-09-30 (`yes-via-pass`, `pass-any-work`). The description now reads "a
+  Pass covers every work under the Purpose Source License, whether or not it is in the Purpose Source registry". The
+  operator asked that the words name the registry. A Portfolio still covers every registered repository of its
+  owner, and the repositories a Pass buyer may name are still private and never appear here.
+- No member, type, constraint, example or count changes; `x-psn` moved only its version. The platform mirrors this
+  file by hash (`packages/contracts/schema-manifest.json`), so that pin moves with the platform's next re-mirror.
+
 ## covered-organisations.v1.json
 
 ### 1.0.0 — unreleased (2026-09-15; ops decision D44)
@@ -1283,6 +1294,14 @@ value inside `v1` is not additive (versioning policy 1).*
   default (WEB-130).
 - No member, type, constraint, example or count changes; `x-psn` moved only its version.
 
+### 1.1.2 — unreleased (2026-12-19; ops decision D48 item 5; the operator's words of 2026-12-18) — wording only
+
+- A patch under policy 3, the same wording move as `entitlement-record.v1` 1.3.2. `$defs.scope`'s description now
+  reads "a Pass covers every work under the Purpose Source License, whether or not it is in the Purpose Source
+  registry" (it said "every registered repository"). What a listed term shows does not move: its scope object only.
+- No member, type, constraint, example or count changes; `x-psn` moved only its version. Nothing mirrors this file
+  by hash.
+
 ## purpose-licenses.v1.json
 
 ### 1.0.0 — unreleased (2026-10-24; FS-04 FS04-067, URS APP-061 and TRN-043)
@@ -1359,6 +1378,14 @@ value inside `v1` is not additive (versioning policy 1).*
   characters. Every line that validated still validates, and the description says the rule.
 - `check:purpose-licenses` admits `octo--org/x`, `octo-/x` and an owner of 39 characters, and still
   refuses `-octo/x` and an owner of 40 characters: 66 refusals and 20 admissions.
+
+### 1.1.1 — unreleased (2026-12-19; ops decision D48 item 5; the operator's words of 2026-12-18) — wording only
+
+- A patch under policy 3, the same wording move as `entitlement-record.v1` 1.3.2. The description's paragraph WHAT A
+  ROW COVERS said that a Pass covers any work under the licence with words that did not say which registry the work
+  may be missing from; it now says "whether or not it is in the Purpose Source registry". What a `pass` row carries
+  does not move: it names no repository.
+- No column, type, constraint or example changes; `x-psn` moved only its version. Nothing mirrors this file by hash.
 
 ## purpose-licenses-cyclonedx.v1.json
 
@@ -1823,6 +1850,11 @@ value inside `v1` is not additive (versioning policy 1).*
 - Wording (later on 2026-11-18; ops decision D218 item 8). `kitVariant` says the `status-only`
   variant offers coverage-status wording only, where it said the variant permits that wording
   exclusively. No constraint moved, and the entry stays completed in place.
+- Example wording (2026-12-19; ops decision D48 item 5; the operator's words of 2026-12-18). The example's payment
+  certificate permitted the claim that it "names the scope the certificate records: … or every registered repository
+  for a Pass"; it now ends "or every work under the Purpose Source License for a Pass", as the policy the website
+  publishes says (website `src/data/certs/policy.json`). `getCertificatePolicy`'s example in
+  `openapi/edge-public.v1.yaml` 1.32.1 says the same. No schema change.
 
 ## claim-kit.v1.json
 
@@ -6197,6 +6229,14 @@ version 3; every other vector stays at its version. The settings defaults exampl
   `x-psn.keyVerdict.signingInstant`, and `edge-public.v1` 1.17.1's `getJwks` names its `typ`. Nothing is mirrored: the
   platform's `packages/contracts` mirrors no snapshot, so no platform hash moves.
 
+### 1.0.1 — unreleased (2026-12-19; ops decision D48 item 5; the operator's words of 2026-12-18) — wording only
+
+- A patch under policy 3, the same wording move as `entitlement-record.v1` 1.3.2, whose scope object this file
+  copies. `$defs.scope`'s description now reads "a Pass covers every work under the Purpose Source License, whether
+  or not it is in the Purpose Source registry" (it said "every registered repository").
+- No member, type, constraint or example changes; `x-psn` moved only its version. Nothing mirrors this file by
+  hash.
+
 ## openapi/edge-public.v1.yaml
 
 The API description's own section. It is not a schema file, so the per-schema rules above
@@ -6374,15 +6414,17 @@ which kind of change each entry was.
   name. `basis.algoVersion` names the function in every answer, and `/v1/meta`'s `coverage`
   object keeps its two members and reports the module the deployment runs. *(Wording of this entry adjusted 2026-10-12, ops decision D136: the function it named was published then under the next version name, and is `cov-v1` again from `coverage/cov-v1.ts` 1.2.0.)*
 - `CoverageBasis.repo.repoState` admits `no-record`: no record is published under the node id
-  asked about, and the answer is a Pass's. A Pass covers any work under the licence, registered
-  or not (D48 item 5), so an organisation holding a Pass inside its term is answered
-  `yes-via-pass` about a repository with no record, where the first text left the caller's
+  asked about, and the answer is a Pass's. A Pass covers any work under the licence, whether or
+  not it is in the Purpose Source registry (D48 item 5), so an organisation holding a Pass inside
+  its term is answered `yes-via-pass` about a repository with no record, where the first text left the caller's
   `404 repo_not_registered`. `no-record` is what the edge found, not a registry state: the
   repository may be registered and not yet published (the publish lag, or a record the producers
   do not write yet), or not under the licence at all, and the answer checks neither. It was named
   for that before first publication; `unregistered` would have said more than the edge knows.
   Every other organisation still gets `repo_not_registered`; the code keeps its meaning (no
   registry record for the repository) and is answered in fewer cases.
+  *(Wording of this entry adjusted 2026-12-19, the operator's words of 2026-12-18: the sentence on what a Pass
+  covers names the registry. Nothing it records moved.)*
 - `CoverageBasis` gains the optional `reason`, enum `[pass-any-work]`, present only on such an
   answer, so a reader sees why a repository with no record is covered without inferring it.
 - `getCoverage`'s description says both, and that a registered repository is answered the same
@@ -7391,6 +7433,20 @@ which kind of change each entry was.
   vector, certificate or key set moved; the website's generator (`scripts/waiver-certificate-vectors.mjs`), which
   had stayed at 1.31.1 (as 1.31.2's entry says), names this version in the website change beside this one, so a
   run of it writes these bytes again, byte for byte.
+
+### 1.32.1 — unreleased (2026-12-19; wording only; ops decision D48 item 5; the operator's words of 2026-12-18)
+
+- `getCoverage`'s description and `CoverageBasis.reason`'s said that a Pass covers any work under the licence, with
+  words that did not say which registry the work may be missing from. The operator asked that they name it: both now
+  say "whether or not it is in the Purpose Source registry". What the answer checks does not move: `no-record` says
+  only that no record is published under the node id asked about.
+- `getCertificatePolicy`'s example follows `examples/certificate-policy.v1.example.json`: the payment certificate's
+  permitted claim ends "or every work under the Purpose Source License for a Pass" (it said "or every registered
+  repository for a Pass"), as the policy the website publishes says.
+- No route, operation, parameter, response, status code, cache class, error code or schema member moves.
+- `coverage/waiver-certificate-vectors.json` names this version, as `check:certificate-vectors` requires of it. No
+  vector, certificate or key set moved; the website's generator (`scripts/waiver-certificate-vectors.mjs`) names
+  this version in the website change beside this one, so a run of it writes these bytes again, byte for byte.
 
 ## coverage/cov-v1.ts
 

@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: Purpose Source Network — public read API
-  version: 1.32.0
+  version: 1.32.1
   summary: Keyless, unauthenticated read access to every published artifact of the Purpose Source Network.
   description: |
     Every route here is **unauthenticated, keyless and CORS-open for GET**. There is no
@@ -232,9 +232,10 @@ paths:
 
         Absence of a record for the organisation is `no`, never an error — legibility for
         scanners matters more than a pedantic 404. A repository with no published registry
-        record is different. A Pass covers any work under the licence, registered or not
-        (ops decision D48 item 5), so an organisation holding a Pass inside its term is
-        answered `yes-via-pass` about it, with `basis.repo.repoState: no-record` and
+        record is different. A Pass covers any work under the licence, whether or not it is
+        in the Purpose Source registry (ops decision D48 item 5), so an organisation holding
+        a Pass inside its term is answered `yes-via-pass` about it, with
+        `basis.repo.repoState: no-record` and
         `basis.reason: pass-any-work` saying why. `no-record` says only that no record is
         published under the node id asked about: the repository may be registered and not
         yet published, or not under the licence at all, and the answer checks neither. For
@@ -4712,7 +4713,7 @@ paths:
                           - 'holds a {Entitlement kind} of the Purpose Source Network; Purpose Fee amount: {amount as settled}; period: {period}; categories: {categories}'
                           - states the designation of the variant the certificate carries, exactly as this policy records it
                           - states the self-certified revenue band the certificate prints
-                          - 'names the scope the certificate records: the repositories of a Project Entitlement, the portfolio, or every registered repository for a Pass'
+                          - 'names the scope the certificate records: the repositories of a Project Entitlement, the portfolio, or every work under the Purpose Source License for a Pass'
                           - points a reader at the verification page so the claim can be checked independently
                         prohibited:
                           - we support charity
@@ -5325,8 +5326,8 @@ components:
           description: >-
             Why the answer holds when the other members cannot show it (since 2026-09-30). `pass-any-work`: the
             repository has no published record (`repo.repoState: no-record`), and the organisation's
-            Pass covers it because a Pass covers any work under the licence, registered or not (ops
-            decision D48 item 5). Absent from every other answer.
+            Pass covers it because a Pass covers any work under the licence, whether or not it is in
+            the Purpose Source registry (ops decision D48 item 5). Absent from every other answer.
 
     CoverageProof:
       type: object

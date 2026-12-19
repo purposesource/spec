@@ -45,7 +45,7 @@
         "holds a {Entitlement kind} of the Purpose Source Network; Purpose Fee amount: {amount as settled}; period: {period}; categories: {categories}",
         "states the designation of the variant the certificate carries, exactly as this policy records it",
         "states the self-certified revenue band the certificate prints",
-        "names the scope the certificate records: the repositories of a Project Entitlement, the portfolio, or every registered repository for a Pass",
+        "names the scope the certificate records: the repositories of a Project Entitlement, the portfolio, or every work under the Purpose Source License for a Pass",
         "points a reader at the verification page so the claim can be checked independently"
       ],
       "prohibited": [
