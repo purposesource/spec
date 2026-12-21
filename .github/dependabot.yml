@@ -1,8 +1,9 @@
 # Dependabot (FS-12 FS12-110), added 2026-12-21 after the CI supply-chain audit (B8): spec had none, so its
 # development tree (the schema and API linters) and the SHA-pinned actions (FS12-111) never got a bump pull
 # request. Same shape as platform's dependabot.yml: monthly, minor and patch folded into one grouped pull
-# request per ecosystem, majors as their own pull requests; spec-ci decides whether a bump lands. Security
-# updates do not follow this schedule: GitHub raises them when an advisory is published.
+# request per ecosystem, npm majors as their own pull requests and a month's action majors as one; spec-ci
+# decides whether a bump lands. Security updates do not follow this schedule: GitHub raises them when an
+# advisory is published.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -10,6 +11,11 @@ updates:
     schedule:
       interval: monthly
     open-pull-requests-limit: 2
+    # @types/node follows the Node spec runs on (22: engines, every workflow's setup-node), so a newer major's
+    # types would offer APIs the runtime lacks (#67 offered 26). It moves with the runtime, by hand.
+    ignore:
+      - dependency-name: '@types/node'
+        versions: ['>= 23']
     groups:
       npm-minor-and-patch:
         patterns: ['*']
@@ -22,9 +28,14 @@ updates:
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
+    # Majors grouped too (2026-12-21): the first run after the pins opened one pull request per action major;
+    # now a month's majors are one pull request, read release by release before it is merged.
     groups:
       actions-minor-and-patch:
         patterns: ['*']
         update-types: [minor, patch]
+      actions-major:
+        patterns: ['*']
+        update-types: [major]
     commit-message:
       prefix: ci
