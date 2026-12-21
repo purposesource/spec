@@ -39,7 +39,7 @@
     "lint:openapi": "redocly lint openapi/edge-public.v1.yaml"
   },
   "devDependencies": {
-    "@redocly/cli": "^2.51.0",
+    "@redocly/cli": "^2.95.1",
     "@types/node": "^22.19.0",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
