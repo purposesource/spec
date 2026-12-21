@@ -179,6 +179,11 @@ jobs:
         # here until 2026-11-09 (PS-2040's review): a version move that leaves the vectors behind went green.
         run: npm run check:certificate-vectors
 
+      - name: The log-proof examples and golden answers hold
+        # npm test ran it and ci did not (PS-3981), so no pull request, a fork's included, ran it. It reads the tracked files
+        # alone: no secret, and the workflow's read-only token.
+        run: npm run check:ct-proof
+
       - name: Published coverage module is dependency-free and clock-free
         # Prints moduleSha256 in the log. The deployed worker publishes the same digest
         # at /v1/meta; the two must match, which is what makes "the published function is
