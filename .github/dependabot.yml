@@ -1,0 +1,30 @@
+# Dependabot (FS-12 FS12-110), added 2026-12-21 after the CI supply-chain audit (B8): spec had none, so its
+# development tree (the schema and API linters) and the SHA-pinned actions (FS12-111) never got a bump pull
+# request. Same shape as platform's dependabot.yml: monthly, minor and patch folded into one grouped pull
+# request per ecosystem, majors as their own pull requests; spec-ci decides whether a bump lands. Security
+# updates do not follow this schedule: GitHub raises them when an advisory is published.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 2
+    groups:
+      npm-minor-and-patch:
+        patterns: ['*']
+        update-types: [minor, patch]
+    commit-message:
+      prefix: deps
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      actions-minor-and-patch:
+        patterns: ['*']
+        update-types: [minor, patch]
+    commit-message:
+      prefix: ci
