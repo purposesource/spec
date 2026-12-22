@@ -4,7 +4,7 @@
   "title": "Registry index shard — /registry/index/{shard}.json (and the bulk export)",
   "description": "One shard of the published registry index, sharded by the first character of the repository name plus a `0` shard for everything non-alphabetic (FS02-062). THE SAME DOCUMENT SHAPE serves the bulk export `/registry/export.json` (apex alias `/registry.json`, FS10-060): that document sets `shard: \"export\"` and carries every entry. Entries are the minimum a browse page or a scanner needs; the full per-repository facts live in the repo record, whose URL each entry carries. Every registered repository appears (ops decision D82 item 1): an entry's `state` is `registered` for a repository registered under the network's rules, whether or not its admins have claimed it, and `suspended`, `quit` or `delisted` as before. No entry says whether a repository's admins have claimed it (D82 item 3). *(Amended 2026-09-30, D82 and its dated note (d) of 2026-09-29, which close OPEN-33: it said \"Only `verified`, `suspended`, `quit` and `delisted` repositories appear — `detected` repositories are counted, never listed (GH-014, OPEN-33 default).\")*",
   "x-psn": {
-    "specVersion": "1.6.0",
+    "specVersion": "1.6.1",
     "phase": "P-M2",
     "artifactPath": "/registry/index/{shard}.json · /registry/export.json",
     "authoritative": true,
@@ -54,7 +54,7 @@
         "licenseId": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9.+-]{1,63}$" },
         "licenseVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
         "adoptedAt": { "type": "string", "format": "date", "description": "Adoption date. `recentlyRegistered` ordering on the browse landing view uses this — cold-start fairness (WEB-073)." },
-        "apacheConversionDate": { "type": "string", "format": "date" },
+        "apacheConversionDate": { "type": "string", "format": "date", "deprecated": true, "description": "As in repo-record.v1: retired on 2026-12-22 and no longer written, because each part of a repository has its own four years." },
         "language": { "type": ["string", "null"], "maxLength": 40, "description": "Primary language, for the browse facet (WEB-071 v0 subset). Null when GitHub reports none." },
         "topics": { "type": "array", "maxItems": 12, "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,31}$" } },
         "summary": { "type": "string", "maxLength": 300, "description": "Optional display summary echoed from PURPOSE.yml. Repository content — escaped on render." },

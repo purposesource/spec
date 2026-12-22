@@ -568,6 +568,11 @@ remembering the same rule.
 - `check:schemas` check 7 admits the example's entry under `octo--org`, `octo-` and an owner of 39
   characters, and refuses it under `-octo`, an owner of 40 characters and `octo_org`.
 
+### 1.6.1 — unreleased (2026-12-22; ops order D-351)
+
+- **`apacheConversionDate` is retired,** as in `repo-record.v1.json` 1.9.1: no longer written, marked
+  `deprecated`, kept in the schema for the documents published before.
+
 ## registry-index-meta.v1.json
 
 ### 1.0.0 — unreleased
@@ -867,6 +872,16 @@ creating one.
   and has at most 39 characters. Every record that validated still validates.
 - `check:schemas` check 7 admits the example under the same three owners and refuses it under the
   same three, as for the index.
+
+### 1.9.1 — unreleased (2026-12-22; ops order D-351)
+
+- **`license.apacheConversionDate` is retired:** no longer written, and marked `deprecated`. It named the
+  licence version's own publication plus four years, one date for the whole repository. The licence gives every
+  part of the software its own four years, from the day that part was first public under it (section 7), so the
+  date was too early for every repository that adopted later. The property stays in the schema, so a record
+  published before stays valid; a reader must not use it.
+- `license.publishedAt` no longer calls itself the conversion clock's anchor. It is the publication date of the
+  licence version, nothing else.
 
 ## designations-summary.v1.json
 
