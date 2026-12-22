@@ -6547,6 +6547,20 @@ published under version 1 or 2 keeps its words until its holder publishes again.
 version 3; every other vector stays at its version. The settings defaults example carries `about.version` 3, the texts'
 `current`, as the gate requires.*
 
+*Dated note, 2026-12-22 (PS-4841, ops decision D294): version 4 of the texts, in the licence's own words. Its words are
+version 3's but for three places. Medium's paragraph and Long's second paragraph name "public schools and universities,
+and public bodies" among those who use the work for free, where they named "state schools, universities and public
+bodies". Long's second paragraph opens "Anyone may use, modify and share it for free.", where it read "Anyone may use,
+change and share it under its licence." Long's third paragraph says "Each part of the code also becomes available under
+Apache-2.0 four years after it was first public under the licence.", where it read "Each release also becomes available
+under Apache-2.0 four years after its publication.": licence section 7 gives each part its own four years. Short and the
+frame of a person's own words, its heading included, read as version 3's. `current` is 4, so the api stamps version 4
+into a draft at its next save, and a page published under versions 1 to 3 keeps its words until its holder publishes
+again. The schema does not change, so `specVersion` stays 1.0.0; the example's bytes move, and with them its SHA-256 and
+every vendored copy and pin. `check:contributor-page` records version 4's digest beside the others. AB-12 and AB-13 are
+added, AB-2's and AB-3's documents at version 4, one for each text whose words change; every other vector stays at its
+version. The settings defaults example carries `about.version` 4, the texts' `current`, as the gate requires.*
+
 ## consultation-index.v1.json
 
 ### 1.0.0 — unreleased (2026-10-23; ops decision D143; platform migration 0098, PS-1777) — pre-release
