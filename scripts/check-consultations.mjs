@@ -49,7 +49,8 @@
  *   refuses any figure. ADMISSIONS. And it still admits what a real vote holds, each state of the
  *   small-count rule included: a sample that asked fewer than 5, an almost-everyone turnout with
  *   fewer than 10 answering, a numeric turnout under 10, an almost-everyone turnout with nothing per
- *   question, and an admins result with no repository figures.
+ *   question, an admins result with no repository figures, and a vote counted under PP-v1, which is
+ *   not provisional where one counted under PP-v0 always is.
  *
  * Run: node scripts/check-consultations.mjs
  */
@@ -402,6 +403,10 @@ const REFUSED = [
   ['an admins vote that drops its numbers', variant(withdrawal, (f) => { f.document.rule.adminMinStars = null; })],
   ['an admins vote read from contribution counts', variant(withdrawal, (f) => { f.document.algoVersion = 'PP-v0'; f.document.provisional = true; })],
   ['a contributors\' vote without the provisional label', variant(main, (f) => { f.document.provisional = false; })],
+  ['a vote counted under PP-v1 that calls itself provisional', variant(main, (f) => { f.document.algoVersion = 'PP-v1.0'; })],
+  ['a contributors\' vote that names no version', variant(main, (f) => { f.document.algoVersion = null; f.document.provisional = false; })],
+  ['a vote counted under a version nobody published', variant(main, (f) => { f.document.algoVersion = 'PP-v2.0'; f.document.provisional = false; })],
+  ['an admins vote counted under PP-v1', variant(withdrawal, (f) => { f.document.algoVersion = 'PP-v1.0'; })],
   ['an admins result with repository figures', variant(result, (f) => { f.document.audience = 'admins'; f.document.algoVersion = null; f.document.provisional = false; Object.assign(f.document.rule, { contributorWindowMonths: null, windowFirst: null, windowLast: null }); })],
   ['a board answer on a result', variant(result, (f) => { f.document.boardAnswer = clone(main.document.boardAnswer); })],
   ['an answer without the board\'s answer', variant(main, (f) => { f.document.boardAnswer = null; })],
@@ -439,6 +444,9 @@ const ADMITTED = [
     Object.assign(f.document.rule, { contributorWindowMonths: null, windowFirst: null, windowLast: null });
   })],
   ['a vote on the production plane', variant(main, (f) => { f.source = 'platform'; })],
+  // Counted under PP-v1, each kind that names it: the figures are not provisional, and nothing else of the vote changes.
+  ...[['an announcement', announcement], ['a result', result], ['an answer', main]].map(([what, base]) =>
+    [`${what} counted under PP-v1`, variant(base, (f) => { Object.assign(f.document, { algoVersion: 'PP-v1.0', provisional: false }); })]),
 ];
 for (const [what, file] of ADMITTED) {
   if (!voteSchema(file)) {

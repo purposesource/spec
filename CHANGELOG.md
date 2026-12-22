@@ -6327,6 +6327,19 @@ version 3; every other vector stays at its version. The settings defaults exampl
 
 ## consultation.v1.json
 
+### 1.2.0 — unreleased (2026-12-22; ops order D-391, PS-4982)
+
+- Additive. `algoVersion` admits `PP-v1.0` beside `PP-v0`: a vote that asks people who contribute can be read from the
+  monthly counts of either version, and says which. The opening freezes it: a vote opened under one version names that
+  version in its result, its answer or its withdrawal too, whichever version counts by then.
+- `provisional` is true exactly where `algoVersion` is `PP-v0` (FS06-020), and false for a vote read from PP-v1, whose
+  figures are not provisional. A vote read from PP-v1 that calls itself provisional is refused, as one read from PP-v0
+  that does not still is, and so is any version outside the list.
+- Every document the contract admitted it still admits, and the earlier examples keep their bytes. New example:
+  `consultation.v1.pp-v1.example.json`, the announcement of a vote read from three months of PP-v1.
+- `repo-record.v1` and `stats.v1` need no change: their `algoVersion` is an open pattern, and both already bind the
+  provisional label to the PP-v0 versions alone.
+
 ### 1.1.0 — unreleased (2026-10-24; ops decision D143 item 11 and its dated note of 2026-10-19; PS-2300) — **pre-release** change under versioning policy 5
 
 - **Pre-release (versioning rule 5).** The description's reader checks gain three counts a reader can work out, each a
