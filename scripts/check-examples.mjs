@@ -526,6 +526,32 @@ const onHashedRow = ([what, index, change]) => [what, edit(pairedExport.rows[ind
 holdToPlants('ledger-export.v1.json', { refuse: UNPAIRED.map(onExport), admit: PAIRED.map(onExport) });
 holdToPlants('ledger-row.v1.json', { refuse: UNPAIRED.map(onHashedRow), admit: PAIRED.map(onHashedRow) });
 
+/* ledger-row.v1 1.8.0 and ledger-export.v1 1.15.0 (ops decision D273, 2026-12-05; PS-3886): a rate of zero is refused. The
+   lookahead `(?![0.]+$)` stands right after the `^` of the form the rate has had since 1.4.0, and the form itself is unchanged.
+   No example carries a rate of zero, so each plant sets the rate of the one row with a captured exchange: `ledger-row.v1`'s
+   example, and the main export's intake row. The refusals are each spelling of zero the form admitted, and nine places, which
+   it never did; the admissions are the smallest rate eight places can write, the examples' own, a whole rate with a zero
+   fraction, a leading zero and eight places. So a rule that moved anything but zero (a zero fraction or a leading zero
+   refused, a ninth place admitted) refuses or admits one of them. */
+const rateRow = readJson(join(EXAMPLE_DIR, 'ledger-row.v1.example.json'));
+const rateExport = readJson(join(EXAMPLE_DIR, 'ledger-export.v1.example.json'));
+/** [what, the rate the plant carries]. */
+const RATE_REFUSED = [
+  ...['0.0', '0.00000000', '00.0', '000.000'].map((rate) => [`a rate of zero, spelled ${rate}`, rate]),
+  ['a rate of nine places, which the form never admitted', '0.000000001'],
+];
+const RATE_ADMITTED = [
+  ['the smallest rate eight places can write', '0.00000001'],
+  ["the examples' own rate", '0.9'],
+  ['a whole rate, written with a zero fraction', '1.0'],
+  ['a rate with a leading zero, which the form keeps', '00.5'],
+  ['a rate of eight places', '10.12345678'],
+];
+const rateOnRow = ([what, rate]) => [what, edit(rateRow, (r) => { r.fxRate = rate; })];
+const rateOnExportRow = ([what, rate]) => [what, edit(rateExport, (d) => { d.rows[0].fxRate = rate; })];
+holdToPlants('ledger-row.v1.json', { refuse: RATE_REFUSED.map(rateOnRow), admit: RATE_ADMITTED.map(rateOnRow) });
+holdToPlants('ledger-export.v1.json', { refuse: RATE_REFUSED.map(rateOnExportRow), admit: RATE_ADMITTED.map(rateOnExportRow) });
+
 /* stats.v1 1.4.0: the money member is `routedMinor` and the third state `post-first-transfer`, both renamed in place. The three
    state rules moved with them, and a rule left behind on the old name would constrain nothing, so each must still bite under
    the new names. The plants edit the two examples. */

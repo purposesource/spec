@@ -2868,6 +2868,25 @@ row the new-file rule binds absolutely.
 - Nothing is removed and no rule of an existing type moves: every row valid under 1.6.0 is valid under 1.7.0, and no
   committed row's hash preimage moves. A further example: `examples/ledger-row.v1.pool-carry.example.json`.
 
+### 1.8.0 — unreleased (2026-12-22; ops decision D273; PS-327, PS-3539, PS-3886) — pre-release
+
+- **Pre-release (versioning rule 5): `fxRate` refuses a rate of zero.** A rate of zero is refused, by the rule set for
+  every rate member: the lookahead `(?![0.]+$)` right after the `^` of the member's published pattern, the form itself
+  unchanged (ops decision D273, 2026-12-05). So the pattern is `^(?![0.]+$)[0-9]+\.[0-9]{1,8}$`: the form Q 774fe1d3
+  fixed stands word for word behind the lookahead, leading zeros and the one to eight places stay as they were, and only
+  that form's spellings of zero (`"0.0"`, `"00.0"`, `"0.00000000"` and the like) are refused.
+- This closes the hole the 1.4.0 entry recorded. The retype to the decimal string did not carry `exclusiveMinimum: 0`
+  across, and the form admitted `"0.0"` where the old type refused `0`; closing it needed an instrument that says so, and
+  ops decision D273 is that instrument. The rate stays the decimal string Q 774fe1d3 fixed.
+- Nothing else moves. No member, type, enum, `required` list or `dependentRequired` changes, no committed row's hash
+  preimage moves, and every example keeps its bytes: the one with a rate carries `"0.9"`. A row valid under 1.7.0 is
+  valid under 1.8.0 unless its rate is a spelling of zero.
+- `check:examples` holds the rule to planted rows edited from this file's example, with and without format: refused with
+  each spelling of zero (`0.0`, `0.00000000`, `00.0`, `000.000`), and with nine places, which the form never admitted;
+  admitted with the smallest rate eight places can write (`0.00000001`), the examples' own (`0.9`), a whole rate written
+  with a zero fraction (`1.0`), a leading zero (`00.5`) and eight places (`10.12345678`). So a rule that moved anything but
+  zero refuses or admits one of them.
+
 ## ledger-export.v1.json
 
 ### 1.0.0 — unreleased
@@ -3324,6 +3343,24 @@ reasoning: no month export has ever been published with a row in it.
   no source amount, and with a source currency, a rate's source or a rate's day alone, so a rule wider than the row's
   refuses one of them. The same edits, made to the same rows without their `date`, are held to `ledger-row.v1`, which
   refuses and admits each one alike.
+
+### 1.15.0 — unreleased (2026-12-22; ops decision D273, with `ledger-row.v1` 1.8.0; PS-327, PS-3539, PS-3886) — pre-release
+
+- **Pre-release (versioning rule 5): `$defs.exportRow.fxRate` refuses a rate of zero, as the row's does.** A rate of zero
+  is refused, by the rule set for every rate member: the lookahead `(?![0.]+$)` right after the `^` of the member's
+  published pattern, the form itself unchanged (ops decision D273, 2026-12-05). The pattern is the row's,
+  `^(?![0.]+$)[0-9]+\.[0-9]{1,8}$`, so a complete hashed row still validates here unchanged.
+- The 1.4.0 entry's `exclusiveMinimum: 0` note pointed at `ledger-row.v1`'s 1.4.0 section, which recorded the hole and
+  left it to an instrument. Ops decision D273 is that instrument, and the hole closes here and on the row together
+  (`ledger-row.v1` 1.8.0).
+- Nothing else moves. No member, type, enum, `required` list or `dependentRequired` changes, the CSV twin's header is
+  unchanged, and every example keeps its bytes: the one example row with a captured exchange carries `"0.9"`, and so
+  does the API description's. A document valid under 1.14.0 is valid under 1.15.0 unless one of its rows carries a
+  spelling of zero as its rate.
+- `check:examples` holds the rule to planted documents edited from the main example's intake row, the one with a
+  captured rate, with and without format, at the rates of `ledger-row.v1`'s plants: refused with each spelling of zero
+  and with nine places; admitted with the smallest rate eight places can write, the examples' own, a whole rate with a
+  zero fraction, a leading zero and eight places.
 
 ## ledger-chain.v1.json
 

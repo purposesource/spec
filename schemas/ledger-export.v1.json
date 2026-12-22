@@ -4,7 +4,7 @@
   "title": "Monthly ledger export — /ledger/{YYYY}-{MM}.json",
   "description": "The published monthly ledger export (FS-07 §6.2). Immutable once written: regeneration may only re-emit byte-identical content for a locked month, and a divergence is an alert, not a fix (FS07-051). The `.csv` twin carries the same rows flat; the human ledger page generates from the same rows, and any divergence between page, JSON and CSV is a defect (VS-37, ENG-043/044).\n\nThe shadow section, when present, carries its label IN BAND so no downstream consumer can strip it accidentally: contributor votes are computed and NOT used for routing until the fairness-review gate opens (D27, FS07-052).\n\nDisplay law: pages generate exclusively from these rows; per-contributor money respects the published materiality floor; unclaimed shares appear in aggregate only; there are no leaderboards (FS07-052, D15).\n\nAt P-M2 there are no allocation rows and no `policy`/`totals` allocation figures — the export carries intake rows only, and before the first money moves the ledger page says 'no money has moved yet' in words rather than rendering a zero (FS07-100, VS-37).",
   "x-psn": {
-    "specVersion": "1.14.0",
+    "specVersion": "1.15.0",
     "phase": "P-M2 (intake rows only); P-M3 locked months carry policy, batch and shadow (1.7.0); a month on the credit-month key names its poolBasis and carries its close's payout rows (1.9.0); a month whose close carries no payout may name no Recipient List version (1.11.0); and its close may carry the pool of the month before, below 0 (1.12.0)",
     "artifactPath": "/ledger/{YYYY}-{MM}.json (+ .csv twin)",
     "authoritative": true,
@@ -184,7 +184,7 @@
         "currency": { "$ref": "#/$defs/currency" },
         "srcAmountMinor": { "type": "integer" },
         "srcCurrency": { "$ref": "#/$defs/currency" },
-        "fxRate": { "type": "string", "pattern": "^[0-9]+\\.[0-9]{1,8}$", "description": "The rate captured at transaction time, as the DECIMAL STRING the hashed row carries (`ledger-row.v1`): FS-07 §5 stores `numeric(18,8)`, and because the member sits inside the body `rowHash` is taken over (FS07-040), one rate must have exactly one JCS serialisation or two conforming implementations disagree on the hash of the same row. *(Changed 2026-09-08, pre-release: it was `{\"type\": \"number\"}`. Superseded, kept as history: a JSON number.)*" },
+        "fxRate": { "type": "string", "pattern": "^(?![0.]+$)[0-9]+\\.[0-9]{1,8}$", "description": "The rate captured at transaction time, as the DECIMAL STRING the hashed row carries (`ledger-row.v1`): FS-07 §5 stores `numeric(18,8)`, and because the member sits inside the body `rowHash` is taken over (FS07-040), one rate must have exactly one JCS serialisation or two conforming implementations disagree on the hash of the same row. *(Changed 2026-09-08, pre-release: it was `{\"type\": \"number\"}`. Superseded, kept as history: a JSON number.)* A rate of zero is refused, as on the row (1.15.0, pre-release; ops decision D273, 2026-12-05): the lookahead `(?![0.]+$)` stands right after the `^` of the row's form, which is itself unchanged, so the form's spellings of zero (`0.0`, `00.0`, `0.00000000` and the like) fail and every other spelling passes or fails as before." },
         "fxSource": { "type": "string", "maxLength": 64 },
         "fxDate": { "type": "string", "format": "date" },
         "repoNodeId": { "$ref": "#/$defs/githubNodeId" },
