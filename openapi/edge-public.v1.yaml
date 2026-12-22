@@ -2226,7 +2226,6 @@ paths:
                         licenseId: PurposeSource-1.0
                         licenseVersion: '1.0'
                         adoptedAt: '2027-03-14'
-                        apacheConversionDate: '2031-01-15'
                         language: Rust
                         recordUrl: https://api.purposesource.org/v1/registry/repo/R_kgDOAbc123.json
                         badgeUrl: https://api.purposesource.org/badge/R_kgDOAbc123.json
@@ -2335,7 +2334,6 @@ paths:
                       id: PurposeSource-1.0
                       version: '1.0'
                       publishedAt: '2027-01-15'
-                      apacheConversionDate: '2031-01-15'
                       adoptedAt: '2027-03-14'
                       textSha256: 9f2c1d4e5a6b7c8d9e0f1a2b3c4d5e6f9f2c1d4e5a6b7c8d9e0f1a2b3c4d5e6f
                     manifest:
