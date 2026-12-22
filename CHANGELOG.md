@@ -2868,6 +2868,25 @@ row the new-file rule binds absolutely.
 - Nothing is removed and no rule of an existing type moves: every row valid under 1.6.0 is valid under 1.7.0, and no
   committed row's hash preimage moves. A further example: `examples/ledger-row.v1.pool-carry.example.json`.
 
+### 1.8.0 — unreleased (2026-12-22; ops decision D273; PS-327, PS-3539, PS-3886) — pre-release
+
+- **Pre-release (versioning rule 5): `fxRate` refuses a rate of zero.** A rate of zero is refused, by the rule set for
+  every rate member: the lookahead `(?![0.]+$)` right after the `^` of the member's published pattern, the form itself
+  unchanged (ops decision D273, 2026-12-05). So the pattern is `^(?![0.]+$)[0-9]+\.[0-9]{1,8}$`: the form Q 774fe1d3
+  fixed stands word for word behind the lookahead, leading zeros and the one to eight places stay as they were, and only
+  that form's spellings of zero (`"0.0"`, `"00.0"`, `"0.00000000"` and the like) are refused.
+- This closes the hole the 1.4.0 entry recorded. The retype to the decimal string did not carry `exclusiveMinimum: 0`
+  across, and the form admitted `"0.0"` where the old type refused `0`; closing it needed an instrument that says so, and
+  ops decision D273 is that instrument. The rate stays the decimal string Q 774fe1d3 fixed.
+- Nothing else moves. No member, type, enum, `required` list or `dependentRequired` changes, no committed row's hash
+  preimage moves, and every example keeps its bytes: the one with a rate carries `"0.9"`. A row valid under 1.7.0 is
+  valid under 1.8.0 unless its rate is a spelling of zero.
+- `check:examples` holds the rule to planted rows edited from this file's example, with and without format: refused with
+  each spelling of zero (`0.0`, `0.00000000`, `00.0`, `000.000`), and with nine places, which the form never admitted;
+  admitted with the smallest rate eight places can write (`0.00000001`), the examples' own (`0.9`), a whole rate written
+  with a zero fraction (`1.0`), a leading zero (`00.5`) and eight places (`10.12345678`). So a rule that moved anything but
+  zero refuses or admits one of them.
+
 ## ledger-export.v1.json
 
 ### 1.0.0 — unreleased
@@ -3285,6 +3304,100 @@ reasoning: no month export has ever been published with a row in it.
   carries one.
 - The CSV twin's header is unchanged: the row uses `assignedMonth`, `assignedAmountMinor` and `externalKey`, which are
   columns already.
+
+### 1.13.0 — unreleased (2026-12-22; the orchestrator's word of 2026-11-25T13:56Z on PS-333, item 1) — pre-release
+
+- **Pre-release (versioning rule 5): `$defs.exportRow` requires the ten members every row carries.** `required` was
+  `ledId`, `seq`, `type`, `amountMinor` and `rowHash`; it adds `month`, `currency`, `emittingJob`, `createdAt` and
+  `prevHash`, in the row contract's order, so it is the ten `ledger-row.v1` requires. 1.4.0 made the export row a
+  superset of the hashed row's members but took on no obligation to carry them, so a row with those five removed still
+  validated, and it could not be recomputed under FS07-040, whose hash starts from `prevHash` and covers the other four.
+  Both producers already write all ten on every row: the platform's ledger table holds each of them as a column that
+  cannot be empty, and the website's pre-launch builder publishes every member a row's month file holds, adding the
+  chain members where a sample file has none, while its guards hold every committed month file to `ledger-row.v1`.
+- Nothing else becomes required. `date` stays optional, and so does every member only some rows carry, as on the row:
+  that an export row holds every member of its hashed body stays the producer's rule.
+- The `rows` description says what the schema requires, its earlier sentence kept as history. Every example keeps its
+  bytes: each row of both examples, and of the API description's, already carries the ten. A document valid under
+  1.12.0 is valid under 1.13.0 when each of its rows carries the ten.
+- `check:examples` holds the rule to planted documents edited from this file's example: refused without each of the
+  five members, and without all five on an intake row and on a narrative row; admitted as the example stands, with
+  `ledger-row.v1`'s own example as a row (its `date` added), without `date`, and with no captured rate at all.
+
+### 1.14.0 — unreleased (2026-12-22; `ledger-row.v1`'s `dependentRequired`, mirrored; PS-341, PS-3538) — pre-release
+
+- **Pre-release (versioning rule 5): `$defs.exportRow` carries the row's `dependentRequired`.** `srcAmountMinor` requires
+  `srcCurrency` and `fxRate`, and `fxRate` requires `fxSource` and `fxDate`, exactly as in `ledger-row.v1`'s own
+  `dependentRequired`, which its 1.4.0 entry records as unchanged by the rate's retype. This file's 1.4.0 made the export
+  row the row's member set plus `date`, so that a complete hashed row validates here unchanged, and gave the CSV twin
+  `fxSource` and `fxDate` so that it no longer published an unpaired `fxRate`. The schema itself never carried the pairing:
+  an export row with a rate and no source or day, or with a source amount and no rate, was admitted here while the row
+  contract refuses the same body.
+- Nothing else moves. No member, type, enum or `required` list changes, and the CSV twin's header is unchanged. Every
+  example keeps its bytes: of the two export examples' rows, only the main example's intake row carries a captured
+  exchange, and it carries all five members. A document valid under 1.13.0 is valid under 1.14.0 when none of its rows
+  carries a source amount without its currency and rate, or a rate without its source and day.
+- `check:examples` holds the rule to planted documents edited from the main example: refused with a rate but no source, no
+  day or neither, with a rate alone, with a source amount but no rate or no currency, with a source amount alone, and with a
+  rate alone on the month note; admitted with the exchange whole, with none of it, with a rate, its source and its day but
+  no source amount, and with a source currency, a rate's source or a rate's day alone, so a rule wider than the row's
+  refuses one of them. The same edits, made to the same rows without their `date`, are held to `ledger-row.v1`, which
+  refuses and admits each one alike.
+
+### 1.15.0 — unreleased (2026-12-22; ops decision D273, with `ledger-row.v1` 1.8.0; PS-327, PS-3539, PS-3886) — pre-release
+
+- **Pre-release (versioning rule 5): `$defs.exportRow.fxRate` refuses a rate of zero, as the row's does.** A rate of zero
+  is refused, by the rule set for every rate member: the lookahead `(?![0.]+$)` right after the `^` of the member's
+  published pattern, the form itself unchanged (ops decision D273, 2026-12-05). The pattern is the row's,
+  `^(?![0.]+$)[0-9]+\.[0-9]{1,8}$`, so a complete hashed row still validates here unchanged.
+- The 1.4.0 entry's `exclusiveMinimum: 0` note pointed at `ledger-row.v1`'s 1.4.0 section, which recorded the hole and
+  left it to an instrument. Ops decision D273 is that instrument, and the hole closes here and on the row together
+  (`ledger-row.v1` 1.8.0).
+- Nothing else moves. No member, type, enum, `required` list or `dependentRequired` changes, the CSV twin's header is
+  unchanged, and every example keeps its bytes: the one example row with a captured exchange carries `"0.9"`, and so
+  does the API description's. A document valid under 1.14.0 is valid under 1.15.0 unless one of its rows carries a
+  spelling of zero as its rate.
+- `check:examples` holds the rule to planted documents edited from the main example's intake row, the one with a
+  captured rate, with and without format, at the rates of `ledger-row.v1`'s plants: refused with each spelling of zero
+  and with nine places; admitted with the smallest rate eight places can write, the examples' own, a whole rate with a
+  zero fraction, a leading zero and eight places.
+
+### 1.16.0 — unreleased (2026-12-22; the orchestrator's order of 2026-12-05T13:48Z section 7, which starts PS-3933 on PS-333's cut, and their answer of 2026-12-08T19:36Z, which agrees its scope and numbers it after PS-3538's and PS-3886's) — pre-release
+
+- **Pre-release (versioning rule 5): `$defs.exportRow` requires, per row type, the members the row contract requires.**
+  `ledger-row.v1`'s `allOf` holds nine per-type conditions, and the export row carried none of them: a `month-lock` row
+  without `monthDigest`, a `reserve-retention` row without `note`, a `payout-assign` row without `assignedLedId` — each
+  refused by `ledger-row.v1` — still validated inside an export, and each of those members sits in the hashed body
+  (FS07-040), so a producer that dropped one published a row nobody could recompute, and the contract would not notice.
+  The six conditions that require members are now mirrored onto `$defs.exportRow`, required-only and in the row
+  contract's order: `monthDigest` on a `month-lock` row; `note` on a `reserve-retention` or `hardship-pay` row;
+  `assignedLedId`, `assignedMonth`, `assignedAmountMinor`, `payoutRef` and `externalKey` on a `payout-assign` row;
+  `payoutRef`, `movement` and `externalKey` on a `payout-setoff` row; `externalKey` on an `interest-in` row; and
+  `assignedMonth`, `assignedAmountMinor` and `externalKey` on a `pool-carry` row. They are read from `ledger-row.v1`
+  1.8.0, whose nine conditions are 1.7.0's, condition for condition: its one change, a rate of zero refused (ops
+  decision D273), moved none of them.
+- The row contract's per-type VALUE rules (a zero or bounded `amountMinor`, an `externalKey` form, the key members kept
+  off the other types) are not mirrored: they bind the hashed row, whose own contract states them, and the document's
+  `allOf` already keeps the key's members off a month that is not on the credit-month key. 1.13.0's "the ten members
+  every row carries" stays exactly true; what moves is that a member only SOME rows carry is now required on exactly
+  the types whose row contract requires it, and stays optional everywhere else.
+- Both producers already write each member on its type, read before this bump. The platform holds them in `ledger_rows`
+  itself — per-type CHECK constraints and the insert trigger's key grammar on the four credit-month types, and the lock
+  writer composes every `month-lock` row with its digest and every `reserve-retention` row with its note, a line
+  emitted every month with its rule in the note even at zero — and the exporter copies every member a row carries. The
+  website's pre-launch builder takes no row these conditions reach from a committed month file: it refuses every type
+  they name there, by name (a committed file's v0 whitelist is intake plus the narrative rows). Its sample allocator
+  emits two of those types, a `month-lock` and a `reserve-retention` row in each locked sample month, and the sample
+  plane publishes each with its member, the lock row's `monthDigest` and the retention row's `note`; the published-plane
+  verifier already holds every published row, `date` dropped, to `ledger-row.v1` itself, whose conditions imply these.
+- Nothing else becomes required: `date` stays optional, and so does every member no condition names, as on the row.
+  Every example keeps its bytes: each conditioned row of the credit-month example already carries its members.
+- `check:examples` holds the rule to planted documents edited from the credit-month export, one refusal per condition
+  and member — eleven over the example's own rows, a `hardship-pay` strip on the retention row retyped (the struck type
+  stays a published value, so a document written earlier may carry one), and three over a `pool-carry` row built from
+  the export's own close, the example carrying none, its document admitted whole before its strips are refused. The
+  admissions prove the rule is no wider: an intake row without `externalKey` and a narrative row without `note` stay
+  admitted.
 
 ## ledger-chain.v1.json
 
