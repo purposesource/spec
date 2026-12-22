@@ -2230,7 +2230,7 @@ paths:
                         language: Rust
                         recordUrl: https://api.purposesource.org/v1/registry/repo/R_kgDOAbc123.json
                         badgeUrl: https://api.purposesource.org/badge/R_kgDOAbc123.json
-                        pageUrl: https://purposesource.org/registry/acme/widget-engine
+                        pageUrl: https://purposesource.org/registry/repo/R_kgDOAbc123
         '404':
           $ref: '#/components/responses/NotFound'
         '429':
@@ -2613,7 +2613,7 @@ paths:
                         rowHash: 4d7a1c0b9e8f2a3b5c6d7e8f90a1b2c34d7a1c0b9e8f2a3b5c6d7e8f90a1b2c3
                     headHash: 4d7a1c0b9e8f2a3b5c6d7e8f90a1b2c34d7a1c0b9e8f2a3b5c6d7e8f90a1b2c3
                     prevHeadHash: '0000000000000000000000000000000000000000000000000000000000000000'
-                    methodologyUrl: https://purposesource.org/trust/ledger-methodology
+                    methodologyUrl: https://purposesource.org/trust/money
         '404':
           $ref: '#/components/responses/NotFound'
         '429':
