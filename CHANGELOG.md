@@ -3362,6 +3362,43 @@ reasoning: no month export has ever been published with a row in it.
   and with nine places; admitted with the smallest rate eight places can write, the examples' own, a whole rate with a
   zero fraction, a leading zero and eight places.
 
+### 1.16.0 — unreleased (2026-12-22; the orchestrator's order of 2026-12-05T13:48Z section 7, which starts PS-3933 on PS-333's cut, and their answer of 2026-12-08T19:36Z, which agrees its scope and numbers it after PS-3538's and PS-3886's) — pre-release
+
+- **Pre-release (versioning rule 5): `$defs.exportRow` requires, per row type, the members the row contract requires.**
+  `ledger-row.v1`'s `allOf` holds nine per-type conditions, and the export row carried none of them: a `month-lock` row
+  without `monthDigest`, a `reserve-retention` row without `note`, a `payout-assign` row without `assignedLedId` — each
+  refused by `ledger-row.v1` — still validated inside an export, and each of those members sits in the hashed body
+  (FS07-040), so a producer that dropped one published a row nobody could recompute, and the contract would not notice.
+  The six conditions that require members are now mirrored onto `$defs.exportRow`, required-only and in the row
+  contract's order: `monthDigest` on a `month-lock` row; `note` on a `reserve-retention` or `hardship-pay` row;
+  `assignedLedId`, `assignedMonth`, `assignedAmountMinor`, `payoutRef` and `externalKey` on a `payout-assign` row;
+  `payoutRef`, `movement` and `externalKey` on a `payout-setoff` row; `externalKey` on an `interest-in` row; and
+  `assignedMonth`, `assignedAmountMinor` and `externalKey` on a `pool-carry` row. They are read from `ledger-row.v1`
+  1.8.0, whose nine conditions are 1.7.0's, condition for condition: its one change, a rate of zero refused (ops
+  decision D273), moved none of them.
+- The row contract's per-type VALUE rules (a zero or bounded `amountMinor`, an `externalKey` form, the key members kept
+  off the other types) are not mirrored: they bind the hashed row, whose own contract states them, and the document's
+  `allOf` already keeps the key's members off a month that is not on the credit-month key. 1.13.0's "the ten members
+  every row carries" stays exactly true; what moves is that a member only SOME rows carry is now required on exactly
+  the types whose row contract requires it, and stays optional everywhere else.
+- Both producers already write each member on its type, read before this bump. The platform holds them in `ledger_rows`
+  itself — per-type CHECK constraints and the insert trigger's key grammar on the four credit-month types, and the lock
+  writer composes every `month-lock` row with its digest and every `reserve-retention` row with its note, a line
+  emitted every month with its rule in the note even at zero — and the exporter copies every member a row carries. The
+  website's pre-launch builder takes no row these conditions reach from a committed month file: it refuses every type
+  they name there, by name (a committed file's v0 whitelist is intake plus the narrative rows). Its sample allocator
+  emits two of those types, a `month-lock` and a `reserve-retention` row in each locked sample month, and the sample
+  plane publishes each with its member, the lock row's `monthDigest` and the retention row's `note`; the published-plane
+  verifier already holds every published row, `date` dropped, to `ledger-row.v1` itself, whose conditions imply these.
+- Nothing else becomes required: `date` stays optional, and so does every member no condition names, as on the row.
+  Every example keeps its bytes: each conditioned row of the credit-month example already carries its members.
+- `check:examples` holds the rule to planted documents edited from the credit-month export, one refusal per condition
+  and member — eleven over the example's own rows, a `hardship-pay` strip on the retention row retyped (the struck type
+  stays a published value, so a document written earlier may carry one), and three over a `pool-carry` row built from
+  the export's own close, the example carrying none, its document admitted whole before its strips are refused. The
+  admissions prove the rule is no wider: an intake row without `externalKey` and a narrative row without `note` stay
+  admitted.
+
 ## ledger-chain.v1.json
 
 ### 1.0.0 — unreleased

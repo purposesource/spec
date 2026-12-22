@@ -64,6 +64,15 @@
  * rule is no wider than the ten: `date` and a captured rate, which only some rows carry, stay optional, and the export row is
  * still a superset of the row: `ledger-row.v1`'s own example, its `date` added, is a row of the export.
  *
+ * THE MEMBERS A ROW'S TYPE REQUIRES (added 2026-12-22: `ledger-export.v1` 1.16.0). The required halves of
+ * `ledger-row.v1`'s per-type conditions are mirrored onto the export row, and every conditioned row of the credit-month
+ * example already carries its members, so the examples cannot show the refusals: planted documents edited from that
+ * export hold them, one per condition and member. The example has no `pool-carry` row, so one is built from its own
+ * close and its document admitted whole before each strip is refused; `hardship-pay` is struck and never written again,
+ * but it stays a value of the published enum, so a document written earlier may carry one and the condition is held on
+ * the retention row retyped. The admissions prove the rule is no wider than the conditions: an intake row without
+ * `externalKey` and a narrative row without `note` stay admitted.
+ *
  * A BATCH THAT NAMES NO RECIPIENT LIST VERSION (added 2026-11-08: `ledger-export.v1` 1.11.0; ops decision
  * D200 item 3). No example carries one, because the credit-month export's close carries payouts; that the
  * contract admits such a batch only on a credit month that carries none of the key's three row types and
@@ -470,6 +479,40 @@ const NEWLY_REQUIRED = ['month', 'currency', 'emittingJob', 'createdAt', 'prevHa
 const CAPTURED_RATE = ['srcAmountMinor', 'srcCurrency', 'fxRate', 'fxSource', 'fxDate'];
 /** The main export with `change` applied to its row at `index` (0: the intake row with a rate; 1: the month note). */
 const exportRowEdited = (change, index = 0) => edit(mainExport, (d) => change(d.rows[index]));
+/* ledger-export.v1 1.16.0 (PS-3933): per row type, the export row requires the members the row contract's own conditions
+   require — the required halves of `ledger-row.v1`'s `allOf`, value rules not mirrored. The plants edit the credit-month
+   export, whose close carries every conditioned type but `pool-carry`; that row is built from the close itself, on the
+   month-lock row's members, and its document is admitted whole so each strip is refused for the stripped member alone. */
+const rowOfType = (d, type) => d.rows.find((row) => row.type === type);
+const creditRowEdited = (type, change) => edit(creditExport, (d) => change(rowOfType(d, type)));
+/** The per-type required members 1.16.0 mirrors, over the conditioned types the credit-month example carries. */
+const PER_TYPE_REQUIRED = [
+  ['month-lock', ['monthDigest']],
+  ['reserve-retention', ['note']],
+  ['payout-assign', ['assignedLedId', 'assignedMonth', 'assignedAmountMinor', 'payoutRef', 'externalKey']],
+  ['payout-setoff', ['payoutRef', 'movement', 'externalKey']],
+  ['interest-in', ['externalKey']],
+];
+const withCarry = edit(creditExport, (d) => {
+  d.rows.splice(d.rows.length - 1, 0, {
+    ledId: 'led_01hzpqcarry000000000000000',
+    month: d.month,
+    seq: 428,
+    type: 'pool-carry',
+    date: '2027-12-01',
+    amountMinor: 0,
+    currency: d.currency,
+    assignedMonth: '2027-10',
+    assignedAmountMinor: -1250,
+    externalKey: 'car:2027-10',
+    note: 'Carries the pool of 2027-10, below zero, into this close (FS07-020).',
+    emittingJob: 'jobs.allocator',
+    createdAt: '2027-12-01T09:10:00Z',
+    prevHash: '3a138cbd0e46f81b30c4f8d08e139ce42929ddbc29908a8e10698f0700f8a797',
+    rowHash: '28716eb711e51ebec1fe397ef9a3beaa547eb906bd8e61207da7422c6f241829',
+  });
+});
+const carryEdited = (change) => edit(withCarry, (d) => change(rowOfType(d, 'pool-carry')));
 holdToPlants('ledger-export.v1.json', {
   refuse: [
     ["a reserve target's currency without the target", edit(creditExport, (d) => { inDollars(d); delete d.policy.reserveTargetMinor; })],
@@ -480,6 +523,12 @@ holdToPlants('ledger-export.v1.json', {
     ...NEWLY_REQUIRED.map((member) => [`an export row without \`${member}\``, exportRowEdited((r) => strip(r, [member]))]),
     ['an intake export row without all five members 1.12.0 left optional', exportRowEdited((r) => strip(r, NEWLY_REQUIRED))],
     ['a narrative export row without all five members 1.12.0 left optional', exportRowEdited((r) => strip(r, NEWLY_REQUIRED), 1)],
+    ...PER_TYPE_REQUIRED.flatMap(([type, members]) => members.map((member) =>
+      [`a \`${type}\` row without \`${member}\``, creditRowEdited(type, (r) => strip(r, [member]))])),
+    ['a `hardship-pay` row without `note` (the retention row retyped: the struck type stays a published value)',
+      creditRowEdited('reserve-retention', (r) => { r.type = 'hardship-pay'; strip(r, ['note']); })],
+    ...['assignedMonth', 'assignedAmountMinor', 'externalKey'].map((member) =>
+      [`a \`pool-carry\` row without \`${member}\``, carryEdited((r) => strip(r, [member]))]),
   ],
   admit: [
     ["a month locked in the fees account's currency, its reserve target in the reserve account's", edit(creditExport, inDollars)],
@@ -490,6 +539,10 @@ holdToPlants('ledger-export.v1.json', {
     ["`ledger-row.v1`'s own example as an export row, its date added", edit(mainExport, (d) => { d.rows[0] = { ...clone(hashedRow), date: '2027-06-01' }; })],
     ['an export row without its date, which stays optional', exportRowEdited((r) => strip(r, ['date']))],
     ['an export row with no captured rate at all, which only some rows carry', exportRowEdited((r) => strip(r, CAPTURED_RATE))],
+    ['a close carrying the pool of the month before: a `pool-carry` row, its three members on it', withCarry],
+    ['a `hardship-pay` row with its note (the retention row retyped)', creditRowEdited('reserve-retention', (r) => { r.type = 'hardship-pay'; })],
+    ['an intake row without `externalKey`, which no condition of its type names', creditRowEdited('pool-in', (r) => strip(r, ['externalKey']))],
+    ['a narrative row without `note`, required only on the two D34 lines', exportRowEdited((r) => strip(r, ['note']), 1)],
   ],
 });
 
