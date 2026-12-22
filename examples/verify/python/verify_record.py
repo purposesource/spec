@@ -30,6 +30,7 @@ COMPACT = re.compile(r"[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+")
 INSTANT = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,9})?(Z|[+-][0-9]{2}:[0-9]{2})")
 TEST_KID = re.compile(r"psn-(dev|sandbox)-")
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
+MAX_DEPTH = 64  # lists and objects inside each other; .NET's own reader stops at the same depth
 
 # The claim that says when a token was signed, by its header's `typ`. A licence record has no `typ`.
 SIGNED_AT_WITHOUT_TYP = "generatedAt"
@@ -183,12 +184,25 @@ def _decode(segment: str) -> bytes:
     return data
 
 
+def _too_deep(value: object) -> bool:
+    """Whether lists or objects stand inside each other more than MAX_DEPTH times. Some Python versions read any depth."""
+    level = [value]
+    for _ in range(MAX_DEPTH):
+        level = [
+            child
+            for item in level
+            if isinstance(item, (dict, list))
+            for child in (item.values() if isinstance(item, dict) else item)
+        ]
+    return any(isinstance(item, (dict, list)) for item in level)
+
+
 def _object(segment: str) -> dict:
     try:
         value = json.loads(_decode(segment).decode("utf-8"))
     except (ValueError, RecursionError):
         raise Refused("token_malformed") from None
-    if not isinstance(value, dict):
+    if not isinstance(value, dict) or _too_deep(value):
         raise Refused("token_malformed")
     return value
 
