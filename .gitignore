@@ -3,6 +3,10 @@ node_modules/
 # Redocly writes its telemetry/cache here when it runs.
 .redocly-cache/
 
+# What `dotnet run` builds beside the .NET example.
+examples/verify/dotnet/bin/
+examples/verify/dotnet/obj/
+
 # Editor / OS noise
 .DS_Store
 Thumbs.db

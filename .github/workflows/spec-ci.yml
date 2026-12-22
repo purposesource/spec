@@ -148,6 +148,17 @@ jobs:
         # copies refuse a production key without its standing. Each rule is proved able to fail first.
         run: npm run check:jwks
 
+      - name: The Python example's one library
+        # The runner's image brings Python, Go and the .NET SDK. `cryptography` comes from Ubuntu's own signed archive
+        # where the image does not hold it already; the npm package gains nothing for it.
+        run: python3 -c 'import cryptography' || { sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-cryptography; }
+
+      - name: The licence record examples in Python, Go and .NET give the published verdict
+        # PS-4910: a company copies these into its own tooling. All three run over the frozen certificates, the sample
+        # record with characters changed, and a token for every code of `x-psn.keyVerdict`, and must agree with it.
+        # A language that is missing here fails the step; on a laptop it is skipped and said so.
+        run: npm run check:verify-examples
+
       - name: The contributor page's link table keeps its rules and gives every golden answer
         # After the examples step, because the table is an example (it IS the published table, as
         # the category menu's example is the menu) and has to be a valid instance first. The schema
