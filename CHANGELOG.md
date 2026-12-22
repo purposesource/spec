@@ -120,6 +120,11 @@ The SBOM-compatible listing (2026-11-24; FS-04 FS04-067, URS APP-061) adds one m
 `purpose-licenses-cyclonedx.v1.json`, the lines of `purpose-licenses.csv` as a CycloneDX 1.6 JSON file, one component per
 line, never published — forty-seven schemas in all.
 
+Code that verifies a signed licence record offline (2026-12-22; URS WEB-096, PS-4910) is new under `examples/verify/`, in
+Python, Go and .NET, with one sample record signed by the published test key. It adds no schema and changes none: the three
+programs follow `jwks.v1`'s key verdict as it stands, and `check:verify-examples` runs them over the frozen certificates of
+`coverage/waiver-certificate-vectors.json`.
+
 ### Contracts published beyond the initially-scoped ten
 
 Nine schemas were added because another repository's acceptance test names a schema

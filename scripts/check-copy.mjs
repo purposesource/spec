@@ -50,7 +50,7 @@ const ALLOW_MARKER = 'copy-lint-allow: mention';
 
 const SCAN_DIRS = ['schemas', 'openapi', 'coverage', 'examples', 'kits', 'scripts', '.github'];
 const SCAN_FILES = ['README.md', 'REFERENCE.md', 'CHANGELOG.md', 'NOTICE', 'redocly.yaml', 'spec.config.json', 'package.json'];
-const SCAN_EXTENSIONS = ['.md', '.json', '.yaml', '.yml', '.ts', '.mjs', '.txt', ''];
+const SCAN_EXTENSIONS = ['.md', '.json', '.yaml', '.yml', '.ts', '.mjs', '.py', '.go', '.cs', '.txt', ''];
 
 // Leak and placeholder guards. Nothing here is a judgement call.
 const LEAK_RULES = [
@@ -179,7 +179,8 @@ function walk(dir, out = []) {
     const full = join(dir, entry);
     const stat = statSync(full);
     if (stat.isDirectory()) {
-      if (entry === 'node_modules' || entry === '.git') continue;
+      // `bin` and `obj` are what `dotnet run` leaves beside the .NET example; git ignores both.
+      if (['node_modules', '.git', 'bin', 'obj'].includes(entry)) continue;
       walk(full, out);
     } else if (SCAN_EXTENSIONS.some((ext) => (ext === '' ? !entry.includes('.') : entry.endsWith(ext)))) {
       out.push(full);

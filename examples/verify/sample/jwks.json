@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2027-06-01T00:00:00Z",
+  "keys": [
+    {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "QGSfkBqYpIJYVGb6fBBQVBIpGJ48YbbqRmL5oYTwKxY",
+      "y": "GBweW6NlhR2OCK-pY89_8HEQxodXm2me66grGErd22g",
+      "kid": "psn-dev-2026-1",
+      "alg": "ES256",
+      "use": "sig",
+      "psn:status": "active",
+      "psn:validityWindow": {
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": null
+      }
+    }
+  ]
+}
