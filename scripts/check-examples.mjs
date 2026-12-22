@@ -58,6 +58,12 @@
  * export's `policy.reserveTargetCurrency`, and for the counter's money rules, which moved with
  * `stats.v1`'s renamed member and state and must still bite under the new names.
  *
+ * THE TEN MEMBERS EVERY EXPORT ROW CARRIES (added 2026-12-22: `ledger-export.v1` 1.13.0). Every example row already
+ * carries the ten members `ledger-row.v1` requires, so the examples cannot show that a row without one is now refused:
+ * planted documents edited from the main export hold it, on an intake row and on a narrative row. The admissions prove the
+ * rule is no wider than the ten: `date` and a captured rate, which only some rows carry, stay optional, and the export row is
+ * still a superset of the row: `ledger-row.v1`'s own example, its `date` added, is a row of the export.
+ *
  * A BATCH THAT NAMES NO RECIPIENT LIST VERSION (added 2026-11-08: `ledger-export.v1` 1.11.0; ops decision
  * D200 item 3). No example carries one, because the credit-month export's close carries payouts; that the
  * contract admits such a batch only on a credit month that carries none of the key's three row types and
@@ -454,6 +460,16 @@ const noPayout = edit(creditExport, (d) => {
 const withRowOf = (type) => edit(noPayout, (d) => {
   d.rows.splice(d.rows.length - 1, 0, clone(creditExport.rows.find((row) => row.type === type)));
 });
+/* ledger-export.v1 1.13.0 (PS-333): an export row carries the ten members every row carries, the ten `ledger-row.v1` requires,
+   and no more is required of it. The plants edit the main export: its first row is the one intake row with a captured rate, its
+   second a narrative row. */
+const mainExport = readJson(join(EXAMPLE_DIR, 'ledger-export.v1.example.json'));
+const hashedRow = readJson(join(EXAMPLE_DIR, 'ledger-row.v1.example.json'));
+/** The five of the ten that 1.12.0's export row could leave out. */
+const NEWLY_REQUIRED = ['month', 'currency', 'emittingJob', 'createdAt', 'prevHash'];
+const CAPTURED_RATE = ['srcAmountMinor', 'srcCurrency', 'fxRate', 'fxSource', 'fxDate'];
+/** The main export with `change` applied to its row at `index` (0: the intake row with a rate; 1: the month note). */
+const exportRowEdited = (change, index = 0) => edit(mainExport, (d) => change(d.rows[index]));
 holdToPlants('ledger-export.v1.json', {
   refuse: [
     ["a reserve target's currency without the target", edit(creditExport, (d) => { inDollars(d); delete d.policy.reserveTargetMinor; })],
@@ -461,12 +477,19 @@ holdToPlants('ledger-export.v1.json', {
     ...LIST_ROW_TYPES.map((type) => [`a batch that names no Recipient List version beside a \`${type}\` row`, withRowOf(type)]),
     ['a batch that names no Recipient List version on a month that names no pool basis', edit(noPayout, (d) => { delete d.poolBasis; })],
     ['a batch that names no Recipient List version on a settlement month', edit(noPayout, (d) => { d.poolBasis = 'settlement-month'; })],
+    ...NEWLY_REQUIRED.map((member) => [`an export row without \`${member}\``, exportRowEdited((r) => strip(r, [member]))]),
+    ['an intake export row without all five members 1.12.0 left optional', exportRowEdited((r) => strip(r, NEWLY_REQUIRED))],
+    ['a narrative export row without all five members 1.12.0 left optional', exportRowEdited((r) => strip(r, NEWLY_REQUIRED), 1)],
   ],
   admit: [
     ["a month locked in the fees account's currency, its reserve target in the reserve account's", edit(creditExport, inDollars)],
     ['a policy block as 1.9.1 wrote it (the credit-month example as it stands)', creditExport],
     ['a credit month whose close carries no payout, its batch naming no Recipient List version', noPayout],
     ['the same month naming a version', edit(noPayout, (d) => { d.batch.recipientListVersion = creditExport.batch.recipientListVersion; })],
+    ['an open month as the main example stands', mainExport],
+    ["`ledger-row.v1`'s own example as an export row, its date added", edit(mainExport, (d) => { d.rows[0] = { ...clone(hashedRow), date: '2027-06-01' }; })],
+    ['an export row without its date, which stays optional', exportRowEdited((r) => strip(r, ['date']))],
+    ['an export row with no captured rate at all, which only some rows carry', exportRowEdited((r) => strip(r, CAPTURED_RATE))],
   ],
 });
 

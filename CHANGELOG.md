@@ -3286,6 +3286,25 @@ reasoning: no month export has ever been published with a row in it.
 - The CSV twin's header is unchanged: the row uses `assignedMonth`, `assignedAmountMinor` and `externalKey`, which are
   columns already.
 
+### 1.13.0 — unreleased (2026-12-22; the orchestrator's word of 2026-11-25T13:56Z on PS-333, item 1) — pre-release
+
+- **Pre-release (versioning rule 5): `$defs.exportRow` requires the ten members every row carries.** `required` was
+  `ledId`, `seq`, `type`, `amountMinor` and `rowHash`; it adds `month`, `currency`, `emittingJob`, `createdAt` and
+  `prevHash`, in the row contract's order, so it is the ten `ledger-row.v1` requires. 1.4.0 made the export row a
+  superset of the hashed row's members but took on no obligation to carry them, so a row with those five removed still
+  validated, and it could not be recomputed under FS07-040, whose hash starts from `prevHash` and covers the other four.
+  Both producers already write all ten on every row: the platform's ledger table holds each of them as a column that
+  cannot be empty, and the website's pre-launch builder publishes every member a row's month file holds, adding the
+  chain members where a sample file has none, while its guards hold every committed month file to `ledger-row.v1`.
+- Nothing else becomes required. `date` stays optional, and so does every member only some rows carry, as on the row:
+  that an export row holds every member of its hashed body stays the producer's rule.
+- The `rows` description says what the schema requires, its earlier sentence kept as history. Every example keeps its
+  bytes: each row of both examples, and of the API description's, already carries the ten. A document valid under
+  1.12.0 is valid under 1.13.0 when each of its rows carries the ten.
+- `check:examples` holds the rule to planted documents edited from this file's example: refused without each of the
+  five members, and without all five on an intake row and on a narrative row; admitted as the example stands, with
+  `ledger-row.v1`'s own example as a row (its `date` added), without `date`, and with no captured rate at all.
+
 ## ledger-chain.v1.json
 
 ### 1.0.0 — unreleased
