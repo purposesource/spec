@@ -9,6 +9,10 @@
       "owner": "acme",
       "ownerOrgId": "O_kgDOAcme001",
       "name": "widget-engine",
+      "formerNames": [
+        { "owner": "acme", "name": "widget-core", "until": "2027-05-20T03:20:11Z" },
+        { "owner": "acme-labs", "name": "widget-core", "until": "2027-04-02T03:20:08Z" }
+      ],
       "state": "registered",
       "weightClass": "standard",
       "licenseId": "PurposeSource-1.0",

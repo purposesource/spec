@@ -573,6 +573,20 @@ remembering the same rule.
 - **`apacheConversionDate` is retired,** as in `repo-record.v1.json` 1.9.1: no longer written, marked
   `deprecated`, kept in the schema for the documents published before.
 
+### 1.7.0 — unreleased (2026-12-22; ops order D-370, PS-4872)
+
+- Additive. Optional `formerNames` on an entry: the names the repository had before it was renamed on
+  GitHub, each `{ owner, name, until }`, newest first, 20 at most. `until` is when the registry recorded the
+  rename. An address written under an old name can then still find the repository, until another
+  repository holds that name. A display cache only, never a key. A shard and the bulk export both
+  carry it, since they share the entry.
+- What the list leaves out: a name the repository holds again today (GitHub reads names without
+  regard to case), a name a steward refused or had not yet approved when the repository left it,
+  and every former login of a personal account, with every name that contains one the registry
+  knows. An organisation's former login is listed.
+- The example's first entry carries two: a repository rename, and before it a rename of the
+  organisation that owns it.
+
 ## registry-index-meta.v1.json
 
 ### 1.0.0 — unreleased

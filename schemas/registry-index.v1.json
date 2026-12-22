@@ -4,7 +4,7 @@
   "title": "Registry index shard — /registry/index/{shard}.json (and the bulk export)",
   "description": "One shard of the published registry index, sharded by the first character of the repository name plus a `0` shard for everything non-alphabetic (FS02-062). THE SAME DOCUMENT SHAPE serves the bulk export `/registry/export.json` (apex alias `/registry.json`, FS10-060): that document sets `shard: \"export\"` and carries every entry. Entries are the minimum a browse page or a scanner needs; the full per-repository facts live in the repo record, whose URL each entry carries. Every registered repository appears (ops decision D82 item 1): an entry's `state` is `registered` for a repository registered under the network's rules, whether or not its admins have claimed it, and `suspended`, `quit` or `delisted` as before. No entry says whether a repository's admins have claimed it (D82 item 3). *(Amended 2026-09-30, D82 and its dated note (d) of 2026-09-29, which close OPEN-33: it said \"Only `verified`, `suspended`, `quit` and `delisted` repositories appear — `detected` repositories are counted, never listed (GH-014, OPEN-33 default).\")*",
   "x-psn": {
-    "specVersion": "1.6.1",
+    "specVersion": "1.7.0",
     "phase": "P-M2",
     "artifactPath": "/registry/index/{shard}.json · /registry/export.json",
     "authoritative": true,
@@ -49,6 +49,13 @@
         "owner": { "$ref": "#/$defs/githubLogin", "description": "Display cache only." },
         "ownerOrgId": { "$ref": "#/$defs/githubOwnerNodeId", "description": "The owner node_id the curated record carries as `owner_node_id` (`O_…` or `U_…`) — the same value `repo-record.v1` publishes as `owner.orgId`, and the key a Portfolio Entitlement's `scope.org` names (ops decision D42). On the entry so a Portfolio picker or a scanner can list an owner's repositories from the index alone. Absent when the registry records none. `owner` stays a display-cache login." },
         "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "formerNames": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": { "$ref": "#/$defs/formerName" },
+          "description": "The names this repository had before it was renamed on GitHub, the newest 20 at most, newest first (1.7.0), so that an address written under an old name can still find it. A display cache only, like `owner` and `name`: never a key. Another repository may hold one of these names today, and then the name is that repository's, as on GitHub. GitHub reads a name without regard to case, and so does this list: a name the repository holds again today is not in it, and a name it held twice is in it once, at its latest `until`. Absent when the registry recorded no former name it publishes. Two kinds are never published here: a name a steward refused, or had not yet approved when the repository left it; and a former login of a personal account, so where a person owns the repository `owner` is always the login of the entry's own `owner`, and a name that contains a former login the registry knows is left out too."
+        },
         "state": { "enum": ["registered", "verified", "suspended", "quit", "delisted"], "description": "`registered`: the repository is registered under the network's rules and not suspended, whether or not its admins have claimed it. It is the one state an artifact published from ops decision D82 on shows for both of the platform's internal states `detected` and `verified` (D82 item 1 and its dated note (d) of 2026-09-29). A suspended repository is registered in D82 item 1's sense too, and its entry shows `suspended`, as before. `verified` is the state artifacts published before D82 carried for a claimed repository; it stays valid for them (versioning policy 4), and a producer writes `registered` in its place from D82 on, never both in one document (see `entries`). `suspended`, `quit` and `delisted` are unchanged. The internal state `detected` never appears." },
         "weightClass": { "enum": ["standard", "major", "utility"], "description": "As in repo-record.v1. `utility` (1.5.0; D103 item 2, FS02-073; platform migration 0079): set only by the steward's recorded line count." },
         "licenseId": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9.+-]{1,63}$" },
@@ -61,6 +68,16 @@
         "recordUrl": { "type": "string", "format": "uri", "description": "URL of this repository's repo record artifact." },
         "badgeUrl": { "type": "string", "format": "uri" },
         "pageUrl": { "type": "string", "format": "uri" }
+      }
+    },
+    "formerName": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["owner", "name", "until"],
+      "properties": {
+        "owner": { "$ref": "#/$defs/githubLogin", "description": "The owner's login under this name. Display cache only." },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "until": { "type": "string", "format": "date-time", "description": "When the registry recorded that the repository had left this name, in UTC. The registry reads GitHub once a day, so the rename itself is usually up to a day older." }
       }
     },
     "githubLogin": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$", "description": "The owner's login as GitHub serves it: 1 to 39 letters, digits and hyphens, never beginning with a hyphen. GitHub refuses a double or a trailing hyphen in a login chosen today, and still serves older logins that carry them (`octo--org`, `octo-`), with their repositories; the registry lists such a repository under the name GitHub gives it, so `owner` admits both (1.6.0). The form `consent-campaign.v1` holds for a repository's owner. Until 1.6.0 the pattern was GitHub's rule for new logins, `^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$`; every value that validated still validates." },
