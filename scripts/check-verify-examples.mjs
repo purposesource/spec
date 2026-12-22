@@ -342,6 +342,15 @@ try {
       const result = example(args, batches[0].dir);
       if (result.status !== 2 || result.stdout.length > 0) problems.push(`${name}: ${args.join(' ')} must print nothing and exit 2, not ${result.status}`);
     }
+    if (name === 'Python') {
+      // Nor is a missing library: Python's own exit code for it is 1, which would read as a refused record.
+      const bare = join(work, 'no-cryptography');
+      mkdirSync(bare);
+      writeFileSync(join(bare, 'cryptography.py'), "raise ImportError('planted')");
+      const args = [...built.args, 'jwks.json', '0'];
+      const result = run(built.command, args, { cwd: batches[0].dir, env: { ...process.env, PYTHONPATH: bare } });
+      if (result.status !== 2 || result.stdout.length > 0) problems.push(`Python: without cryptography it must print nothing and exit 2, not ${result.status}`);
+    }
     ran.push(name);
   }
 } finally {

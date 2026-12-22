@@ -150,7 +150,9 @@ jobs:
 
       - name: The Python example's one library
         # The runner's image brings Python, Go and the .NET SDK. `cryptography` comes from Ubuntu's own signed archive
-        # where the image does not hold it already; the npm package gains nothing for it.
+        # where the image does not hold it already; the npm package gains nothing for it. An archive that hangs fails
+        # this step after five minutes, not the job after six hours.
+        timeout-minutes: 5
         run: python3 -c 'import cryptography' || { sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-cryptography; }
 
       - name: The licence record examples in Python, Go and .NET give the published verdict

@@ -1,6 +1,6 @@
 # Verify a licence record offline
 
-Purpose Source publishes a signed record for every organisation that holds a licence. These examples check such a record on your own computer, in Python, Go or .NET. They read the files you give them and nothing else: no network, no account, no clock.
+Purpose Source publishes a signed record for every organisation that holds a licence. Our guides and the API call it the signed entitlement record; here it is the licence record. These examples check such a record on your own computer, in Python, Go or .NET. They read the files you give them and nothing else: no network, no account, no clock.
 
 ## Try it
 
@@ -24,7 +24,7 @@ The answer is one line per record, its parts separated by tabs:
 verified	key_active	sample/licence-record.jws	{"coId":"co_01jh0y4e1np5s9zb7t2x6v8a0d", …
 ```
 
-A record that does not verify gives `REFUSED`, the reason and the file name, and none of its content. The exit code is 0 when every record verified, 1 when one was refused, and 2 when a file could not be read, which says nothing about any record. `go run` turns that 2 into a 1, so where a script reads the code, run the program that `go build` makes.
+A record that does not verify gives `REFUSED`, the reason and the file name, and none of its content. The exit code is 0 when every record verified, 1 when one was refused, and 2 when a file could not be read or Python lacks the `cryptography` package, which says nothing about any record. `go run` turns that 2 into a 1, so where a script reads the code, run the program that `go build` makes.
 
 The sample is signed with a test key whose private half is public. Anybody can sign with it, so use `sample/jwks.json` for the sample only.
 
@@ -49,7 +49,7 @@ The examples follow the rule published in [`schemas/jwks.v1.json`](../../schemas
 - `generatedAt` is recent. A new record is published at every purchase, renewal, lapse, suspension or refund, and an old copy stays genuine, so fetch the record again before you rely on it.
 - `entitlements` covers the project at the date you need. [`coverage/cov-v1.ts`](../../coverage/cov-v1.ts) is the published function that decides this, and [`schemas/entitlement-record.v1.json`](../../schemas/entitlement-record.v1.json) describes every field.
 
-The same code verifies the other signed documents: a certificate, a transparency-log checkpoint and a vesting snapshot. For a certificate the signature is only the first of three checks; [the verification guide](https://purposesource.org/docs/verify) has the other two.
+The same code verifies the other signed documents: a certificate, a transparency-log checkpoint and a vesting snapshot. Give it the signed token alone: a certificate's public record and the checkpoint are published as JSON files, and the token is their `jws` member. For a certificate the signature is only the first of three checks; [the verification guide](https://purposesource.org/docs/verify) has the other two.
 
 ## How these are tested
 

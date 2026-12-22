@@ -8,7 +8,7 @@ The public contracts of Purpose Source in machine-readable form: a JSON Schema f
 - `openapi/edge-public.v1.yaml`: the public read API at `https://api.purposesource.org`.
 - `coverage/`: `cov-v1`, the function that answers whether an organization is covered for a repository, with its test vectors. No dependencies, no clock, no I/O.
 - `examples/`: a valid example for each schema, and the test vectors other implementations run.
-- [`examples/verify/`](examples/verify/README.md): code that verifies a signed licence record offline, in Python, Go and .NET.
+- [`examples/verify/`](examples/verify/README.md): code that verifies a company's licence record (the signed entitlement record) offline, in Python, Go and .NET.
 - `kits/`: the wording a certificate holder may publish.
 
 The terms of the Purpose Source License are only in [its text](https://purposesource.org/license). Nothing here grants or interprets them.
