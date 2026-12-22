@@ -493,6 +493,39 @@ holdToPlants('ledger-export.v1.json', {
   ],
 });
 
+/* ledger-export.v1 1.14.0 (PS-341, PS-3538): the export row pairs a captured exchange as `ledger-row.v1` does (`dependentRequired`): a source
+   amount needs its currency and its rate, and a rate needs its source and its day. No example can show that a row without them is
+   refused, so each plant makes one edit to a row of the main export: its first row, the one intake row with a captured rate, or its
+   month note. The same edits, made to the same rows read as hashed rows (without the export-only `date`), are held to the row
+   contract too: each refusal is one `ledger-row.v1` makes, and each admission one it makes. The refusals take away each member
+   the rule pairs; the admissions carry each member without every member the row does not pair it with, so a rule that pairs any
+   two members the row leaves unpaired refuses one of them. */
+const pairedExport = readJson(join(EXAMPLE_DIR, 'ledger-export.v1.example.json'));
+/** [what, the row of the main export it edits (0: the intake row with a captured rate; 1: the month note), the edit]. */
+const UNPAIRED = [
+  ['a row with a rate and no source', 0, (r) => strip(r, ['fxSource'])],
+  ['a row with a rate and no day', 0, (r) => strip(r, ['fxDate'])],
+  ['a row with a rate and neither its source nor its day', 0, (r) => strip(r, ['fxSource', 'fxDate'])],
+  ['a row with a rate alone', 0, (r) => strip(r, ['srcAmountMinor', 'srcCurrency', 'fxSource', 'fxDate'])],
+  ['a row with a source amount and no rate', 0, (r) => strip(r, ['fxRate', 'fxSource', 'fxDate'])],
+  ['a row with a source amount and no currency', 0, (r) => strip(r, ['srcCurrency'])],
+  ['a row with a source amount alone', 0, (r) => strip(r, ['srcCurrency', 'fxRate', 'fxSource', 'fxDate'])],
+  ['a month note with a rate alone', 1, (r) => { r.fxRate = '0.9'; }],
+];
+const PAIRED = [
+  ['a row with its captured exchange whole (the main example as it stands)', 0, () => {}],
+  ['a row with no captured exchange', 0, (r) => strip(r, EXCHANGE)],
+  ['a row with a rate, its source and its day, and no source amount', 0, (r) => strip(r, ['srcAmountMinor', 'srcCurrency'])],
+  ['a row with a source currency alone', 0, (r) => strip(r, ['srcAmountMinor', 'fxRate', 'fxSource', 'fxDate'])],
+  ['a row with a rate source alone', 0, (r) => strip(r, ['srcAmountMinor', 'srcCurrency', 'fxRate', 'fxDate'])],
+  ['a row with a rate day alone', 0, (r) => strip(r, ['srcAmountMinor', 'srcCurrency', 'fxRate', 'fxSource'])],
+  ['a month note with no captured exchange (the main example as it stands)', 1, () => {}],
+];
+const onExport = ([what, index, change]) => [what, edit(pairedExport, (d) => change(d.rows[index]))];
+const onHashedRow = ([what, index, change]) => [what, edit(pairedExport.rows[index], (r) => change(strip(r, ['date'])))];
+holdToPlants('ledger-export.v1.json', { refuse: UNPAIRED.map(onExport), admit: PAIRED.map(onExport) });
+holdToPlants('ledger-row.v1.json', { refuse: UNPAIRED.map(onHashedRow), admit: PAIRED.map(onHashedRow) });
+
 /* stats.v1 1.4.0: the money member is `routedMinor` and the third state `post-first-transfer`, both renamed in place. The three
    state rules moved with them, and a rule left behind on the old name would constrain nothing, so each must still bite under
    the new names. The plants edit the two examples. */

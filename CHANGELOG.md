@@ -3305,6 +3305,26 @@ reasoning: no month export has ever been published with a row in it.
   five members, and without all five on an intake row and on a narrative row; admitted as the example stands, with
   `ledger-row.v1`'s own example as a row (its `date` added), without `date`, and with no captured rate at all.
 
+### 1.14.0 — unreleased (2026-12-22; `ledger-row.v1`'s `dependentRequired`, mirrored; PS-341, PS-3538) — pre-release
+
+- **Pre-release (versioning rule 5): `$defs.exportRow` carries the row's `dependentRequired`.** `srcAmountMinor` requires
+  `srcCurrency` and `fxRate`, and `fxRate` requires `fxSource` and `fxDate`, exactly as in `ledger-row.v1`'s own
+  `dependentRequired`, which its 1.4.0 entry records as unchanged by the rate's retype. This file's 1.4.0 made the export
+  row the row's member set plus `date`, so that a complete hashed row validates here unchanged, and gave the CSV twin
+  `fxSource` and `fxDate` so that it no longer published an unpaired `fxRate`. The schema itself never carried the pairing:
+  an export row with a rate and no source or day, or with a source amount and no rate, was admitted here while the row
+  contract refuses the same body.
+- Nothing else moves. No member, type, enum or `required` list changes, and the CSV twin's header is unchanged. Every
+  example keeps its bytes: of the two export examples' rows, only the main example's intake row carries a captured
+  exchange, and it carries all five members. A document valid under 1.13.0 is valid under 1.14.0 when none of its rows
+  carries a source amount without its currency and rate, or a rate without its source and day.
+- `check:examples` holds the rule to planted documents edited from the main example: refused with a rate but no source, no
+  day or neither, with a rate alone, with a source amount but no rate or no currency, with a source amount alone, and with a
+  rate alone on the month note; admitted with the exchange whole, with none of it, with a rate, its source and its day but
+  no source amount, and with a source currency, a rate's source or a rate's day alone, so a rule wider than the row's
+  refuses one of them. The same edits, made to the same rows without their `date`, are held to `ledger-row.v1`, which
+  refuses and admits each one alike.
+
 ## ledger-chain.v1.json
 
 ### 1.0.0 — unreleased
