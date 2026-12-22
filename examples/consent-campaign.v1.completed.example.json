@@ -1,0 +1,128 @@
+{
+  "id": "cmp_01jfc0ns3nt0000000000000c1",
+  "repoNodeId": "R_kgDOexample2",
+  "nameWithOwner": "example-org/permissive-tool",
+  "mode": "goodwill",
+  "state": "completed",
+  "stateAt": "2026-12-22T10:40:05Z",
+  "inboundSpdx": "MIT",
+  "startedAt": "2026-12-20T08:12:44Z",
+  "analysis": {
+    "headSha": "4f2c9e1b7a6d3c0e8f5b2a9d6c3e0f7b4a1d8c5e",
+    "branch": "main",
+    "commits": 58,
+    "contributors": 3,
+    "lines": "approximate",
+    "analyzedAt": "2026-12-20T09:05:31Z"
+  },
+  "deferred": null,
+  "ended": null,
+  "trackingIssueUrl": "https://github.com/example-org/permissive-tool/issues/17",
+  "counts": {
+    "pending": 0,
+    "approved": 2,
+    "declined": 0,
+    "unreachable": 0,
+    "excluded": 1
+  },
+  "records": [
+    {
+      "id": "cons_01jfc0ns3nt0000000000000k1",
+      "contributor": {
+        "kind": "account",
+        "nodeId": "U_kgDOAbCdEf",
+        "login": "example-maintainer"
+      },
+      "commits": 41,
+      "linesAdded": 5120,
+      "linesDeleted": 811,
+      "scope": {
+        "first": "0a1b2c3d4e5f60718293a4b5c6d7e8f901234567",
+        "last": "4f2c9e1b7a6d3c0e8f5b2a9d6c3e0f7b4a1d8c5e"
+      },
+      "state": "approved",
+      "stateReason": null,
+      "stateAt": "2026-12-20T12:00:19Z"
+    },
+    {
+      "id": "cons_01jfc0ns3nt0000000000000k2",
+      "contributor": {
+        "kind": "account",
+        "nodeId": "U_kgDOGhIjKl",
+        "login": "second-contributor"
+      },
+      "commits": 16,
+      "linesAdded": 640,
+      "linesDeleted": 102,
+      "scope": {
+        "first": "1b2c3d4e5f60718293a4b5c6d7e8f9012345678a",
+        "last": "2c3d4e5f60718293a4b5c6d7e8f9012345678ab1"
+      },
+      "state": "approved",
+      "stateReason": null,
+      "stateAt": "2026-12-22T10:40:05Z"
+    },
+    {
+      "id": "cons_01jfc0ns3nt0000000000000k3",
+      "contributor": {
+        "kind": "account",
+        "nodeId": "BOT_kgDOMnOpQr",
+        "login": "example-updater[bot]"
+      },
+      "commits": 1,
+      "linesAdded": 12,
+      "linesDeleted": 12,
+      "scope": {
+        "first": "718293a4b5c6d7e8f9012345678ab1c2d3e4f506",
+        "last": "718293a4b5c6d7e8f9012345678ab1c2d3e4f506"
+      },
+      "state": "excluded",
+      "stateReason": "bot",
+      "stateAt": "2026-12-20T09:05:31Z"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "started",
+      "from": null,
+      "to": "analyzing",
+      "by": "administrator",
+      "at": "2026-12-20T08:12:44Z"
+    },
+    {
+      "kind": "analysis-completed",
+      "from": "analyzing",
+      "to": "open",
+      "by": "system",
+      "at": "2026-12-20T09:05:31Z"
+    },
+    {
+      "kind": "issue-linked",
+      "from": "open",
+      "to": "open",
+      "by": "administrator",
+      "at": "2026-12-20T09:20:02Z"
+    },
+    {
+      "kind": "completed",
+      "from": "open",
+      "to": "completed",
+      "by": "system",
+      "at": "2026-12-21T16:03:27Z"
+    },
+    {
+      "kind": "reopened",
+      "from": "completed",
+      "to": "open",
+      "by": "system",
+      "at": "2026-12-22T07:51:48Z"
+    },
+    {
+      "kind": "completed",
+      "from": "open",
+      "to": "completed",
+      "by": "system",
+      "at": "2026-12-22T10:40:05Z"
+    }
+  ]
+}

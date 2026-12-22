@@ -6382,6 +6382,17 @@ version 3; every other vector stays at its version. The settings defaults exampl
 
 ## consent-campaign.v1.json
 
+### 1.2.0 — unreleased (2026-12-22; ops decision D24, FS-09 §6's consent engine; FS09-060, FS09-061, GH-044, GH-048; platform migration 0215, PS-4904) — pre-release
+
+- Additive. **The step kinds `completed` and `reopened`**: the last approval moves the campaign from `open` to `completed`, and
+  an approval taken back moves it to `open` again. Both are the `system`'s, since the contributor whose answer it was is never
+  named by a step (an `if`/`then` on each new kind; no existing step is touched). The state `completed` was in the enum from
+  the start, and nothing reached it.
+- Words only: a `completed` campaign is one whose every record but the `excluded` ones is `approved`; and `goodwill`, the mode
+  of a repository under a permissive licence, is one an administrator can now start.
+- Example: `consent-campaign.v1.completed.example.json`, a `goodwill` campaign of an MIT repository that was completed, opened
+  again and completed.
+
 ### 1.1.1 — unreleased (2026-12-03) — wording only
 
 - A patch under policy 3. The `producer` named the campaign's tables as platform migration 0109; they are 0131
@@ -6431,6 +6442,16 @@ version 3; every other vector stays at its version. The settings defaults exampl
   them against the whole inventory and not against one page's `records`. The example is one page holding every record.
 
 ## consent-request.v1.json
+
+### 1.1.0 — unreleased (2026-12-22; ops decision D24, FS-09 §6's consent engine; FS09-060, FS09-064, GH-044, GH-048; platform migration 0215, PS-4904) — pre-release
+
+- Additive. **`campaign.mode`**, optional: `required` (a copyleft licence, which only every contributor's approval can change)
+  or `goodwill` (a permissive licence, which already allows the change, so the answer is asked and not needed). An api that
+  predates it sends no member, which reads as `required`: it started no other.
+- In place, before the launch: **`answerable` is true while the campaign is `completed` too.** The last approval now completes
+  a campaign, and an approval can be taken back until the conversion, which opens it again; until 1.1.0 a campaign never
+  reached `completed` and an answer was taken and withdrawn only while it was `open`.
+- Example: `consent-request.v1.completed.example.json`, the inbox item of the last contributor to approve a `goodwill` campaign.
 
 ### 1.0.0 — unreleased (2026-11-17; ops decision D24, FS-09 §6's consent engine, slice 2a; FS09-064, FS04-055; platform migration 0164, PS-2968) — pre-release
 
