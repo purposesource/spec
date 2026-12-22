@@ -84,6 +84,10 @@
  * exposure window. The example shows one; that the member is refused on every other kind, beside a null `ref`
  * and on a sandbox or malformed key id, is held to planted documents one edit away from it.
  *
+ * A HELD SHARE'S RE-ENTRY (added 2026-12-22: `ledger-row.v1` 1.9.0). The key `hold:` belongs to one row alone, the positive
+ * `adjustment` by which a close passes a struck recipient's held share on. The example shows one; that the key is refused
+ * on any other row, and that row without any fact a reader checks it by, is held to planted documents one edit away.
+ *
  * Run: node scripts/check-examples.mjs
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -633,6 +637,45 @@ const rateOnRow = ([what, rate]) => [what, edit(rateRow, (r) => { r.fxRate = rat
 const rateOnExportRow = ([what, rate]) => [what, edit(rateExport, (d) => { d.rows[0].fxRate = rate; })];
 holdToPlants('ledger-row.v1.json', { refuse: RATE_REFUSED.map(rateOnRow), admit: RATE_ADMITTED.map(rateOnRow) });
 holdToPlants('ledger-export.v1.json', { refuse: RATE_REFUSED.map(rateOnExportRow), admit: RATE_ADMITTED.map(rateOnExportRow) });
+
+/* ledger-row.v1 1.9.0: a key that starts with `hold:` belongs to a held share's re-entry alone. The refusals each take one fact away
+   from the example, or put the key on a row that is none; the admissions show the rule reads the key and nothing else: a negative
+   `adjustment` keyed as intake keys one is untouched. */
+const reentry = readJson(join(EXAMPLE_DIR, 'ledger-row.v1.held-share.example.json'));
+holdToPlants('ledger-row.v1.json', {
+  refuse: [
+    ...['correctsLedId', 'recipientId', 'categoryFundId', 'batchId', 'note'].map((member) => [`a held share's re-entry with no ${member}`, edit(reentry, (d) => { delete d[member]; })]),
+    ["a held share's re-entry below 0", edit(reentry, (d) => { d.amountMinor = -d.amountMinor; })],
+    ["a held share's re-entry of 0", edit(reentry, (d) => { d.amountMinor = 0; })],
+    ["a held share's re-entry that names a purchase", edit(reentry, (d) => { d.entId = 'ent_01jh0y4e1np5s9zb7t2x6v8a1d'; })],
+    ["a held share's re-entry that names a repository", edit(reentry, (d) => { d.repoNodeId = 'R_kgDOAbc123'; })],
+    ['the key hold: with no hold behind it', edit(reentry, (d) => { d.externalKey = 'hold:2028-02'; })],
+    ...['disburse', 'pool-in', 'refund-out', 'month-note'].map((type) => [`the key hold: on a \`${type}\` row`, edit(reentry, (d) => { d.type = type; })]),
+  ],
+  admit: [
+    ["a held share's re-entry (the held-share example as it stands)", reentry],
+    ['a correction of another kind, negative, under its own key', edit(reentry, (d) => {
+      d.amountMinor = -d.amountMinor;
+      d.externalKey = 'paddle:adj_01kqj2jwgq37p8g7t86bzykygw';
+      delete d.recipientId;
+      delete d.categoryFundId;
+      delete d.batchId;
+    })],
+  ],
+});
+
+/* The same five members on the export row (ledger-export.v1 1.17.0): the example as a row of the credit-month export, its `date`
+   added. The export mirrors what the row contract requires there, not the values it holds. */
+const reentryExport = edit(readJson(join(EXAMPLE_DIR, 'ledger-export.v1.credit-month.example.json')), (d) => {
+  d.rows.push({ ...structuredClone(reentry), date: reentry.createdAt.slice(0, 10) });
+});
+holdToPlants('ledger-export.v1.json', {
+  refuse: ['correctsLedId', 'recipientId', 'categoryFundId', 'batchId', 'note'].map((member) => [
+    `an export whose held share's re-entry has no ${member}`,
+    edit(reentryExport, (d) => { delete d.rows.at(-1)[member]; }),
+  ]),
+  admit: [["an export with a held share's re-entry whole", reentryExport]],
+});
 
 /* stats.v1 1.4.0: the money member is `routedMinor` and the third state `post-first-transfer`, both renamed in place. The three
    state rules moved with them, and a rule left behind on the old name would constrain nothing, so each must still bite under

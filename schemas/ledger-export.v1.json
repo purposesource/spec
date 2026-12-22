@@ -4,7 +4,7 @@
   "title": "Monthly ledger export — /ledger/{YYYY}-{MM}.json",
   "description": "The published monthly ledger export (FS-07 §6.2). Immutable once written: regeneration may only re-emit byte-identical content for a locked month, and a divergence is an alert, not a fix (FS07-051). The `.csv` twin carries the same rows flat; the human ledger page generates from the same rows, and any divergence between page, JSON and CSV is a defect (VS-37, ENG-043/044).\n\nThe shadow section, when present, carries its label IN BAND so no downstream consumer can strip it accidentally: contributor votes are computed and NOT used for routing until the fairness-review gate opens (D27, FS07-052).\n\nDisplay law: pages generate exclusively from these rows; per-contributor money respects the published materiality floor; unclaimed shares appear in aggregate only; there are no leaderboards (FS07-052, D15).\n\nAt P-M2 there are no allocation rows and no `policy`/`totals` allocation figures — the export carries intake rows only, and before the first money moves the ledger page says 'no money has moved yet' in words rather than rendering a zero (FS07-100, VS-37).",
   "x-psn": {
-    "specVersion": "1.16.0",
+    "specVersion": "1.17.0",
     "phase": "P-M2 (intake rows only); P-M3 locked months carry policy, batch and shadow (1.7.0); a month on the credit-month key names its poolBasis and carries its close's payout rows (1.9.0); a month whose close carries no payout may name no Recipient List version (1.11.0); and its close may carry the pool of the month before, below 0 (1.12.0)",
     "artifactPath": "/ledger/{YYYY}-{MM}.json (+ .csv twin)",
     "authoritative": true,
@@ -69,13 +69,13 @@
       "additionalProperties": false,
       "description": "Month totals in minor units of `currency`. At P-M2 only `pool` is meaningful; the allocation totals arrive with the allocator at P-M3.",
       "properties": {
-        "pool": { "type": "integer", "description": "The month's pool, by the rule `poolBasis` names. On `credit-month`, written once the month is locked: the sum of `assignedAmountMinor` over its `payout-assign` and `pool-carry` rows and of `amountMinor` over its `payout-setoff` rows, which is the `purposeFeesNetMinor` plus the `poolCarryInMinor` of the month's `cost-support.v1` document; interest is never part of it. It is below 0 where the month's payouts and any carried pool net below zero: the month then charges, retains and passes on nothing of it, and the next month's export carries it in its `pool-carry` row (FS07-020). On `settlement-month`, or with no `poolBasis`: the intake booked in the month, net of its adjustments." },
+        "pool": { "type": "integer", "description": "The month's pool, by the rule `poolBasis` names. On `credit-month`, written once the month is locked: the sum of `assignedAmountMinor` over its `payout-assign` and `pool-carry` rows and of `amountMinor` over its `payout-setoff` rows, which is the `purposeFeesNetMinor` plus the `poolCarryInMinor` of the month's `cost-support.v1` document; interest is never part of it. It is below 0 where the month's payouts and any carried pool net below zero: the month then charges, retains and passes on nothing of it, and the next month's export carries it in its `pool-carry` row (FS07-020). On `settlement-month`, or with no `poolBasis`: the intake booked in the month, net of its adjustments. A held share's re-entry (`ledger-row.v1` 1.9.0: an `adjustment` whose `externalKey` starts with `hold:`) is no part of the pool on either basis." },
         "chargedToFees": { "type": "integer", "description": "Sum of the month's `charged-to-fees` rows: direct invoices paid from the fees account and not settled by a listed supporter. Not a levy." },
         "reserveRetention": { "type": "integer", "minimum": 0, "description": "Sum of the month's `reserve-retention` rows, as a positive figure (ops decision D34 item 4). Zero is a published state: the rule applied and produced nothing." },
         "hardshipPay": { "type": "integer", "minimum": 0, "description": "STRUCK 2026-09-14 by the operator's override, written into the statutes set for adoption at the founding assembly of 1 October 2026; retained in the published contract so earlier documents keep validating, and never written again. Sum of the month's `hardship-pay` rows, as a positive figure (ops decision D34 item 3). Zero is a published state: no episode was active." },
         "commons": { "type": "integer" },
         "directed": { "type": "integer" },
-        "disbursed": { "type": "integer", "description": "Sum of the month's `disburse` rows, as a positive figure: the shares the month's lock allocated to the listed recipients, one row per recipient (ops decision D33 item 1), each transferred directly from the fees account; the day of each transfer is in the month's transfers record (`transfers.v1`)." }
+        "disbursed": { "type": "integer", "description": "Sum of the month's `disburse` rows, as a positive figure: the shares the month's lock allocated to the listed recipients, one row per recipient (ops decision D33 item 1), each transferred directly from the fees account; the day of each transfer is in the month's transfers record (`transfers.v1`). Where the month's close passed on held shares of struck recipients (`ledger-row.v1` 1.9.0), they are inside these rows: the figure is then the `passedOnMinor` of the month's `cost-support.v1` document plus the sum of the month's `adjustment` rows whose `externalKey` starts with `hold:`." }
       }
     },
     "rows": {
@@ -200,7 +200,7 @@
         "categoryFundId": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,31}$", "description": "One of the seven published categories — since ops decision D33 item 1 the basket of the listed recipients in that category, nothing else. The closed menu of the seven is published once, in `category-menu.v1` (`$defs.slug`); this contract set may not `$ref` across files — each schema must validate on its own after a single download — so this field constrains the vocabulary by pattern and names the published menu instead of carrying a copy of the enum. Where a copy is carried, `check:menu` asserts it is identical to the published one." },
         "recipientId": { "type": "string", "pattern": "^rcp_[0-9abcdefghjkmnpqrstvwxyz]{26}$", "description": "The listed recipient whose share a `disburse` row carries: the share the month's lock allocated to it (ops decision D33 item 1), transferred directly from the fees account; the day of the transfer is in the month's transfers record (`transfers.v1`)." },
         "batchId": { "type": "string", "maxLength": 64 },
-        "externalKey": { "type": "string", "maxLength": 120, "description": "The upstream event's own key, carried so the row is idempotent under at-least-once delivery (ENG-065, ENG-066); unique across the ledger. Not personal data — an opaque provider reference, never a name or a payment instrument (ENG-083)." },
+        "externalKey": { "type": "string", "maxLength": 120, "description": "The upstream event's own key, carried so the row is idempotent under at-least-once delivery (ENG-065, ENG-066); unique across the ledger. Not personal data — an opaque provider reference, never a name or a payment instrument (ENG-083). On the rows a close writes the key is derived, as `ledger-row.v1`'s `externalKey` says; on a held share's re-entry it is `hold:` and the hold's id." },
         "correctsLedId": { "type": "string", "pattern": "^led_[0-9abcdefghjkmnpqrstvwxyz]{26}$" },
         "commonsBps": { "type": "integer", "minimum": 0, "maximum": 10000 },
         "routingMode": {
@@ -251,6 +251,10 @@
         {
           "if": { "properties": { "type": { "const": "pool-carry" } }, "required": ["type"] },
           "then": { "required": ["assignedMonth", "assignedAmountMinor", "externalKey"] }
+        },
+        {
+          "if": { "properties": { "externalKey": { "pattern": "^hold:" } }, "required": ["externalKey"] },
+          "then": { "required": ["correctsLedId", "recipientId", "categoryFundId", "batchId", "note"] }
         }
       ]
     },

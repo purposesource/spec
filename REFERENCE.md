@@ -63,7 +63,8 @@ npm run check:schemas           # compile, $id, self-containment, provenance, ch
                                 #   one published state for a registered repository (D82)
 npm run check:examples          # one example per schema, each valid; and planted documents for what the
                                 #   two-currency members refuse (cost-support 1.7.0, ledger-export
-                                #   1.10.0) and the counter's state rules under their new names (stats 1.4.0)
+                                #   1.10.0), the counter's state rules under their new names (stats 1.4.0) and
+                                #   a held share's re-entry (ledger-row 1.9.0)
 npm run check:kits              # every claim-language kit: valid, correctly addressed, no figure
 npm run check:menu              # the category menu is one list; every copy of it is identical
 npm run check:recipient-lists   # the List examples: order, dates, notices, index agreement, refusals
@@ -215,7 +216,10 @@ debit made before two people had signed it off is `paid-without-signoffs`, with 
 booked and its line by the bank's reference and no identifier, as the fees account's statement records
 the debit as an incident (`debit-without-signoffs`): it is owed no further transfer, and it is not a
 transfer. Since 1.3.0 (2026-11-18) any attempt of the share counts, an abandoned or returned one too, a
-month with such a share has a record, and the share is owed again once the debit's return is recorded.
+month with such a share has a record, and the share is owed again once the debit's return is recorded. Since
+1.5.0 (2026-12-22) the rows sum to `passedOnMinor` and the held shares of struck recipients the month's close
+passed on beside it, which the ledger export carries as `adjustment` rows keyed `hold:` (`ledger-row.v1` 1.9.0),
+and a struck recipient's held share says in a note which later close passed it on.
 
 The `purpose-licenses.v1` row (2026-10-24; FS-04 FS04-067) fixes the columns of the compliance export
 an organisation downloads from its own dashboard for its register or its auditors: one line per

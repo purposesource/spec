@@ -2906,6 +2906,24 @@ row the new-file rule binds absolutely.
   with a zero fraction (`1.0`), a leading zero (`00.5`) and eight places (`10.12345678`). So a rule that moved anything but
   zero refuses or admits one of them.
 
+### 1.9.0 — unreleased (2026-12-22; statutes Art. 7(6) and Art. 8(5), Calculation Rules Nr. 11 and Nr. 12; with `cost-support.v1` 1.10.0 and `transfers.v1` 1.5.0; PS-2911)
+
+- A held share's re-entry: the one positive correction. A share allocated to a recipient struck from the List after its
+  month's close is never transferred to it, and a later close passes it on to other recipients. That close writes one
+  `adjustment` row for the whole share, positive: `correctsLedId` names the struck recipient's `disburse` row, whose
+  amount it takes back, `recipientId` and `categoryFundId` are that row's, and `externalKey` is `hold:` and the hold's id.
+- What each recipient receives of the share is inside its own `disburse` row of the close, so there is one row per
+  recipient and month and one end-to-end identifier, and inside the `category-agg` row of its category. Both rows' notes
+  say so. A reader who adds `disburse` rows over several months takes these `adjustment` rows off the sum, or counts the
+  share twice.
+- One conditional holds the shape: a key that starts with `hold:` belongs to such a row alone, above 0, with the row it
+  corrects, the struck recipient, its category, the close's batch and a note, and with no purchase.
+- Wording: the description gains A HELD SHARE'S RE-ENTRY; `amountMinor`, `externalKey`, `correctsLedId`, `recipientId` and
+  `note` say so.
+- No published row carries the key: every published row stays valid and means the same, and no `rowHash` preimage moves. A
+  further example, `examples/ledger-row.v1.held-share.example.json`; `check:examples` holds the conditional to 14 planted
+  refusals and 2 admissions.
+
 ## ledger-export.v1.json
 
 ### 1.0.0 — unreleased
@@ -3417,6 +3435,23 @@ reasoning: no month export has ever been published with a row in it.
   the export's own close, the example carrying none, its document admitted whole before its strips are refused. The
   admissions prove the rule is no wider: an intake row without `externalKey` and a narrative row without `note` stay
   admitted.
+
+### 1.17.0 — unreleased (2026-12-22; with `ledger-row.v1` 1.9.0; PS-2911) — pre-release
+
+- **Pre-release (versioning rule 5): `$defs.exportRow` requires on a held share's re-entry what the row contract requires.**
+  `ledger-row.v1` 1.9.0 has one more condition that requires members, by the key and not by the type: a row whose
+  `externalKey` starts with `hold:` carries `correctsLedId`, `recipientId`, `categoryFundId`, `batchId` and `note`. It is
+  mirrored here as 1.16.0 mirrors the six before it, required-only: the key's form, the type and the amount's sign bind the
+  hashed row. No published row carries the key.
+- `totals.disbursed` is the sum of the month's `disburse` rows, as before. Where the month's close
+  passed on held shares of struck recipients, their parts are inside those rows, so the figure is the cost-support
+  document's `passedOnMinor` plus the month's `adjustment` rows whose `externalKey` starts with `hold:`. The member says so.
+- `totals.pool` says that such a row is no part of the pool on either basis, and the export row's `externalKey` names the
+  key.
+- Nothing else moves: every example keeps its bytes, and the CSV twin's header is unchanged. A document valid under 1.16.0
+  is valid under 1.17.0 unless it holds a row under that key without one of the five.
+- `check:examples` holds the rule to planted documents, the credit-month export with the held-share example as a row:
+  refused without each of the five members, and admitted whole.
 
 ## ledger-chain.v1.json
 
@@ -3931,6 +3966,16 @@ reasoning: no month export has ever been published with a row in it.
   document's own transfer row the same way (30 refused, 3 admitted). So a rule that moved anything but zero refuses or admits
   one of them, and the earlier plants (a sign, an exponent, a comma, seven places) still stand.
 
+### 1.10.0 — unreleased (2026-12-22; statutes Art. 7(6) and Art. 8(5); with `ledger-row.v1` 1.9.0 and `transfers.v1` 1.5.0; PS-2911) — pre-release
+
+- **Identity (4) is restated.** The month's transfers sum to `passedOnMinor` and, beside it, the held shares of struck
+  recipients the month's close passed on: the `adjustment` rows of the month's ledger export whose `externalKey` starts
+  with `hold:`. They are no part of the month's pool, so nothing is charged or retained of them, `passedOnMinor` never
+  counts them, and this document states none of them. A month without one reads as before.
+- `passedOnMinor`'s description says the same.
+- No property, type, enum or rule changes, and every example keeps its bytes. No published document's month carries such a
+  row.
+
 ## transfers.v1.json
 
 ### 1.0.0 — unreleased (2026-10-29; ops decision D64 item 1, the checked register's row 24; FS-07's dated note of 2026-10-29) — pre-release
@@ -4148,6 +4193,23 @@ reasoning: no month export has ever been published with a row in it.
   format: refused at each spelling of zero with one to three digits before the point and none to nine after it (30);
   admitted at the smallest rate nine places can write (`0.000000001`), with a leading zero (`00.5`) and written whole with a
   zero fraction (`1.0`).
+
+### 1.5.0 — unreleased (2026-12-22; statutes Art. 7(6) and Art. 8(5); with `ledger-row.v1` 1.9.0 and `cost-support.v1` 1.10.0; PS-2911) — pre-release
+
+- **Identity (b) is restated.** The rows sum to the frozen document's `passedOnMinor` and, beside it, the held shares of
+  struck recipients the month's close passed on, which together are the export's `totals.disbursed`. Each recipient still
+  has one row, with one amount and one identifier: what it receives of such a share is inside its `disburse` row.
+- **A struck recipient's share, once passed on.** It stays `held` in the record of the month that allocated it, and its row
+  gains a `note` that names the close that passed it on: the record states what became of the month's own shares, and the
+  money is in that later close's transfers. That is the seventh case in which a row changes, and the instant of that
+  close's lock dates the record (`generatedAt`).
+- **Identity (d) says where the identifier ends:** at the next space, or at the note's end. The `disburse` note of a
+  recipient that receives a part of a held share names it after the identifier (`EndToEndId psn-… · 500 of it from the held
+  share of …`), so a reader that took the rest of the note would find no transfer that carries it. Every earlier note ends
+  with its identifier.
+- No property, type, enum or rule changes: every document valid under 1.4.0 is valid under 1.5.0, and every example keeps
+  its bytes. `check:transfers` holds the restated sum to planted exports: a held share passed on in the export and not in
+  the record, or the reverse, one minor unit off, and an `adjustment` that is no re-entry are each flagged.
 
 ## fees-account-statement.v1.json
 
@@ -5161,6 +5223,13 @@ gate are unchanged. The API description's copy of the example moved with it (`ed
 - `check:examples` holds the three state rules to planted documents under the new names: a figure before the first
   transfer or a missing one after it is refused, and so are the two names before 1.4.0; each rule was proved able to fail
   first.
+
+### 1.4.1 — unreleased (2026-12-22; with `ledger-row.v1` 1.9.0; PS-2911) — wording only
+
+- `routedMinor` is the sum of the ledger's `disburse` rows less the held shares of struck recipients that a later close
+  passed on. Two closes allocated such a share, so without the deduction it would count twice.
+- No property, type, enum or rule changes, and every example keeps its bytes. No ledger carries such a row yet, so no
+  published figure changes meaning.
 
 ## publish-log.v1.json
 
