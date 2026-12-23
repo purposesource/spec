@@ -146,6 +146,16 @@
  *              each other status, a period nested, an overlap without containment, two equal periods, a container off the page and
  *              one in the other display, a container chosen and one not chosen by hand, a period by its years alone and one whose
  *              dates contradict its years, a page without the login, and nothing to list.
+ *   causes     1.8.0 of the settings and 1.11.0 of the page (ops decision D319, design CAUSES-SECTION-2026-12-23): the settings list
+ *              seven sections, the causes section first and on by default, and still admit the six of a document stored before
+ *              1.8.0; `causes` is optional, never always written, every member optional with D319's default, and stored as the
+ *              api stores it (nothing at its default, nothing empty, right after `listings`, or where that would stand). The
+ *              page's `causesSection` requires its four members, is no vouched section, and has no place on the card or in
+ *              `autoUpdated`. In every document the causes stand in the fixed order, the order a schema cannot say. Each look,
+ *              one cause only and a stored document of six sections are among the examples; each causes example of the settings
+ *              gives, by the gate's own reading, exactly the section and the order of its page example; two preview vectors pin
+ *              it; and the build golden's `causes` vectors are the gate's own reading of how a draft and a published version of
+ *              six sections are read (first and on; first and off) and of what the builder writes.
  *   never      no member of the three page schemas is named for points, shares, bands, ranks,
  *              percentiles, scores, months, amounts or a person's GitHub id, and no published page
  *              example or vector carries a currency figure, a person's GitHub node id (the current
@@ -163,7 +173,8 @@
  *   agree      the closed lists the settings and the public document share are the same lists (1.1.0:
  *              the links' two places, the display parts and the palette ids among them; 1.3.0: the cards'
  *              icons and their two name forms; 1.8.0: the two listings' views, in both schemas and with each other; the settings'
- *              1.6.0: the support buttons' two places are the links' two).
+ *              1.6.0: the support buttons' two places are the links' two; the settings' 1.8.0: the causes' looks, headings and
+ *              the seven causes).
  *   facts      in the page examples (1.1.0's further two among them), every link is its table template with its handle, and the
  *              summary's counts are the rows the page shows (design §8.1: a count never reveals a
  *              hidden row).
@@ -218,7 +229,12 @@
  *              word or null, beside a per-link `show` or beside the website's, and in the public document; `addNew` beside
  *              chosen certificates, true or false, and as a word or null; and what it admits: no `linksShow`, all three
  *              stated, the username alone, per-link looks without it; no `addNew`, `addNew` off, and chosen certificates
- *              without it.
+ *              without it. And the settings' 1.8.0 and the page's 1.11.0 (ops decision D319): a look or a heading of its own, a
+ *              word for the sentence's switch, no cause, an unknown cause, a cause twice, a member of its own (an amount, a
+ *              charity's name, the person's words), in either schema; the causes section twice, five sections, or six with the
+ *              causes among them in the settings; and in the document a member left out, the section as the only one, a card
+ *              switch for it, and `causes` kept current; and what they admit: six sections, no `causes`, one member alone, the
+ *              defaults stated, each look, each heading and each cause alone.
  *   goldens    every `examples/*.golden.json` is one a gate checks.
  *
  * Every rule is proved able to fail before the examples are trusted to pass.
@@ -296,6 +312,14 @@ const real = {
   // D206 item 3); and new certificates added automatically (ops decisions D203 item 4 and D206 item 2).
   linksSettings: example('contributor-page-settings.v1.links-show.example.json'),
   addNewSettings: example('contributor-page-settings.v1.add-new.example.json'),
+  // The settings' 1.8.0 and the page's 1.11.0 further examples (ops decision D319): the charitable causes at their default, as one wide
+  // picture with three causes, as names alone at the page's end, and one cause only.
+  causesPage: example('contributor-page.v1.causes.example.json'),
+  causesTogetherPage: example('contributor-page.v1.causes-together.example.json'),
+  causesNamesPage: example('contributor-page.v1.causes-names.example.json'),
+  causesOnePage: example('contributor-page.v1.causes-one.example.json'),
+  causesSettings: example('contributor-page-settings.v1.causes.example.json'),
+  causesTogetherSettings: example('contributor-page-settings.v1.causes-together.example.json'),
   settingsExamples: Object.fromEntries(
     readdirSync(EXAMPLE_DIR)
       .filter((name) => name.startsWith('contributor-page-settings.v1.') && name.endsWith('.example.json'))
@@ -1158,6 +1182,7 @@ function buildProblems(golden) {
   found.push(...buildOrganisationsProblems(golden.organisations ?? []).map((message) => ['organisations', `examples/contributor-page-build.v1.golden.json: ${message}`]));
   found.push(...buildListingsProblems(golden.listings ?? []).map((message) => ['build', `examples/contributor-page-build.v1.golden.json: ${message}`]));
   found.push(...buildSponsorsPlacementProblems(golden.sponsorsPlacement ?? []).map((message) => ['build', `examples/contributor-page-build.v1.golden.json: ${message}`]));
+  found.push(...buildCausesProblems(golden.causes ?? []).map((message) => ['build', `examples/contributor-page-build.v1.golden.json: ${message}`]));
   found.push(...buildCertificatesProblems(golden.certificates ?? []).map((message) => ['listed', `examples/contributor-page-build.v1.golden.json: ${message}`]));
   found.push(...buildLinksShowProblems(golden.linksShow ?? []).map((message) => ['links', `examples/contributor-page-build.v1.golden.json: ${message}`]));
   found.push(...buildAddNewProblems(golden.addNew ?? []).map((message) => ['addnew', `examples/contributor-page-build.v1.golden.json: ${message}`]));
@@ -1597,6 +1622,7 @@ function cardsProblems(state) {
     ['examples/contributor-page.v1.organisation-pictures.example.json', state.organisationPage],
     ['examples/contributor-page.v1.listings.example.json', state.listingsPage],
     ['examples/contributor-page.v1.sponsors-header.example.json', state.sponsorsPage],
+    ...causesPages(state),
     ...state.preview.vectors.map((v) => [`examples/contributor-page-preview.v1.golden.json ${v.id}`, v.document])
   ];
   for (const [where, doc] of documents) {
@@ -1724,6 +1750,7 @@ function listingsProblems(state) {
     ['examples/contributor-page.v1.organisation-pictures.example.json', state.organisationPage],
     ['examples/contributor-page.v1.listings.example.json', state.listingsPage],
     ['examples/contributor-page.v1.sponsors-header.example.json', state.sponsorsPage],
+    ...causesPages(state),
     ...state.preview.vectors.map((v) => [`examples/contributor-page-preview.v1.golden.json ${v.id}`, v.document])
   ];
   /** A stored or built listings member holds no value at its default and nothing empty. */
@@ -1829,6 +1856,7 @@ function sponsorsPlacementProblems(state) {
     ['examples/contributor-page.v1.organisation-pictures.example.json', state.organisationPage],
     ['examples/contributor-page.v1.listings.example.json', state.listingsPage],
     ['examples/contributor-page.v1.sponsors-header.example.json', state.sponsorsPage],
+    ...causesPages(state),
     ...state.preview.vectors.map((v) => [`examples/contributor-page-preview.v1.golden.json ${v.id}`, v.document])
   ];
   for (const [where, doc] of documents) {
@@ -1849,6 +1877,184 @@ function sponsorsPlacementProblems(state) {
   const drawn = (doc, id) => (doc.sections ?? []).some((x) => x.id === id);
   const bothWithTheName = (doc) => doc.sponsorsPlacement === 'header' && doc.linksPlacement === 'header' && drawn(doc, 'sponsors') && drawn(doc, 'links');
   if (!state.preview.vectors.some((v) => bothWithTheName(v.document))) add('no preview vector draws the links and the support buttons both together with the name, so no hash pins the two in one header');
+  return found;
+}
+
+/* ------------------------------------------------------------------------ the causes */
+
+/** D319's choices, as the design states them: the looks, the headings, the seven causes in their fixed order, and the defaults. */
+const CAUSES_LOOKS = ['pictures', 'together', 'names'];
+const CAUSES_HEADINGS = ['help', 'heart', 'good'];
+const CAUSES = ['health', 'education', 'poverty', 'humanitarian', 'environment', 'animals', 'research'];
+const CAUSES_DEFAULTS = { look: 'pictures', heading: 'help', sentence: true, show: CAUSES };
+const CAUSES_MEMBERS = Object.keys(CAUSES_DEFAULTS);
+/** The sections of which a published page shows at least one; the causes are none of them. */
+const VOUCHED_SECTIONS = ['summary', 'certificates', 'repositories', 'adopter'];
+
+/** The page examples that show the causes section (each look, and one cause only), as every rule's document lists take them. */
+function causesPages(state) {
+  return [
+    ['examples/contributor-page.v1.causes.example.json', state.causesPage],
+    ['examples/contributor-page.v1.causes-together.example.json', state.causesTogetherPage],
+    ['examples/contributor-page.v1.causes-names.example.json', state.causesNamesPage],
+    ['examples/contributor-page.v1.causes-one.example.json', state.causesOnePage]
+  ];
+}
+
+const sameJson = (a, b) => JSON.stringify(sortDeep(a ?? null)) === JSON.stringify(sortDeep(b ?? null));
+/** Whether a list of causes stands in the fixed order, each once, at least one. */
+const inCausesOrder = (show) => Array.isArray(show) && show.length > 0 && show.every((slug, i) => CAUSES.includes(slug) && (i === 0 || CAUSES.indexOf(show[i - 1]) < CAUSES.indexOf(slug)));
+
+/**
+ * The gate's own reading of a stored `sections` list (settings 1.8.0, SIX SECTIONS), not the api's: seven stand as they are; where the
+ * causes section is missing it is put first, on for a draft and off for a published version.
+ */
+function readSections(sections, stored) {
+  if (sections.some((x) => x.id === 'causes')) return sections;
+  return [{ id: 'causes', on: stored === 'draft' }, ...sections];
+}
+
+/**
+ * The gate's own reading of the builder's causes rule (page 1.11.0; contributor-page.v1 `causesSection`), not the builder: nothing
+ * while the section is off; otherwise the four members, each the settings' or, where they leave it out, the settings schema's default.
+ */
+function buildCauses(sections, causes, settingsSchema) {
+  if (!sections.some((x) => x.id === 'causes' && x.on)) return null;
+  const members = settingsSchema.properties.causes?.properties ?? {};
+  return { id: 'causes', ...Object.fromEntries(CAUSES_MEMBERS.map((m) => [m, causes && Object.hasOwn(causes, m) ? causes[m] : members[m]?.default])) };
+}
+
+const validatePageCauses = ajv.getSchema(`${cfg.schemaBaseUrl}/${PAGE}#/$defs/causesSection`);
+const validateSettingsCauses = ajv.getSchema(`${cfg.schemaBaseUrl}/${SETTINGS}#/properties/causes`);
+const validateSettingsSections = ajv.getSchema(`${cfg.schemaBaseUrl}/${SETTINGS}#/properties/sections`);
+
+function buildCausesProblems(vectors) {
+  const found = [];
+  if (vectors.length === 0) found.push('no causes vector — the causes rule would pass vacuously');
+  const settingsSchema = schemaJson(SETTINGS);
+  const exercised = { sixAsDraft: false, sixAsVersion: false, sixInAnotherOrder: false, everyDefault: false, defaultsStated: false, sectionOff: false, sectionMoved: false, oneCause: false };
+  for (const look of CAUSES_LOOKS) exercised[`look ${look}`] = false;
+  for (const heading of CAUSES_HEADINGS) exercised[`heading ${heading}`] = false;
+  for (const sentence of [true, false]) exercised[`sentence ${sentence}`] = false;
+  for (const v of vectors) {
+    const { stored, sections, causes } = v.input ?? {};
+    if (!['draft', 'version'].includes(stored)) {
+      found.push(`${v.id}: input.stored is ${JSON.stringify(stored)}, not draft or version`);
+      continue;
+    }
+    if (!validateSettingsSections(sections)) found.push(`${v.id}: the input's sections are not valid settings sections (${ajv.errorsText(validateSettingsSections.errors)})`);
+    if (causes !== null && !validateSettingsCauses(causes)) found.push(`${v.id}: the input is not a valid settings causes member (${ajv.errorsText(validateSettingsCauses.errors)})`);
+    if (causes?.show && !inCausesOrder(causes.show)) found.push(`${v.id}: the input's causes are not in their fixed order`);
+    const read = readSections(sections, stored);
+    const got = buildCauses(read, causes, settingsSchema);
+    if (JSON.stringify(read) !== JSON.stringify(v.expect.sections)) found.push(`${v.id}: expects the sections ${JSON.stringify(v.expect.sections)}, the rule reads ${JSON.stringify(read)}`);
+    if (!sameJson(got, v.expect.causes)) found.push(`${v.id}: expects ${JSON.stringify(v.expect.causes)}, the rule gives ${JSON.stringify(got)}`);
+    if (v.expect.sections.length !== 7 || !validateSettingsSections(v.expect.sections)) found.push(`${v.id}: the sections as read are not the seven, each once`);
+    if (v.expect.causes !== null && !validatePageCauses(v.expect.causes)) found.push(`${v.id}: the expected section is not a valid document causesSection (${ajv.errorsText(validatePageCauses.errors)})`);
+    if (sections.length === 6) {
+      exercised[stored === 'draft' ? 'sixAsDraft' : 'sixAsVersion'] = true;
+      if (sections[0].id !== 'summary') exercised.sixInAnotherOrder = true;
+    } else if (v.expect.causes === null) exercised.sectionOff = true;
+    if (sections.length === 7 && sections[0].id !== 'causes') exercised.sectionMoved = true;
+    if (v.expect.causes !== null) {
+      if (causes === null) exercised.everyDefault = true;
+      else if (sameJson(causes, CAUSES_DEFAULTS)) exercised.defaultsStated = true;
+      if (v.expect.causes.show.length === 1) exercised.oneCause = true;
+      exercised[`look ${v.expect.causes.look}`] = true;
+      exercised[`heading ${v.expect.causes.heading}`] = true;
+      exercised[`sentence ${v.expect.causes.sentence}`] = true;
+    }
+  }
+  for (const [what, done] of Object.entries(exercised)) if (!done) found.push(`no causes vector exercises ${what}`);
+  return found;
+}
+
+/**
+ * The settings' 1.8.0 and the page's 1.11.0 (ops decision D319, design CAUSES-SECTION-2026-12-23): the charitable causes, on by
+ * default and first; six sections still read; the choices left out at their defaults; the page's section whole, never vouched, never on
+ * the card, never kept current by itself; the causes in their fixed order everywhere; and each causes example of the settings gives its
+ * page example's section, in its place.
+ */
+function causesProblems(state) {
+  const found = [];
+  const add = (message) => found.push(['causes', message]);
+  const s = state.schemas.settings;
+  const p = state.schemas.page;
+  const sc = s.properties.causes;
+  const pc = p.$defs.causesSection;
+  if (!sc || !pc) {
+    add('a schema has no causes section');
+    return found;
+  }
+  // The settings' sections: seven, the causes first and on by default; the six of a document stored before 1.8.0 still admitted.
+  const sections = s.properties.sections;
+  if (sections.minItems !== 6 || sections.maxItems !== 7) add(`the settings' sections take ${sections.minItems} to ${sections.maxItems} entries; seven are written, and the six of a document stored before 1.8.0 are still read`);
+  if (sections.default.length !== 7 || !sameJson(sections.default[0], { id: 'causes', on: true })) add('the settings\' default sections do not start with the causes section, on, or are not all seven');
+  // The choices: D319's, optional, each member at D319's default, never always written.
+  const defaults = Object.fromEntries(Object.entries(sc.properties ?? {}).map(([m, member]) => [m, member.default]));
+  if (!sameJson(defaults, CAUSES_DEFAULTS)) add(`the settings' causes defaults are ${JSON.stringify(defaults)}, D319's are ${JSON.stringify(CAUSES_DEFAULTS)}`);
+  if (!sameJson(sc.default, defaults)) add(`the settings' causes default is ${JSON.stringify(sc.default)}, its members' defaults are ${JSON.stringify(defaults)}`);
+  if ((sc.properties?.look?.enum ?? []).join(',') !== CAUSES_LOOKS.join(',')) add(`the looks are [${sc.properties?.look?.enum}], D319's [${CAUSES_LOOKS}]`);
+  if ((sc.properties?.heading?.enum ?? []).join(',') !== CAUSES_HEADINGS.join(',')) add(`the headings are [${sc.properties?.heading?.enum}], D319's [${CAUSES_HEADINGS}]`);
+  if ((s.$defs.cause?.enum ?? []).join(',') !== CAUSES.join(',')) add(`the causes are [${s.$defs.cause?.enum}], D319's, in their order, [${CAUSES}]`);
+  if ((sc.required ?? []).length > 0) add('a causes member is required in the settings; every one is optional, absent meaning its default');
+  if ((s.required ?? []).includes('causes')) add('causes is required in the settings; it is optional, so a document from before it stays valid');
+  if ((s['x-psn']?.alwaysWritten ?? []).includes('causes')) add('causes is always written; the api leaves it out at its default');
+  // The page's section: whole, not vouched, not on the card, not kept current by itself.
+  if ((pc.required ?? []).join(',') !== ['id', ...CAUSES_MEMBERS].join(',')) add(`the document's causes section requires [${pc.required}]; the builder writes all of [${['id', ...CAUSES_MEMBERS]}]`);
+  const vouched = p.properties.sections.allOf.map((rule) => rule.contains?.properties?.id?.enum).find(Array.isArray) ?? [];
+  if (vouched.join(',') !== VOUCHED_SECTIONS.join(',')) add(`the vouched sections are [${vouched}], they are [${VOUCHED_SECTIONS}]: the causes say nothing about the person`);
+  if ('causes' in p.properties.card.properties || 'causes' in s.properties.card.properties) add('the card has a causes switch; the causes are never drawn on it');
+  if (p.properties.autoUpdated.items.enum.some((x) => x.includes('cause'))) add('autoUpdated names the causes; they change only when their owner publishes again');
+  // Every document: the fixed order.
+  const documents = [
+    ['examples/contributor-page.v1.example.json', state.page],
+    ['examples/contributor-page.v1.anonymous.example.json', state.anonymous],
+    ...causesPages(state),
+    ...state.preview.vectors.map((v) => [`examples/contributor-page-preview.v1.golden.json ${v.id}`, v.document])
+  ];
+  const seen = { looks: new Set(), one: false };
+  for (const [where, doc] of documents) {
+    const section = doc.sections.find((x) => x.id === 'causes');
+    if (!section) continue;
+    if (!validatePageCauses(section)) add(`${where}: the causes section is not valid (${ajv.errorsText(validatePageCauses.errors)})`);
+    if (!inCausesOrder(section.show)) add(`${where}: the causes are not in their fixed order, each once: ${JSON.stringify(section.show)}`);
+    seen.looks.add(section.look);
+    if (section.show?.length === 1) seen.one = true;
+  }
+  for (const look of CAUSES_LOOKS) if (!seen.looks.has(look)) add(`no page example shows the look ${look}`);
+  if (!seen.one) add('no page example shows one cause only');
+  if (state.preview.vectors.filter((v) => v.document.sections.some((x) => x.id === 'causes')).length < 2) add('fewer than two preview vectors carry the causes section, so no hash pins it at its default and changed');
+  // The settings examples: six sections still read; the choices stored as the api stores them; each pair one page.
+  let six = 0;
+  for (const [name, settings] of Object.entries(state.settingsExamples)) {
+    const where = `examples/${name}`;
+    if (settings.sections.length === 6) {
+      six += 1;
+      if (settings.sections.some((x) => x.id === 'causes')) add(`${where}: six sections with the causes among them; a document stored before 1.8.0 has the six others`);
+      if ('causes' in settings) add(`${where}: six sections and a causes member; a document stored before 1.8.0 has neither`);
+    }
+    if ('causes' in settings) {
+      if (Object.keys(settings.causes).length === 0) add(`${where}: an empty causes is stored; the api leaves the member out`);
+      for (const [m, value] of Object.entries(settings.causes)) if (sameJson(value, CAUSES_DEFAULTS[m])) add(`${where}: causes.${m} is stored at its default; the api leaves it out`);
+      if (settings.causes.show && !inCausesOrder(settings.causes.show)) add(`${where}: the causes are not in their fixed order, each once`);
+      const order = Object.keys(settings);
+      const after = ['adopter', 'cards', 'listings'].filter((member) => member in settings).at(-1);
+      if (order[order.indexOf('causes') - 1] !== after) add(`${where}: causes is not stored right after ${after}, where the api writes it`);
+    }
+    if (!name.startsWith('contributor-page-settings.v1.causes')) continue;
+    const pageName = name.replace('contributor-page-settings.v1.', 'contributor-page.v1.');
+    const pageExample = documents.find(([w]) => w === `examples/${pageName}`)?.[1];
+    if (!pageExample) {
+      add(`${where} has no page example ${pageName}`);
+      continue;
+    }
+    const drawn = readSections(settings.sections, 'draft').filter((x) => x.on).map((x) => x.id);
+    if (pageExample.sections.map((x) => x.id).join(',') !== drawn.join(',')) add(`${where}: its sections are [${drawn}], its page example draws [${pageExample.sections.map((x) => x.id)}]`);
+    const built = buildCauses(settings.sections, settings.causes ?? null, s);
+    if (!sameJson(built, pageExample.sections.find((x) => x.id === 'causes'))) add(`${where}: the builder writes ${JSON.stringify(built)}, its page example has ${JSON.stringify(pageExample.sections.find((x) => x.id === 'causes'))}`);
+  }
+  if (six === 0) add('no settings example keeps the six sections of a document stored before 1.8.0');
   return found;
 }
 
@@ -2439,7 +2645,7 @@ function agreeProblems(settingsSchema, pageSchema) {
     ['cover kind', s.$defs.cover.properties.kind.enum, p.properties.cover.properties.kind.enum],
     ['cover preset', s.$defs.coverPreset.enum, p.properties.cover.properties.preset.enum],
     ['address', s.properties.address.enum, p.properties.address.enum],
-    ['section id', s.$defs.sectionId.enum, ['summarySection', 'certificatesSection', 'repositoriesSection', 'adopterSection', 'linksSection', 'sponsorsSection'].map((d) => p.$defs[d].properties.id.const)],
+    ['section id', s.$defs.sectionId.enum, ['summarySection', 'certificatesSection', 'repositoriesSection', 'adopterSection', 'linksSection', 'sponsorsSection', 'causesSection'].map((d) => p.$defs[d]?.properties.id.const)],
     ['card element', Object.keys(s.properties.card.properties), Object.keys(p.properties.card.properties).filter((k) => k !== 'h16')],
     ['links placement', s.properties.linksPlacement?.enum, p.properties.linksPlacement?.enum],
     ['link display part', s.$defs.show?.required, p.$defs.show?.required],
@@ -2454,7 +2660,11 @@ function agreeProblems(settingsSchema, pageSchema) {
     ['repositories view', s.properties.listings?.properties.repositories.properties.view.enum, p.properties.listings?.properties.repositories.properties.view.enum],
     ['views of certificates and repositories', s.properties.listings?.properties.certificates.properties.view.enum, s.properties.listings?.properties.repositories.properties.view.enum],
     // The settings' 1.6.0 (ops decision D189): the support buttons get the links' placement choice, the same two places.
-    ['support buttons and links placements', s.properties.sponsorsPlacement?.enum, s.properties.linksPlacement?.enum]
+    ['support buttons and links placements', s.properties.sponsorsPlacement?.enum, s.properties.linksPlacement?.enum],
+    // The settings' 1.8.0 and the page's 1.11.0 (ops decision D319).
+    ['causes look', s.properties.causes?.properties.look.enum, p.$defs.causesSection?.properties.look.enum],
+    ['causes heading', s.properties.causes?.properties.heading.enum, p.$defs.causesSection?.properties.heading.enum],
+    ['cause', s.$defs.cause?.enum, p.$defs.cause?.enum]
   ];
   for (const [what, a, b] of pairs) {
     if ((a ?? []).join(',') !== (b ?? []).join(',')) found.push(['agree', `the ${what} lists differ: settings [${a}], page [${b}]`]);
@@ -2660,7 +2870,35 @@ const REFUSALS = [
   ['addNewSettings', 'new certificates added automatically beside certificates chosen by hand', (d) => { d.certificates = { mode: 'selected', selected: [], addNew: true }; }],
   ['addNewSettings', 'the setting switched off beside certificates chosen by hand', (d) => { d.certificates = { mode: 'selected', selected: [], addNew: false }; }],
   ['addNewSettings', 'the setting as a word', (d) => { d.certificates.addNew = 'on'; }],
-  ['addNewSettings', 'the setting as null', (d) => { d.certificates.addNew = null; }]
+  ['addNewSettings', 'the setting as null', (d) => { d.certificates.addNew = null; }],
+  // The settings' 1.8.0 and the page's 1.11.0 (ops decision D319).
+  ['causesSettings', 'the causes section twice', (d) => { d.sections[6] = { id: 'causes', on: false }; }],
+  ['causesSettings', 'six sections with the causes among them', (d) => { d.sections = d.sections.filter((x) => x.id !== 'links'); }],
+  ['causesSettings', 'five sections', (d) => { d.sections = d.sections.filter((x) => !['causes', 'links'].includes(x.id)); }],
+  ['causesSettings', 'an eighth section', (d) => { d.sections.push({ id: 'charities', on: true }); }],
+  ['causesTogetherSettings', 'a look of its own', (d) => { d.causes.look = 'cards'; }],
+  ['causesTogetherSettings', 'a heading of its own', (d) => { d.causes.heading = 'Charities I support'; }],
+  ['causesTogetherSettings', 'the sentence as words', (d) => { d.causes.sentence = 'All my money goes to charities.'; }],
+  ['causesTogetherSettings', 'no cause', (d) => { d.causes.show = []; }],
+  ['causesTogetherSettings', 'an unknown cause', (d) => { d.causes.show = ['health', 'sport']; }],
+  ['causesTogetherSettings', 'a cause by its name', (d) => { d.causes.show = ['Animal welfare']; }],
+  ['causesTogetherSettings', 'a cause twice', (d) => { d.causes.show = ['health', 'health']; }],
+  ['causesTogetherSettings', "a charity's name", (d) => { d.causes.charities = ['Example Aid']; }],
+  ['causesTogetherSettings', 'the causes as a list', (d) => { d.causes = ['health']; }],
+  ['causesTogetherSettings', 'the causes as null', (d) => { d.causes = null; }],
+  ['causesSettings', 'the causes on the card', (d) => { d.card.causes = true; }],
+  ...CAUSES_MEMBERS.map((m) => ['causesPage', `a causes section without \`${m}\``, (d) => { delete sectionOf(d, 'causes')[m]; }]),
+  ['causesPage', 'the causes section twice', (d) => { d.sections.push(structuredClone(sectionOf(d, 'causes'))); }],
+  ['causesPage', 'the causes section as the only one', (d) => { d.sections = [sectionOf(d, 'causes')]; }],
+  ['causesPage', 'a look of its own', (d) => { sectionOf(d, 'causes').look = 'cards'; }],
+  ['causesPage', 'a heading of its own', (d) => { sectionOf(d, 'causes').heading = 'Charities I support'; }],
+  ['causesPage', 'no cause', (d) => { sectionOf(d, 'causes').show = []; }],
+  ['causesPage', 'an unknown cause', (d) => { sectionOf(d, 'causes').show = ['sport']; }],
+  ['causesPage', 'a cause twice', (d) => { sectionOf(d, 'causes').show = ['health', 'health']; }],
+  ['causesPage', 'an amount beside the causes', (d) => { sectionOf(d, 'causes').amount = 1200; }],
+  ['causesPage', "the person's own words beside the causes", (d) => { sectionOf(d, 'causes').text = 'Supported by me.'; }],
+  ['causesPage', 'the causes on the card', (d) => { d.card.causes = true; }],
+  ['causesPage', 'the causes kept current by themselves', (d) => { d.autoUpdated.push('causes'); }]
 ];
 
 /** The named example's certificate item (1.6.0's cases). */
@@ -2759,7 +2997,17 @@ const ADMITS = [
   ['settings', 'one display for all links on the named settings', (d) => { d.linksShow = { icon: true, label: true, handle: false }; }],
   ['addNewSettings', 'no addNew (stored before 1.7.0)', (d) => { delete d.certificates.addNew; }],
   ['addNewSettings', 'the setting switched off', (d) => { d.certificates.addNew = false; }],
-  ['addNewSettings', 'certificates chosen by hand, without the setting', (d) => { d.certificates = { mode: 'selected', selected: [] }; }]
+  ['addNewSettings', 'certificates chosen by hand, without the setting', (d) => { d.certificates = { mode: 'selected', selected: [] }; }],
+  // The settings' 1.8.0 and the page's 1.11.0 (ops decision D319).
+  ['causesSettings', 'the six sections of a document stored before 1.8.0', (d) => { d.sections = d.sections.filter((x) => x.id !== 'causes'); }],
+  ['causesSettings', 'the causes section off and last', (d) => { d.sections = [...d.sections.filter((x) => x.id !== 'causes'), { id: 'causes', on: false }]; }],
+  ['causesTogetherSettings', 'no causes at all (every choice at its default)', (d) => { delete d.causes; }],
+  ['causesTogetherSettings', 'the sentence switched off alone', (d) => { d.causes = { sentence: false }; }],
+  ['causesTogetherSettings', 'the defaults stated', (d) => { d.causes = structuredClone(CAUSES_DEFAULTS); }],
+  ...CAUSES_LOOKS.flatMap((look) => [['causesTogetherSettings', `the look ${look}`, (d) => { d.causes.look = look; }], ['causesPage', `the look ${look}`, (d) => { sectionOf(d, 'causes').look = look; }]]),
+  ...CAUSES_HEADINGS.flatMap((heading) => [['causesTogetherSettings', `the heading ${heading}`, (d) => { d.causes.heading = heading; }], ['causesPage', `the heading ${heading}`, (d) => { sectionOf(d, 'causes').heading = heading; }]]),
+  ...CAUSES.flatMap((slug) => [['causesTogetherSettings', `${slug} alone`, (d) => { d.causes.show = [slug]; }], ['causesPage', `${slug} alone`, (d) => { sectionOf(d, 'causes').show = [slug]; }]]),
+  ['causesPage', 'a page built from a document stored before 1.8.0', (d) => { d.sections = d.sections.filter((x) => x.id !== 'causes'); }]
 ];
 
 const CONTRACT = {
@@ -2778,6 +3026,9 @@ const CONTRACT = {
   sponsorsSettings: 'contributor-page-settings.v1',
   linksSettings: 'contributor-page-settings.v1',
   addNewSettings: 'contributor-page-settings.v1',
+  causesPage: 'contributor-page.v1',
+  causesSettings: 'contributor-page-settings.v1',
+  causesTogetherSettings: 'contributor-page-settings.v1',
   alias: 'contributor-page-alias.v1'
 };
 
@@ -2787,7 +3038,7 @@ function refusalProblems(docs, refusals) {
     page: validatePage, anonymous: validatePage, aboutOwnPage: validatePage, cardsPage: validatePage, adopterYearsPage: validatePage,
     organisationPage: validatePage, listingsPage: validatePage, settings: validateSettings, aboutSettings: validateSettings, cardsSettings: validateSettings,
     listingsSettings: validateSettings, sponsorsPage: validatePage, sponsorsSettings: validateSettings, linksSettings: validateSettings,
-    addNewSettings: validateSettings, alias: validateAlias
+    addNewSettings: validateSettings, causesPage: validatePage, causesSettings: validateSettings, causesTogetherSettings: validateSettings, alias: validateAlias
   };
   for (const [base, what, breakIt] of refusals) {
     const copy = structuredClone(docs[base]);
@@ -2803,7 +3054,7 @@ function admitsProblems(docs, admits) {
     page: validatePage, anonymous: validatePage, aboutOwnPage: validatePage, cardsPage: validatePage, adopterYearsPage: validatePage,
     organisationPage: validatePage, listingsPage: validatePage, settings: validateSettings, aboutSettings: validateSettings, cardsSettings: validateSettings,
     listingsSettings: validateSettings, sponsorsPage: validatePage, sponsorsSettings: validateSettings, linksSettings: validateSettings,
-    addNewSettings: validateSettings
+    addNewSettings: validateSettings, causesPage: validatePage, causesSettings: validateSettings, causesTogetherSettings: validateSettings
   };
   for (const [base, what, change] of admits) {
     const copy = structuredClone(docs[base]);
@@ -2847,6 +3098,7 @@ function allProblems(state) {
       ['examples/contributor-page.v1.organisation-pictures.example.json', state.organisationPage],
       ['examples/contributor-page.v1.listings.example.json', state.listingsPage],
       ['examples/contributor-page.v1.sponsors-header.example.json', state.sponsorsPage],
+      ...causesPages(state),
       [`examples/${ABOUT_FILE}`, state.aboutTexts],
       [`examples/${ABOUT_GOLDEN}`, state.aboutGolden]
     ]),
@@ -2863,11 +3115,13 @@ function allProblems(state) {
       ['examples/contributor-page.v1.adopter-years.example.json', state.adopterYearsPage],
       ['examples/contributor-page.v1.organisation-pictures.example.json', state.organisationPage],
       ['examples/contributor-page.v1.listings.example.json', state.listingsPage],
-      ['examples/contributor-page.v1.sponsors-header.example.json', state.sponsorsPage]
+      ['examples/contributor-page.v1.sponsors-header.example.json', state.sponsorsPage],
+      ...causesPages(state)
     ]),
     ...cardsProblems(state),
     ...listingsProblems(state),
     ...sponsorsPlacementProblems(state),
+    ...causesProblems(state),
     ...linksShowProblems(state, [
       ['examples/contributor-page.v1.example.json', state.page],
       ['examples/contributor-page.v1.anonymous.example.json', state.anonymous],
@@ -2880,6 +3134,7 @@ function allProblems(state) {
       ['examples/contributor-page.v1.organisation-pictures.example.json', state.organisationPage],
       ['examples/contributor-page.v1.listings.example.json', state.listingsPage],
       ['examples/contributor-page.v1.sponsors-header.example.json', state.sponsorsPage],
+      ...causesPages(state),
       ...state.preview.vectors.map((v) => [`examples/contributor-page-preview.v1.golden.json ${v.id}`, v.document])
     ]),
     ...addNewProblems(state),
@@ -2896,6 +3151,7 @@ function allProblems(state) {
         ['examples/contributor-page.v1.organisation-pictures.example.json', state.organisationPage],
         ['examples/contributor-page.v1.listings.example.json', state.listingsPage],
         ['examples/contributor-page.v1.sponsors-header.example.json', state.sponsorsPage],
+        ...causesPages(state),
         ...state.preview.vectors.map((v) => [`examples/contributor-page-preview.v1.golden.json ${v.id}`, v.document])
       ],
       state.preview.vectors
@@ -2913,6 +3169,7 @@ function allProblems(state) {
         ['examples/contributor-page.v1.organisation-pictures.example.json', state.organisationPage],
         ['examples/contributor-page.v1.listings.example.json', state.listingsPage],
         ['examples/contributor-page.v1.sponsors-header.example.json', state.sponsorsPage],
+        ...causesPages(state),
         ...state.preview.vectors.map((v) => [`examples/contributor-page-preview.v1.golden.json ${v.id}`, v.document])
       ],
       state.preview.vectors
@@ -2931,6 +3188,7 @@ function allProblems(state) {
         ['examples/contributor-page.v1.organisation-pictures.example.json', state.organisationPage],
         ['examples/contributor-page.v1.listings.example.json', state.listingsPage],
         ['examples/contributor-page.v1.sponsors-header.example.json', state.sponsorsPage],
+        ...causesPages(state),
         ...state.preview.vectors.map((v) => [`examples/contributor-page-preview.v1.golden.json ${v.id}`, v.document])
       ],
       state.preview.vectors
@@ -2948,6 +3206,7 @@ function allProblems(state) {
         ['examples/contributor-page.v1.organisation-pictures.example.json', state.organisationPage],
         ['examples/contributor-page.v1.listings.example.json', state.listingsPage],
         ['examples/contributor-page.v1.sponsors-header.example.json', state.sponsorsPage],
+        ...causesPages(state),
         ...state.preview.vectors.map((v) => [`examples/contributor-page-preview.v1.golden.json ${v.id}`, v.document])
       ],
       state.preview.vectors
@@ -3230,6 +3489,53 @@ const SELF_TEST = [
   ['addnew', (s) => { s.build.addNew = []; }],
   ['admits', (s) => { s.admits = [['addNewSettings', 'the setting beside certificates chosen by hand', (d) => { d.certificates = { mode: 'selected', selected: [], addNew: true }; }]]; }],
   ['refusals', (s) => { s.refusals = [['addNewSettings', 'the add-new settings unchanged', () => {}]]; }],
+  // The settings' 1.8.0 and the page's 1.11.0 (ops decision D319).
+  ['causes', (s) => { delete s.schemas.settings.properties.causes; }],
+  ['causes', (s) => { s.schemas.settings.properties.sections.minItems = 7; }],
+  ['causes', (s) => { s.schemas.settings.properties.sections.default.push(s.schemas.settings.properties.sections.default.shift()); }],
+  ['causes', (s) => { s.schemas.settings.properties.sections.default[0].on = false; }],
+  ['causes', (s) => { s.schemas.settings.properties.causes.properties.look.default = 'names'; }],
+  ['causes', (s) => { s.schemas.settings.properties.causes.default.sentence = false; }],
+  ['causes', (s) => { s.schemas.settings.properties.causes.properties.look.enum.push('cards'); }],
+  ['causes', (s) => { s.schemas.settings.properties.causes.properties.heading.enum.push('mine'); }],
+  ['causes', (s) => { s.schemas.settings.$defs.cause.enum.reverse(); }],
+  ['causes', (s) => { s.schemas.settings.properties.causes.required = ['look']; }],
+  ['causes', (s) => { s.schemas.settings.required = [...s.schemas.settings.required, 'causes']; }],
+  ['causes', (s) => { s.schemas.settings['x-psn'].alwaysWritten = [...s.schemas.settings['x-psn'].alwaysWritten, 'causes']; }],
+  ['causes', (s) => { s.schemas.page.$defs.causesSection.required = ['id', 'look', 'heading', 'show']; }],
+  ['causes', (s) => { s.schemas.page.properties.sections.allOf.at(-1).contains.properties.id.enum.push('causes'); }],
+  ['causes', (s) => { s.schemas.page.properties.card.properties.causes = { type: 'boolean' }; }],
+  ['causes', (s) => { s.schemas.page.properties.autoUpdated.items.enum.push('causes'); }],
+  ['causes', (s) => { sectionOf(s.causesPage, 'causes').show = ['education', 'health']; }],
+  ['causes', (s) => { sectionOf(s.causesPage, 'causes').look = 'cards'; }],
+  ['causes', (s) => { sectionOf(s.causesNamesPage, 'causes').look = 'pictures'; }],
+  ['causes', (s) => { sectionOf(s.causesOnePage, 'causes').show = ['environment', 'research']; }],
+  ['causes', (s) => { s.causesTogetherPage.sections.reverse(); }],
+  ['causes', (s) => { s.preview.vectors = s.preview.vectors.filter((v) => v.id !== 'PV-11'); }],
+  ['causes', (s) => { s.settingsExamples['contributor-page-settings.v1.causes.example.json'].causes = {}; }],
+  ['causes', (s) => { s.settingsExamples['contributor-page-settings.v1.causes-one.example.json'].causes.heading = 'help'; }],
+  ['causes', (s) => { s.settingsExamples['contributor-page-settings.v1.causes-together.example.json'].causes.show.reverse(); }],
+  ['causes', (s) => { const name = 'contributor-page-settings.v1.causes-one.example.json'; const { causes, ...rest } = s.settingsExamples[name]; s.settingsExamples[name] = { ...rest, causes }; }],
+  ['causes', (s) => { s.settingsExamples['contributor-page-settings.v1.example.json'].causes = { look: 'names' }; }],
+  ['causes', (s) => { for (const settings of Object.values(s.settingsExamples)) if (settings.sections.length === 6) settings.sections.unshift({ id: 'causes', on: true }); }],
+  ['build', (s) => { s.build.causes.find((v) => v.id === 'CS-1').expect.sections[0].on = false; }],
+  ['build', (s) => { s.build.causes.find((v) => v.id === 'CS-2').expect.causes = structuredClone(s.build.causes.find((v) => v.id === 'CS-1').expect.causes); }],
+  ['build', (s) => { const v = s.build.causes.find((x) => x.id === 'CS-3'); v.expect.sections.push(v.expect.sections.shift()); }],
+  ['build', (s) => { delete s.build.causes.find((v) => v.id === 'CS-5').expect.causes.sentence; }],
+  ['build', (s) => { s.build.causes.find((v) => v.id === 'CS-7').input.causes.show = ['research', 'health']; }],
+  ['build', (s) => { s.build.causes.find((v) => v.id === 'CS-4').input.stored = 'published'; }],
+  ['build', (s) => { s.build.causes = s.build.causes.filter((v) => v.id !== 'CS-2'); }],
+  ['build', (s) => { s.build.causes = s.build.causes.filter((v) => v.id !== 'CS-8'); }],
+  ['build', (s) => { s.build.causes = []; }],
+  ['agree', (s) => { s.schemas.page.$defs.cause.enum.reverse(); }],
+  ['agree', (s) => { s.schemas.page.$defs.causesSection.properties.look.enum.push('cards'); }],
+  ['agree', (s) => { s.schemas.page.$defs.causesSection.properties.heading.enum = ['help', 'good']; }],
+  ['defaults', (s) => { s.defaults.causes = { look: 'names' }; }],
+  ['defaults', (s) => { s.defaults.sections.shift(); }],
+  ['admits', (s) => { s.admits = [['causesTogetherSettings', 'no cause', (d) => { d.causes.show = []; }]]; }],
+  ['admits', (s) => { s.admits = [['causesPage', 'the causes section as the only one', (d) => { d.sections = [sectionOf(d, 'causes')]; }]]; }],
+  ['refusals', (s) => { s.refusals = [['causesPage', 'the causes page unchanged', () => {}]]; }],
+  ['refusals', (s) => { s.refusals = [['causesSettings', 'the causes settings unchanged', () => {}]]; }],
   ['goldens', (s) => { s.goldenFiles = [...s.goldenFiles, 'unchecked.v1.golden.json']; }]
 ];
 
@@ -3273,6 +3579,7 @@ fail(
     `${state.build.cards.length} write the cards' choices resolved, ${state.build.adopter.length} list the licence adopter's repositories with their years, ` +
     `${state.build.organisations.length} judge whose organisation picture a page may name, ${state.build.listings.length} write the listings' choices that differ from D186's defaults, ` +
     `${state.build.sponsorsPlacement.length} write the support buttons' place only where it is with the name, ` +
+    `${state.build.causes.length} read a stored document's sections and write its charitable causes, ` +
     `${state.build.certificates.length} list a person's certificates, only valid ones and of nested periods only the containing one, ` +
     `${state.build.linksShow.length} give every link of a page one display, ${state.build.addNew.length} say when a new certificate starts On my page by the page's setting, ` +
     `${state.aboutTexts.versions.length} version(s) of our about texts hold their recorded digests, ${state.aboutGolden.sentences.length} about sentences and ${state.aboutGolden.blocks.length} blocks recompute, ` +

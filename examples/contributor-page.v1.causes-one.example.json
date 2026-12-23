@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2027-03-01T00:00:00Z",
+  "source": "fixture",
+  "pid": "g7p2r5t8x3z6c9nf",
+  "versionId": "pgv_g7p2r5t8x3z6c9nfg7p2r5t8x3",
+  "address": "mixed",
+  "search": false,
+  "login": "example-contributor",
+  "layout": "paper",
+  "theme": { "preset": "purpose" },
+  "picture": { "kind": "monogram", "letters": "AE" },
+  "cover": { "kind": "none" },
+  "identity": { "displayName": "Alex Example" },
+  "about": { "variant": "short", "version": 3 },
+  "cards": { "icon": "owner", "ownNames": "name", "otherNames": "owner/name" },
+  "sections": [
+    { "id": "causes", "look": "pictures", "heading": "help", "sentence": true, "show": ["research"] },
+    { "id": "summary", "projects": 2, "organisations": 2, "since": 2026, "certificates": 1 },
+    {
+      "id": "certificates",
+      "items": [
+        {
+          "cid": "cert_01jr4t6v8x0z2b4d6f8h0k2m4p",
+          "typ": "contributor",
+          "variant": "participation",
+          "years": { "from": 2026, "to": 2026 },
+          "months": { "from": "2026-02", "to": "2026-03" },
+          "status": "valid",
+          "disclosure": "full",
+          "repos": [
+            { "nodeId": "R_kgDOSMPL0001", "fullName": "example-org/ledger-tools" },
+            { "nodeId": "R_kgDOSMPL0003", "fullName": "other-org/invoice-kit" }
+          ]
+        }
+      ]
+    }
+  ],
+  "card": { "picture": true, "name": true, "login": true, "summary": true, "adopter": false, "links": false },
+  "autoUpdated": ["summary", "certificate-status", "registry-names", "login"],
+  "factsAsOf": "2027-02"
+}

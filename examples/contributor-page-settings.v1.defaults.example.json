@@ -10,6 +10,7 @@
   "address": "anonymous",
   "search": false,
   "sections": [
+    { "id": "causes", "on": true },
     { "id": "summary", "on": true },
     { "id": "certificates", "on": true },
     { "id": "repositories", "on": false },

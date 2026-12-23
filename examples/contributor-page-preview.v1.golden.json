@@ -8,7 +8,8 @@
     "1.6.0 (a certificate's period by its months; the orchestrator's answer of 2026-10-21T20:26Z): a certificate item gains `months`, `{from, to}`, the months of its record's `period.validFrom` and `period.validUntil`, which the one builder writes on every item, so PV-1, PV-2 and PV-4 to PV-6 carry it right after `years` and were recomputed with it (their documents are the builder's): the year's certificate (`2026-01` to `2026-12`) in PV-1, PV-5 and PV-6, a month's in PV-2 (`2026-09`) and PV-6 (`2027-01`), and part of a year in PV-4 (`2026-02` to `2026-03`). PV-3, PV-7 and PV-8 list no certificate and keep their bytes.",
     "1.8.0 (ops decision D186 items 1 and 2): `listings`, the view each kind of list opens in and whether visitors get the toggle, which the one builder writes only where an owner's choice differs from its default, so PV-1 to PV-8 keep their bytes and their hashes; PV-9 is examples/contributor-page.v1.listings.example.json, the cards page with the certificates as a list and the repositories as a matrix that visitors may switch.",
     "1.9.0 (ops decision D189 and its dated note of 2026-10-29T10:0xZ): `sponsorsPlacement`, where the support buttons show, which the one builder writes only as `header` (as it writes `linksPlacement`), so PV-1 to PV-9 keep their bytes and their hashes; PV-10 is examples/contributor-page.v1.sponsors-header.example.json, one link and one GitHub Sponsors button both together with the name on the `profile` layout, the sponsors section keeping its place in `sections`.",
-    "1.10.0 (ops decision D202 items 1 and 2): the one builder lists a certificate only while it is `valid`, and of nested periods only the containing one, so the vectors whose page listed a certificate `expired` list it `valid`, their documents the builder's from the same facts with a valid certificate: PV-1, PV-2, PV-6, PV-9 and PV-10, recomputed. PV-3, PV-4, PV-5, PV-7 and PV-8 keep their bytes and their hashes. No vector listed a revoked, superseded or nested certificate."
+    "1.10.0 (ops decision D202 items 1 and 2): the one builder lists a certificate only while it is `valid`, and of nested periods only the containing one, so the vectors whose page listed a certificate `expired` list it `valid`, their documents the builder's from the same facts with a valid certificate: PV-1, PV-2, PV-6, PV-9 and PV-10, recomputed. PV-3, PV-4, PV-5, PV-7 and PV-8 keep their bytes and their hashes. No vector listed a revoked, superseded or nested certificate.",
+    "1.11.0 (ops decision D319): one more section, `causes`, the charitable causes the work can help, which the one builder writes with all four of its members resolved wherever the settings switch it on. PV-1 to PV-10 are the builder's documents from settings stored before it, read as published versions, so none has the section and all keep their bytes and their hashes; PV-11 is examples/contributor-page.v1.causes.example.json, the section at its default and first on the page, and PV-12 examples/contributor-page.v1.causes-together.example.json, another look and heading, three causes and another place."
   ],
   "specVersion": "1.8.0",
   "vectors": [
@@ -2621,6 +2622,386 @@
       },
       "canonical": "{\"about\":{\"variant\":\"short\",\"version\":1},\"address\":\"login\",\"autoUpdated\":[\"summary\",\"certificate-status\",\"registry-names\",\"login\"],\"card\":{\"adopter\":false,\"links\":true,\"login\":true,\"name\":true,\"picture\":true,\"summary\":true},\"cards\":{\"icon\":\"owner\",\"otherNames\":\"owner/name\",\"ownNames\":\"name\"},\"cover\":{\"kind\":\"none\"},\"factsAsOf\":\"2027-02\",\"identity\":{\"bio\":\"Maintainer of small accounting libraries.\",\"displayName\":\"Alex Example\",\"pronouns\":\"they/them\"},\"layout\":\"profile\",\"linksPlacement\":\"header\",\"login\":\"example-contributor\",\"picture\":{\"kind\":\"monogram\",\"letters\":\"AE\"},\"pid\":\"s5p2n8r4w7k3x9qd\",\"schemaVersion\":1,\"search\":false,\"sections\":[{\"certificates\":1,\"id\":\"summary\",\"organisations\":2,\"projects\":3,\"since\":2026},{\"id\":\"sponsors\",\"items\":[{\"handle\":\"example-contributor\",\"platform\":\"github-sponsors\",\"url\":\"https://github.com/sponsors/example-contributor\"}]},{\"id\":\"certificates\",\"items\":[{\"cid\":\"cert_01jk2m4p6r8t0v2x4z6b8d0f2h\",\"disclosure\":\"full\",\"months\":{\"from\":\"2026-01\",\"to\":\"2026-12\"},\"repos\":[{\"fullName\":\"example-org/ledger-tools\",\"nodeId\":\"R_kgDOSMPL0001\"},{\"fullName\":\"other-org/invoice-kit\",\"nodeId\":\"R_kgDOSMPL0003\"}],\"status\":\"valid\",\"typ\":\"contributor\",\"variant\":\"participation\",\"years\":{\"from\":2026,\"to\":2026}}]},{\"id\":\"links\",\"items\":[{\"handle\":\"alex-example\",\"platform\":\"linkedin\",\"url\":\"https://www.linkedin.com/in/alex-example\"}]}],\"source\":\"fixture\",\"sponsorsPlacement\":\"header\",\"theme\":{\"preset\":\"purpose\"}}",
       "previewSha256": "b3c7ecfc4034d991bf9131d04c052b8db842150e2888d02963ef86a239512979"
+    },
+    {
+      "id": "PV-11",
+      "note": "The causes section at its default (1.11.0; ops decision D319), the page of examples/contributor-page.v1.causes.example.json: the settings store nothing of its choices, the builder writes all four members, and the section is inside the preimage like every other, so a look, a heading, a sentence or a cause changed after the preview answers page.preview_changed.",
+      "document": {
+        "schemaVersion": 1,
+        "generatedAt": "2027-03-01T00:00:00Z",
+        "source": "fixture",
+        "pid": "c4k7n2q9t5w8x3zb",
+        "versionId": "pgv_c4k7n2q9t5w8x3zbc4k7n2q9t5",
+        "address": "anonymous",
+        "search": false,
+        "layout": "paper",
+        "theme": {
+          "preset": "purpose"
+        },
+        "picture": {
+          "kind": "rosette"
+        },
+        "cover": {
+          "kind": "none"
+        },
+        "identity": {
+          "displayName": "Robin"
+        },
+        "about": {
+          "variant": "short",
+          "version": 3
+        },
+        "cards": {
+          "icon": "owner",
+          "ownNames": "name",
+          "otherNames": "owner/name"
+        },
+        "sections": [
+          {
+            "id": "causes",
+            "look": "pictures",
+            "heading": "help",
+            "sentence": true,
+            "show": [
+              "health",
+              "education",
+              "poverty",
+              "humanitarian",
+              "environment",
+              "animals",
+              "research"
+            ]
+          },
+          {
+            "id": "summary",
+            "projects": 2,
+            "organisations": 2,
+            "since": 2026,
+            "certificates": 1
+          },
+          {
+            "id": "certificates",
+            "items": [
+              {
+                "cid": "cert_01jr4t6v8x0z2b4d6f8h0k2m4p",
+                "typ": "contributor",
+                "variant": "participation",
+                "years": {
+                  "from": 2026,
+                  "to": 2026
+                },
+                "months": {
+                  "from": "2026-02",
+                  "to": "2026-03"
+                },
+                "status": "valid",
+                "disclosure": "status-only"
+              }
+            ]
+          }
+        ],
+        "card": {
+          "picture": true,
+          "name": true,
+          "login": false,
+          "summary": true,
+          "adopter": false,
+          "links": false
+        },
+        "autoUpdated": [
+          "summary",
+          "certificate-status"
+        ],
+        "factsAsOf": "2027-02"
+      },
+      "preimage": {
+        "schemaVersion": 1,
+        "source": "fixture",
+        "pid": "c4k7n2q9t5w8x3zb",
+        "address": "anonymous",
+        "search": false,
+        "layout": "paper",
+        "theme": {
+          "preset": "purpose"
+        },
+        "picture": {
+          "kind": "rosette"
+        },
+        "cover": {
+          "kind": "none"
+        },
+        "identity": {
+          "displayName": "Robin"
+        },
+        "about": {
+          "variant": "short",
+          "version": 3
+        },
+        "cards": {
+          "icon": "owner",
+          "ownNames": "name",
+          "otherNames": "owner/name"
+        },
+        "sections": [
+          {
+            "id": "causes",
+            "look": "pictures",
+            "heading": "help",
+            "sentence": true,
+            "show": [
+              "health",
+              "education",
+              "poverty",
+              "humanitarian",
+              "environment",
+              "animals",
+              "research"
+            ]
+          },
+          {
+            "id": "summary",
+            "projects": 2,
+            "organisations": 2,
+            "since": 2026,
+            "certificates": 1
+          },
+          {
+            "id": "certificates",
+            "items": [
+              {
+                "cid": "cert_01jr4t6v8x0z2b4d6f8h0k2m4p",
+                "typ": "contributor",
+                "variant": "participation",
+                "years": {
+                  "from": 2026,
+                  "to": 2026
+                },
+                "months": {
+                  "from": "2026-02",
+                  "to": "2026-03"
+                },
+                "status": "valid",
+                "disclosure": "status-only"
+              }
+            ]
+          }
+        ],
+        "card": {
+          "picture": true,
+          "name": true,
+          "login": false,
+          "summary": true,
+          "adopter": false,
+          "links": false
+        },
+        "autoUpdated": [
+          "summary",
+          "certificate-status"
+        ],
+        "factsAsOf": "2027-02"
+      },
+      "canonical": "{\"about\":{\"variant\":\"short\",\"version\":3},\"address\":\"anonymous\",\"autoUpdated\":[\"summary\",\"certificate-status\"],\"card\":{\"adopter\":false,\"links\":false,\"login\":false,\"name\":true,\"picture\":true,\"summary\":true},\"cards\":{\"icon\":\"owner\",\"otherNames\":\"owner/name\",\"ownNames\":\"name\"},\"cover\":{\"kind\":\"none\"},\"factsAsOf\":\"2027-02\",\"identity\":{\"displayName\":\"Robin\"},\"layout\":\"paper\",\"picture\":{\"kind\":\"rosette\"},\"pid\":\"c4k7n2q9t5w8x3zb\",\"schemaVersion\":1,\"search\":false,\"sections\":[{\"heading\":\"help\",\"id\":\"causes\",\"look\":\"pictures\",\"sentence\":true,\"show\":[\"health\",\"education\",\"poverty\",\"humanitarian\",\"environment\",\"animals\",\"research\"]},{\"certificates\":1,\"id\":\"summary\",\"organisations\":2,\"projects\":2,\"since\":2026},{\"id\":\"certificates\",\"items\":[{\"cid\":\"cert_01jr4t6v8x0z2b4d6f8h0k2m4p\",\"disclosure\":\"status-only\",\"months\":{\"from\":\"2026-02\",\"to\":\"2026-03\"},\"status\":\"valid\",\"typ\":\"contributor\",\"variant\":\"participation\",\"years\":{\"from\":2026,\"to\":2026}}]}],\"source\":\"fixture\",\"theme\":{\"preset\":\"purpose\"}}",
+      "previewSha256": "6816acdb76dcae328025cebfb391578a4bd6db480827821bc02568b0a0b2b65e"
+    },
+    {
+      "id": "PV-12",
+      "note": "The causes section as its owner changed it (1.11.0), the page of examples/contributor-page.v1.causes-together.example.json: one wide picture, \"Causes close to my heart\", three causes in their fixed order, below the summary.",
+      "document": {
+        "schemaVersion": 1,
+        "generatedAt": "2027-03-01T00:00:00Z",
+        "source": "fixture",
+        "pid": "d5m8p3r6v9x2z7kc",
+        "versionId": "pgv_d5m8p3r6v9x2z7kcd5m8p3r6v9",
+        "address": "mixed",
+        "search": false,
+        "login": "example-contributor",
+        "layout": "paper",
+        "theme": {
+          "preset": "purpose"
+        },
+        "picture": {
+          "kind": "monogram",
+          "letters": "AE"
+        },
+        "cover": {
+          "kind": "none"
+        },
+        "identity": {
+          "displayName": "Alex Example"
+        },
+        "about": {
+          "variant": "short",
+          "version": 3
+        },
+        "cards": {
+          "icon": "owner",
+          "ownNames": "name",
+          "otherNames": "owner/name"
+        },
+        "sections": [
+          {
+            "id": "summary",
+            "projects": 2,
+            "organisations": 2,
+            "since": 2026,
+            "certificates": 1
+          },
+          {
+            "id": "causes",
+            "look": "together",
+            "heading": "heart",
+            "sentence": true,
+            "show": [
+              "health",
+              "education",
+              "animals"
+            ]
+          },
+          {
+            "id": "certificates",
+            "items": [
+              {
+                "cid": "cert_01jr4t6v8x0z2b4d6f8h0k2m4p",
+                "typ": "contributor",
+                "variant": "participation",
+                "years": {
+                  "from": 2026,
+                  "to": 2026
+                },
+                "months": {
+                  "from": "2026-02",
+                  "to": "2026-03"
+                },
+                "status": "valid",
+                "disclosure": "full",
+                "repos": [
+                  {
+                    "nodeId": "R_kgDOSMPL0001",
+                    "fullName": "example-org/ledger-tools"
+                  },
+                  {
+                    "nodeId": "R_kgDOSMPL0003",
+                    "fullName": "other-org/invoice-kit"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "card": {
+          "picture": true,
+          "name": true,
+          "login": true,
+          "summary": true,
+          "adopter": false,
+          "links": false
+        },
+        "autoUpdated": [
+          "summary",
+          "certificate-status",
+          "registry-names",
+          "login"
+        ],
+        "factsAsOf": "2027-02"
+      },
+      "preimage": {
+        "schemaVersion": 1,
+        "source": "fixture",
+        "pid": "d5m8p3r6v9x2z7kc",
+        "address": "mixed",
+        "search": false,
+        "login": "example-contributor",
+        "layout": "paper",
+        "theme": {
+          "preset": "purpose"
+        },
+        "picture": {
+          "kind": "monogram",
+          "letters": "AE"
+        },
+        "cover": {
+          "kind": "none"
+        },
+        "identity": {
+          "displayName": "Alex Example"
+        },
+        "about": {
+          "variant": "short",
+          "version": 3
+        },
+        "cards": {
+          "icon": "owner",
+          "ownNames": "name",
+          "otherNames": "owner/name"
+        },
+        "sections": [
+          {
+            "id": "summary",
+            "projects": 2,
+            "organisations": 2,
+            "since": 2026,
+            "certificates": 1
+          },
+          {
+            "id": "causes",
+            "look": "together",
+            "heading": "heart",
+            "sentence": true,
+            "show": [
+              "health",
+              "education",
+              "animals"
+            ]
+          },
+          {
+            "id": "certificates",
+            "items": [
+              {
+                "cid": "cert_01jr4t6v8x0z2b4d6f8h0k2m4p",
+                "typ": "contributor",
+                "variant": "participation",
+                "years": {
+                  "from": 2026,
+                  "to": 2026
+                },
+                "months": {
+                  "from": "2026-02",
+                  "to": "2026-03"
+                },
+                "status": "valid",
+                "disclosure": "full",
+                "repos": [
+                  {
+                    "nodeId": "R_kgDOSMPL0001",
+                    "fullName": "example-org/ledger-tools"
+                  },
+                  {
+                    "nodeId": "R_kgDOSMPL0003",
+                    "fullName": "other-org/invoice-kit"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "card": {
+          "picture": true,
+          "name": true,
+          "login": true,
+          "summary": true,
+          "adopter": false,
+          "links": false
+        },
+        "autoUpdated": [
+          "summary",
+          "certificate-status",
+          "registry-names",
+          "login"
+        ],
+        "factsAsOf": "2027-02"
+      },
+      "canonical": "{\"about\":{\"variant\":\"short\",\"version\":3},\"address\":\"mixed\",\"autoUpdated\":[\"summary\",\"certificate-status\",\"registry-names\",\"login\"],\"card\":{\"adopter\":false,\"links\":false,\"login\":true,\"name\":true,\"picture\":true,\"summary\":true},\"cards\":{\"icon\":\"owner\",\"otherNames\":\"owner/name\",\"ownNames\":\"name\"},\"cover\":{\"kind\":\"none\"},\"factsAsOf\":\"2027-02\",\"identity\":{\"displayName\":\"Alex Example\"},\"layout\":\"paper\",\"login\":\"example-contributor\",\"picture\":{\"kind\":\"monogram\",\"letters\":\"AE\"},\"pid\":\"d5m8p3r6v9x2z7kc\",\"schemaVersion\":1,\"search\":false,\"sections\":[{\"certificates\":1,\"id\":\"summary\",\"organisations\":2,\"projects\":2,\"since\":2026},{\"heading\":\"heart\",\"id\":\"causes\",\"look\":\"together\",\"sentence\":true,\"show\":[\"health\",\"education\",\"animals\"]},{\"id\":\"certificates\",\"items\":[{\"cid\":\"cert_01jr4t6v8x0z2b4d6f8h0k2m4p\",\"disclosure\":\"full\",\"months\":{\"from\":\"2026-02\",\"to\":\"2026-03\"},\"repos\":[{\"fullName\":\"example-org/ledger-tools\",\"nodeId\":\"R_kgDOSMPL0001\"},{\"fullName\":\"other-org/invoice-kit\",\"nodeId\":\"R_kgDOSMPL0003\"}],\"status\":\"valid\",\"typ\":\"contributor\",\"variant\":\"participation\",\"years\":{\"from\":2026,\"to\":2026}}]}],\"source\":\"fixture\",\"theme\":{\"preset\":\"purpose\"}}",
+      "previewSha256": "8d48cebe7be365e2e7145de9032c94a58a15458b039ff2077c0b28e308bc81ab"
     }
   ]
 }
