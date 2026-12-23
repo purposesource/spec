@@ -3463,6 +3463,12 @@ reasoning: no month export has ever been published with a row in it.
 - `check:examples` holds the rule to planted documents, the credit-month export with the held-share example as a row:
   refused without each of the five members, and admitted whole.
 
+### 1.17.1 — unreleased (2026-12-23; statutes Art. 6(6) item 9 and Art. 6(7) item 5, as amended on 19 December 2026; with `cost-support.v1` 1.11.0; PS-5013) — wording only
+
+- `policy.reserveTargetMinor` says what the reserve's target is half of. Since 19 December 2026 the mandatory payments and the
+  costs of running the Association do not count for it, and the sentence now leaves them out.
+- No member, type, enum value or rule moves, and every published export stays valid and means the same.
+
 ## ledger-chain.v1.json
 
 ### 1.0.0 — unreleased
@@ -4008,6 +4014,9 @@ reasoning: no month export has ever been published with a row in it.
 - **Sentences that are untrue since 19 December 2026** say what the statutes and the Cost Class Rules say now: the four
   kinds of outgoing line; what a direct cost is, and that the movement bears its share of a mandatory payment and of the
   costs of running the Association; what is never eligible (Cost Class Rules section 3); what the operations reserve may pay.
+  And three more: the entry's `amountMinor` is the movement's share where only a share of a mandatory payment or of a cost of
+  running the Association falls on it, with the full amount stated beside it; an invoice the fees account paid sits inside
+  `chargedToFeesMinor` but for a part above the cap; and neither of those two kinds counts for the reserve's target.
   The sentence that only the holder of one operating role is ever paid from Purpose Fees goes: it described the hardship
   rule struck on 2026-09-14.
 - **No class is added.** `$defs.directCostClass` keeps its eight values and says that the Rules have classes without one.
