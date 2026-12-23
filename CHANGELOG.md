@@ -679,6 +679,13 @@ remembering the same rule.
   description as history.
 - The example's totals carry `registered` and neither deprecated member.
 
+### 1.4.0 — unreleased (2026-12-23; ops order D-402; with `stats.v1` 1.5.0; PS-4996) — pre-release
+
+- **Pre-release (versioning rule 5): `totals.registered` names the one case in which its twin differs.** `stats.v1`'s
+  `projectsRegistered` is `registered` + `suspended`. While `/stats.json` waits for the day of the first transfer, it states
+  them as of its own `generatedAt`, and this file goes on.
+- No property, type, enum or rule changes, and the example keeps its bytes.
+
 ## repo-record.v1.json
 
 ### 1.0.0 — unreleased
@@ -912,6 +919,19 @@ creating one.
   published before stays valid; a reader must not use it.
 - `license.publishedAt` no longer calls itself the conversion clock's anchor. It is the publication date of the
   licence version, nothing else.
+
+### 1.10.0 — unreleased (2026-12-23; ops orders D-391 and D-402; PS-4985, PS-4980) — pre-release
+
+- **Pre-release (versioning rule 5): `attribution.contributorCount` can be corrected.** It stays as published for its month,
+  with one exception: where the month was measured again because a result was wrong, and two stewards put the new result in
+  force, it is the new one's from then on. Until 1.9.1 the description said that a locked month's snapshot never changes.
+- **A month that credits nobody publishes no summary,** as an empty one does not: `attribution` and its `month` say so, and
+  an older month shows, or none. PP-v0 credits somebody in every month it completes. A later method can complete a month
+  whose every change is tied to no GitHub account. So `contributorCount` counts each person once, and work tied to no
+  GitHub account counts as nobody.
+- The precedence of algorithms reads "PP-v0 until PP-v1 replaces it", where it read "PP-v0 today".
+- No property, type, enum or rule changes, and every example keeps its bytes. No published month has been measured twice and
+  none credits nobody, so no published record changes meaning.
 
 ## designations-summary.v1.json
 
@@ -1260,6 +1280,14 @@ creating one.
 - No member, type, constraint, example or count changes; `x-psn` moved only its version. The platform mirrors this
   file by hash (`packages/contracts/schema-manifest.json`), so that pin moves with the platform's next re-mirror.
 
+### 1.4.0 — unreleased (2026-12-23; ops decision D303; PS-4967) — pre-release
+
+- **Pre-release (versioning rule 5): `vestedWindows` holds a term from its first day.** A renewal may be paid weeks before its
+  term begins. Such a term is recorded from its first day, and until then the record states the running term. The
+  description said "one element per paid, settled, unreversed term", which named no day.
+- No member, type, constraint or example changes, and no byte of a signed record moves: no renewal has been paid yet. The
+  platform mirrors this file by hash (`packages/contracts/schema-manifest.json`), so that pin moves with it.
+
 ## covered-organisations.v1.json
 
 ### 1.0.0 — unreleased (2026-09-15; ops decision D44)
@@ -1346,6 +1374,13 @@ value inside `v1` is not additive (versioning policy 1).*
   registry" (it said "every registered repository"). What a listed term shows does not move: its scope object only.
 - No member, type, constraint, example or count changes; `x-psn` moved only its version. Nothing mirrors this file
   by hash.
+
+### 1.2.0 — unreleased (2026-12-23; ops order D-402; with `stats.v1` 1.5.0; PS-4996) — pre-release
+
+- **Pre-release (versioning rule 5): `companiesCovered` = `entitlementRecords` has one exception.** While `/stats.json` waits
+  for the day of the first transfer and stays as last published, `companiesCovered` is the figure of that published file.
+  `companiesCoveredRule` says so, and the description's sentence on a list whose counts disagree names the case.
+- No property, type, enum or rule changes, and every example keeps its bytes.
 
 ## purpose-licenses.v1.json
 
@@ -5305,6 +5340,16 @@ gate are unchanged. The API description's copy of the example moved with it (`ed
 - No property, type, enum or rule changes, and every example keeps its bytes. No ledger carries such a row yet, so no
   published figure changes meaning.
 
+### 1.5.0 — unreleased (2026-12-23; ops orders D-391 and D-402; with `registry-index-meta.v1` 1.4.0 and `covered-organisations.v1` 1.2.0; PS-4996, PS-4980) — pre-release
+
+- **Pre-release (versioning rule 5): `generatedAt` says that the file can wait.** From the first sale until the first
+  transfer the file owes the day of that transfer. While the day is missing or has passed, the file stays as last published and
+  the files beside it go on. What it says beside another file is then true of its own instant, and not of that file's newest
+  version. `projectsRegistered` says so of its twin in `registry-index-meta.v1`.
+- **`contributorsClaimed` counts a repository whose chosen snapshot of the month is complete and credits somebody.** The month
+  is the newest locked one in which such a snapshot exists, as `repo-record.v1` 1.10.0 says of a repository's own month.
+- No property, type, enum or rule changes, and every example keeps its bytes.
+
 ## publish-log.v1.json
 
 ### 1.0.0 — unreleased (2026-09-12)
@@ -7811,6 +7856,15 @@ which kind of change each entry was.
 - `coverage/waiver-certificate-vectors.json` names this version, as `check:certificate-vectors` requires of it. No
   vector, certificate or key set moved; the website's generator (`scripts/waiver-certificate-vectors.mjs`) names
   this version in the website change beside this one, so a run of it writes these bytes again, byte for byte.
+
+### 1.32.2 — unreleased (2026-12-23; wording only; `transfers.v1` 1.5.0; PS-2911)
+
+- `getTransfers` says in how many cases a published row changes: seven, where it said six. A later close can pass the held
+  share of a struck recipient on to other recipients, and the struck recipient's row then gains the note that names that
+  close. The paragraph on when the file is written again names the case too.
+- No route, operation, parameter, response, status code, cache class, error code or schema member moves.
+- `coverage/waiver-certificate-vectors.json` names this version, as `check:certificate-vectors` requires of it. No vector,
+  certificate or key set moved.
 
 ## coverage/cov-v1.ts
 

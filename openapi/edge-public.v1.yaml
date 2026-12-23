@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: Purpose Source Network — public read API
-  version: 1.32.1
+  version: 1.32.2
   summary: Keyless, unauthenticated read access to every published artifact of the Purpose Source Network.
   description: |
     Every route here is **unauthenticated, keyless and CORS-open for GET**. There is no
@@ -3977,14 +3977,15 @@ paths:
         withheld after its record was published keeps that document as published.
 
         Regenerated, not written once. A month's rows are fixed from the first publication, and
-        a row changes in six cases only: its share is transferred; its share is paid by a debit
+        a row changes in seven cases only: its share is transferred; its share is paid by a debit
         made before two people had signed it off, and stays so until that debit's return is
         recorded, when it is owed again; its transfer comes back
         from the receiving bank before it reached the recipient, with a note saying so, so the
         share is owed again until it is sent again, unless its recipient is struck; the share
         is held back, or its hold ends; an attempt of a share that is not transferred is
         prepared or abandoned, so the identifier its scheduled row carries appears, changes or
-        goes; or the recipient's receipt arrives. Its `generatedAt` is the document's own,
+        goes; the recipient's receipt arrives; or a later close passes a struck recipient's
+        held share on, and its row gains the note that names that close. Its `generatedAt` is the document's own,
         derived from the records and never from a clock (the schema says how), not the plane's.
         A return, an abandoned attempt, or a receipt dated before something the document
         already shows, changes the document without moving `generatedAt`, and so without
@@ -3999,8 +4000,9 @@ paths:
 
         Cached 300 s, like the fees account's statement: a month's record is rewritten when one
         of its transfers is executed or comes back, a debit made before two people had signed it
-        off pays a share, a share is held back or its hold ends, an attempt is prepared or
-        abandoned, or a receipt arrives, and a month asked for before its
+        off pays a share, a share is held back or its hold ends, a later close passes a struck
+        recipient's held share on, an attempt is prepared or abandoned, or a receipt arrives, and
+        a month asked for before its
         record is written is not held as `404` for longer than that.
       tags: [transfers]
       x-psn-phase: P-M3
