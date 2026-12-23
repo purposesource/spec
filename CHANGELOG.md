@@ -1952,6 +1952,10 @@ value inside `v1` is not additive (versioning policy 1).*
   publishes says (website `src/data/certs/policy.json`). `getCertificatePolicy`'s example in
   `openapi/edge-public.v1.yaml` 1.32.1 says the same. No schema change.
 
+*Dated note, 2026-12-23 (PS-5030): the example, which is the policy the website publishes, loses three sentences about the
+present: that no waiver has been granted, that no size registration can be recorded and that no ledger row exists. The
+conditions themselves stay word for word. No permitted or prohibited claim moves, `policyVersion` stays 1, and the schema does not change.*
+
 ## claim-kit.v1.json
 
 ### 1.0.0 — unreleased (2026-09-08)
@@ -7946,6 +7950,10 @@ which kind of change each entry was.
   certificate or key set moved.
 - The two paragraphs on the README cards no longer say that production's switch is off. Production has drawn the cards since
   2026-12-14.
+- `getCertificatePolicy`'s example follows `examples/certificate-policy.v1.example.json`: the preconditions of the waiver
+  certificate and of the certificate of a registered size end where they are complete. They no longer add that no waiver has
+  been granted and that no size registration can be recorded. The reason why no steward certificate is issued no longer adds
+  that no ledger row exists. No permitted or prohibited claim moves, and `policyVersion` stays 1.
 
 ## coverage/cov-v1.ts
 

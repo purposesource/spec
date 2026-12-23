@@ -83,13 +83,13 @@
           "variant": "waiver",
           "label": "Purpose Source Licensed Organization — waiver",
           "issuable": true,
-          "precondition": "a granted waiver recorded in the published waiver registry. The registry exists and is correctly empty: no waiver can be granted before a repository administrator can prove administrative control, so none has been granted and no waiver certificate exists yet"
+          "precondition": "a granted waiver recorded in the published waiver registry"
         },
         {
           "variant": "under-threshold",
           "label": "Purpose Source Licensed Organization — under threshold",
           "issuable": true,
-          "precondition": "a recorded threshold registration — the organisation's own self-certification, on one binding tick, with no audit right anywhere in the terms. The surface that records it is not built at this phase, so none is recorded yet"
+          "precondition": "a recorded threshold registration — the organisation's own self-certification, on one binding tick, with no audit right anywhere in the terms"
         },
         {
           "variant": "gifted-pass",
@@ -175,7 +175,7 @@
         "impact"
       ],
       "notBefore": "P-M3, with the claim flow; the impact variant additionally not before the project's own first ledger row",
-      "why": "The registration variant needs a proven project steward, which the claim flow establishes. The impact variant needs at least one ledger row for that project, and no ledger row exists.",
+      "why": "The registration variant needs a proven project steward, which the claim flow establishes. The impact variant needs at least one ledger row for that project.",
       "rules": [
         "CERT-006",
         "MIL-012",
