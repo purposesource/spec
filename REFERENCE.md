@@ -76,7 +76,8 @@ npm run check:fees-account-statement  # the fees account's statement: lines book
                                 #   and the refusals of what must never be published
 npm run check:cost-support      # a cost-support document's identities (1) to (3), (5), (6) and (10) in every example,
                                 #   a pool below 0 carried to the month after, a year that goes over its cap for a
-                                #   mandatory payment (1.11.0), and the refusals of a carry or an excess gone wrong
+                                #   mandatory payment, money that comes back (both 1.11.0), and the refusals of what went
+                                #   wrong in each
 npm run check:transfers         # the month's transfers record: its link to the frozen cost-support
                                 #   document's bytes, identity (4), the export's disburse rows, a
                                 #   transfer's charges, the regeneration rule, and the refusals; and

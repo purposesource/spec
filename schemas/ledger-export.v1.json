@@ -87,7 +87,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["label", "rows"],
-      "description": "Shadow-mode routing data (D27). P-M3+. Written only when the month's batch ran under `shadow` AND tier 1 produced at least one row; absent means tier 1 produced nothing (today: no participation snapshots exist). Rows are AGGREGATED per (repo, fund, voteSource) and carry no `contributorRef` until the per-contributor floor (D15, OPEN-25) is ruled.",
+      "description": "Shadow-mode routing data (D27). P-M3+. Written only when the month's batch ran under `shadow` AND tier 1 produced at least one row; absent means tier 1 produced nothing. Rows are AGGREGATED per (repo, fund, voteSource) and carry no `contributorRef` until the per-contributor floor (D15, OPEN-25) is ruled.",
       "properties": {
         "label": {
           "type": "string",

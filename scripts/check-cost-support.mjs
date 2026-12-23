@@ -11,14 +11,15 @@
  *   identity (2)       `supportTotalMinor` + `reserveAdvanceTotalMinor` ≤ `directCostsTotalMinor`;
  *   identity (3)       `passedOnMinor` = `purposeFeesNetMinor` + `poolCarryInMinor` − `poolCarryOutMinor` −
  *                      `chargedToFeesMinor` − `reserveRetentionMinor` − `mandatoryExcessMinor` − `heldBackOutMinor` +
- *                      `heldBackInMinor` + `interestMinor` (− `hardshipPayMinor` on a document that still carries the struck
- *                      member);
+ *                      `heldBackInMinor` + `outflowRefundsMinor` + `interestMinor` (− `hardshipPayMinor` on a document that still
+ *                      carries the struck member);
  *   identity (5)       each total is the sum of its array;
  *   identity (6)       where `payouts[]` is present, `purposeFeesNetMinor` is Σ (`netMinor` − `heldMinor`), and each
  *                      `transferDueBy` is `creditedOn` plus `deadlineDays` days;
  *   identity (10)      the pool is `purposeFeesNetMinor` + `poolCarryInMinor`; `poolCarryOutMinor` is that pool where it is
  *                      below 0 and absent otherwise; charges, retention, the excess for mandatory payments and the amount
- *                      held back never exceed max(0, pool) + `heldBackInMinor`, and retention alone never max(0, pool);
+ *                      held back never exceed the pool + `heldBackInMinor` + `outflowRefundsMinor`, nor `heldBackInMinor` alone
+ *                      where the pool is below 0; and retention alone never exceeds max(0, pool);
  *   across documents   an example that carries a pool in (`poolCarryInMinor`) has an example of the calendar month before
  *                      whose `poolCarryOutMinor` is the same figure.
  *
@@ -43,6 +44,12 @@
  * direct costs stay charged up to the cap, and at the end of April the excess of the year is the 80000 of its one mandatory
  * payment. The payment stands under a class of today's list, because the list has none for it yet; no rule here reads the
  * class. For the same reason no file under examples/ shows such a month yet.
+ *
+ * MONEY THAT COMES BACK (1.11.0). Seven months are built here and must be admitted: one takes back part of a cost of its own
+ * financial year, one part of a cost of the year before, one part of a mandatory payment that stood above the cap, one more of
+ * such a payment than stood above it, one pays its hosting from what came back, and two have a pool below 0. No sum of one
+ * document holds the year's total, so the first four carry it as reckoned by hand, and the contract's rule for it
+ * (`yearRunningTotalMinor`) must give the same figure; four figures reckoned against the rule must not.
  *
  * Run: node scripts/check-cost-support.mjs
  */
@@ -112,6 +119,7 @@ const identityRules = (doc) => {
   const excess = value(doc.mandatoryExcessMinor);
   const heldIn = value(doc.heldBackInMinor);
   const heldOut = value(doc.heldBackOutMinor);
+  const back = value(doc.outflowRefundsMinor);
 
   const wantCharged = Math.max(0, costs - support - advanced) + deferred - excess;
   if (charged !== wantCharged) {
@@ -121,12 +129,12 @@ const identityRules = (doc) => {
     say('identity (2)', `supportTotalMinor ${support} + reserveAdvanceTotalMinor ${advanced} is more than directCostsTotalMinor ${costs}`);
   }
   const wantPassed =
-    fees + carryIn - carryOut - charged - retained - excess - heldOut + heldIn + value(doc.interestMinor) - value(doc.hardshipPayMinor);
+    fees + carryIn - carryOut - charged - retained - excess - heldOut + heldIn + back + value(doc.interestMinor) - value(doc.hardshipPayMinor);
   if (doc.passedOnMinor !== wantPassed) {
     say(
       'identity (3)',
       `passedOnMinor is ${doc.passedOnMinor}, where ${fees} + ${carryIn} − ${carryOut} − ${charged} − ${retained} − ${excess} − ${heldOut} + ` +
-        `${heldIn} + ${value(doc.interestMinor)} is ${wantPassed}`,
+        `${heldIn} + ${back} + ${value(doc.interestMinor)} is ${wantPassed}`,
     );
   }
   const sums = [
@@ -154,11 +162,11 @@ const identityRules = (doc) => {
     say('identity (10)', `the pool is ${pool}, not below 0, and poolCarryOutMinor is ${doc.poolCarryOutMinor}`);
   }
   const leaves = charged + retained + excess + heldOut;
-  if (leaves > Math.max(0, pool) + heldIn) {
+  if (leaves > (pool < 0 ? 0 : pool + back) + heldIn) {
     say(
       'identity (10)',
-      `chargedToFeesMinor + reserveRetentionMinor + mandatoryExcessMinor + heldBackOutMinor is ${leaves}, more than the pool's ` +
-        `max(0, ${pool}) and the ${heldIn} taken up again`,
+      `chargedToFeesMinor + reserveRetentionMinor + mandatoryExcessMinor + heldBackOutMinor is ${leaves}, more than the pool of ` +
+        `${pool} (0 where it is below 0), the ${heldIn} taken up again and${pool < 0 ? ', beside a pool below 0, nothing of' : ''} the ${back} that came back`,
     );
   }
   if (retained > Math.max(0, pool)) {
@@ -275,6 +283,73 @@ const aprilOverCap = monthOf2029('2029-04', {
   fees: 100000, costs: [['INV-REVIEW-2029-04-0002', 57600]], supported: 20000, charged: 15000, running: 64800, retained: 5000, excess: 25000, passedOn: 55000,
 });
 
+/* --------------------------------------------------------------------------- money that comes back */
+
+/** A month with the 2400 of hosting: its fees, what came back and why, and the figures its close writes. */
+const takingBack = (base, { month, fees, retained, back, ground, running, passedOn }) =>
+  planted(base, (d) => {
+    d.month = month;
+    d.financialYear = month.slice(0, 4);
+    d.payouts[0].creditMonth = month;
+    d.payouts[0].netMinor = fees;
+    d.purposeFeesNetMinor = fees;
+    d.reserveRetentionMinor = retained;
+    for (const member of ['poolCarryInMinor', 'heldBackInMinor', 'heldBackOutMinor', 'heldBackOutGround']) delete d[member];
+    d.outflowRefundsMinor = back;
+    d.outflowRefundsGround = ground;
+    d.yearRunningTotalMinor = running;
+    d.passedOnMinor = passedOn;
+    d.transfers = [];
+  });
+// March 2028: February's 2400 of hosting are the year's total so far, and 900 of them come back. 2400 + 2400 − 900 = 3900.
+const backOfTheYear = takingBack(february, {
+  month: '2028-03', fees: 116000, retained: 5800, back: 900, running: 3900, passedOn: 108700,
+  ground: 'SAMPLE: 900 of the hosting bill INV-EDGE-2028-02-0001, charged in February 2028, paid back by the supplier.',
+});
+// January 2030: 900 of December's hosting come back. The year 2029 is closed, and 2030 has charged January's own 2400 alone.
+const backOfAClosedYear = takingBack(february, {
+  month: '2030-01', fees: 116000, retained: 5800, back: 900, running: 2400, passedOn: 108700,
+  ground: 'SAMPLE: 900 of the hosting bill INV-EDGE-2029-12-0001, charged in December 2029, paid back by the supplier.',
+});
+// May 2029: after April the total of the year is 64800 and all 80000 of February's payment stand above the cap. 9000 of them
+// come back, so the month passes on 9000 more, and the total grows by May's own 2400 alone.
+const backAboveTheCap = takingBack(february, {
+  month: '2029-05', fees: 100000, retained: 5000, back: 9000, running: 67200, passedOn: 101600,
+  ground: 'SAMPLE: 9000 of the payment under the decision of 4 December 2028, charged in February 2029, paid back after an objection.',
+});
+// March 2029 without other costs: of February's payment 50000 stand above the cap and 30000 inside it. 60000 come back: the
+// 50000 first, then 10000 of what was charged inside the cap. 34800 + 2400 − 10000 = 27200.
+const backInBothParts = takingBack(february, {
+  month: '2029-03', fees: 100000, retained: 5000, back: 60000, running: 27200, passedOn: 152600,
+  ground: 'SAMPLE: 60000 of the payment under the decision of 4 December 2028, charged in February 2029, paid back after an objection.',
+});
+/** The year's total by the contract's rule: what is `above` the cap falls first, and a cost of another year lowers nothing. */
+const runningTotal = ({ before, charged, back, sameYear, above = 0 }) => before + charged - (sameYear ? Math.max(0, back - above) : 0);
+const YEAR_TOTALS = [
+  ['March 2028, part of a cost of its own year back', backOfTheYear, { before: 2400, sameYear: true }],
+  ['January 2030, part of a cost of the year before back', backOfAClosedYear, { before: 0, sameYear: false }],
+  ['May 2029, part of a payment above the cap back', backAboveTheCap, { before: 64800, sameYear: true, above: 80000 }],
+  ['March 2029, more of a payment back than stood above the cap', backInBothParts, { before: 34800, sameYear: true, above: 50000 }],
+];
+for (const [what, doc, facts] of YEAR_TOTALS) {
+  const want = runningTotal({ ...facts, charged: doc.chargedToFeesMinor, back: doc.outflowRefundsMinor });
+  if (doc.yearRunningTotalMinor !== want) {
+    problems.push(`cost-support.v1: ${what}: the year's total by hand is ${doc.yearRunningTotalMinor}, and the contract's rule gives ${want}`);
+  }
+}
+const WRONG_YEAR_TOTALS = [
+  ['March 2028 with its total left as it was', 0, 4800],
+  ['January 2030 lowering its own total by a cost of the year before', 1, 1500],
+  ['May 2029 lowering its total by what stood above the cap', 2, 58200],
+  ['March 2029 lowering what was charged inside the cap first', 3, 7200],
+];
+for (const [what, index, wrong] of WRONG_YEAR_TOTALS) {
+  const [, doc, facts] = YEAR_TOTALS[index];
+  if (runningTotal({ ...facts, charged: doc.chargedToFeesMinor, back: doc.outflowRefundsMinor }) === wrong) {
+    problems.push(`cost-support.v1: the rule for the year's total allows ${what} (${wrong})`);
+  }
+}
+
 /* ------------------------------------------------------------------------------ the plants */
 
 const costPlants = [
@@ -341,6 +416,75 @@ const costPlants = [
     'the first conditional',
     planted(january, (d) => { d.heldBackInMinor = 80000; d.reserveRetentionMinor = 100; d.passedOnMinor = 79900; }),
   ],
+  ['March 2028 with 900 back and no ground', 'the schema (dependentRequired)', planted(backOfTheYear, (d) => { delete d.outflowRefundsGround; })],
+  [
+    'March 2028 with a ground and nothing back',
+    'the schema (dependentRequired)',
+    planted(backOfTheYear, (d) => { delete d.outflowRefundsMinor; d.passedOnMinor = 107800; }),
+  ],
+  ['March 2028 with 0 back', 'the schema (exclusiveMinimum)', planted(backOfTheYear, (d) => { d.outflowRefundsMinor = 0; d.passedOnMinor = 107800; })],
+  ['March 2028 with the 900 left out of passedOnMinor', 'identity (3)', planted(backOfTheYear, (d) => { d.passedOnMinor = 107800; })],
+  ['March 2028 with the 900 taken off its charge as well', 'identity (1)', planted(backOfTheYear, (d) => { d.chargedToFeesMinor = 1500; d.passedOnMinor = 109600; })],
+  [
+    'a month with a pool of 2000 and 9000 back that retains 2100, part of it out of what came back',
+    'identity (10)',
+    planted(backOfTheYear, (d) => {
+      d.payouts[0].netMinor = 2000;
+      d.purposeFeesNetMinor = 2000;
+      d.outflowRefundsMinor = 9000;
+      d.reserveRetentionMinor = 2100;
+      d.passedOnMinor = 6500;
+    }),
+  ],
+  [
+    'a month with a pool of 1000, 9000 back and 600 of interest that charges 10500',
+    'identity (10)',
+    planted(backOfTheYear, (d) => {
+      d.payouts[0].netMinor = 1000;
+      d.purposeFeesNetMinor = 1000;
+      d.directCosts[0].amountMinor = 10500;
+      d.directCostsTotalMinor = 10500;
+      d.chargedToFeesMinor = 10500;
+      d.outflowRefundsMinor = 9000;
+      d.reserveRetentionMinor = 0;
+      d.interestMinor = 600;
+      d.passedOnMinor = 100;
+    }),
+  ],
+  [
+    'January, its pool below 0, with 900 back that pay a charge of 900',
+    'the first conditional',
+    planted(january, (d) => {
+      d.directCosts = [{ ...february.directCosts[0], amountMinor: 900 }];
+      d.directCostsTotalMinor = 900;
+      d.chargedToFeesMinor = 900;
+      d.yearRunningTotalMinor = 900;
+      d.outflowRefundsMinor = 900;
+      d.outflowRefundsGround = 'SAMPLE';
+    }),
+  ],
+  [
+    'January 2029, its pool below 0, that takes 80000 up and charges 85000 with the help of 5000 that came back',
+    'identity (10)',
+    planted(january, (d) => {
+      d.month = '2029-01';
+      d.financialYear = '2029';
+      d.directCosts = [{ ...february.directCosts[0], invoiceRef: 'SAMPLE-DECISION-2028-12-04', amountMinor: 85000 }];
+      d.directCostsTotalMinor = 85000;
+      d.chargedToFeesMinor = 30000;
+      d.yearRunningTotalMinor = 30000;
+      d.mandatoryExcessMinor = 55000;
+      d.mandatoryExcessGround = 'SAMPLE';
+      d.heldBackInMinor = 80000;
+      d.outflowRefundsMinor = 5000;
+      d.outflowRefundsGround = 'SAMPLE';
+    }),
+  ],
+  ['January with 900 back set off against its pool of −21000', 'identity (10)', planted(january, (d) => {
+    d.outflowRefundsMinor = 900;
+    d.outflowRefundsGround = 'SAMPLE';
+    d.poolCarryOutMinor = -20100;
+  })],
   ['February with poolCarryInMinor −20999', 'across documents', planted(february, (d) => { d.poolCarryInMinor = -20999; })],
   ['February with passedOnMinor 48088, the carry left out', 'identity (3)', planted(february, (d) => { d.passedOnMinor = 48088; })],
   [
@@ -382,11 +526,15 @@ const interestPlant = costPlants[costPlants.length - 1][2];
 if (interestPlant.passedOnMinor <= 0 || costRules(interestPlant, docs).some((r) => r.rule !== 'identity (10)')) {
   problems.push('cost-support.v1: the interest plant breaks more than identity (10)\'s bound, so it proves nothing about it');
 }
-// The three plants of the lines above the cap that name identity (10) break it alone, each by the bound it is built for.
+// The plants of the lines above the cap and of what came back that name identity (10) break it alone, each by the bound it is
+// built for.
 for (const [what, detail] of [
   ['December 2028 with 10000 of interest', 'chargedToFeesMinor + reserveRetentionMinor + mandatoryExcessMinor'],
   ['February 2029 with 3000 of interest', 'chargedToFeesMinor + reserveRetentionMinor + mandatoryExcessMinor'],
   ['January 2029 with a pool of 2000', 'reserveRetentionMinor alone'],
+  ['a month with a pool of 2000 and 9000 back', 'reserveRetentionMinor alone'],
+  ['a month with a pool of 1000, 9000 back', 'chargedToFeesMinor + reserveRetentionMinor + mandatoryExcessMinor'],
+  ['January 2029, its pool below 0, that takes 80000 up', 'chargedToFeesMinor + reserveRetentionMinor + mandatoryExcessMinor'],
 ]) {
   const refused = costRules(costPlants.find(([name]) => name.startsWith(what))[2], docs);
   if (refused.length !== 1 || !refused[0].detail.startsWith(detail)) {
@@ -424,6 +572,38 @@ const costAdmissions = [
       d.mandatoryExcessGround = 'SAMPLE';
       d.heldBackInMinor = 80000;
       d.passedOnMinor = 10000;
+    }),
+  ],
+  ...YEAR_TOTALS.map(([what, doc]) => [what, doc]),
+  [
+    'a month with a pool of 1000 that charges 2400 of hosting, 1400 of it out of the 9000 that came back',
+    planted(backOfTheYear, (d) => {
+      d.payouts[0].netMinor = 1000;
+      d.purposeFeesNetMinor = 1000;
+      d.outflowRefundsMinor = 9000;
+      d.reserveRetentionMinor = 0;
+      d.passedOnMinor = 7600;
+    }),
+  ],
+  [
+    'January, its pool below 0, that passes on the 900 that came back and carries its whole pool on',
+    planted(january, (d) => { d.outflowRefundsMinor = 900; d.outflowRefundsGround = 'SAMPLE'; d.passedOnMinor = 900; }),
+  ],
+  [
+    'January 2029, its pool below 0, that takes 80000 up, charges a payment of 70000 and passes on 10000 and the 900 that came back',
+    planted(january, (d) => {
+      d.month = '2029-01';
+      d.financialYear = '2029';
+      d.directCosts = [{ ...february.directCosts[0], invoiceRef: 'SAMPLE-DECISION-2028-12-04', amountMinor: 70000 }];
+      d.directCostsTotalMinor = 70000;
+      d.chargedToFeesMinor = 30000;
+      d.yearRunningTotalMinor = 30000;
+      d.mandatoryExcessMinor = 40000;
+      d.mandatoryExcessGround = 'SAMPLE';
+      d.heldBackInMinor = 80000;
+      d.outflowRefundsMinor = 900;
+      d.outflowRefundsGround = 'SAMPLE';
+      d.passedOnMinor = 10900;
     }),
   ],
   ['January with 40 of interest, passed on alone', planted(january, (d) => { d.interestMinor = 40; d.passedOnMinor = 40; })],
