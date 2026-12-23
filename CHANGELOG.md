@@ -2924,6 +2924,16 @@ row the new-file rule binds absolutely.
   further example, `examples/ledger-row.v1.held-share.example.json`; `check:examples` holds the conditional to 14 planted
   refusals and 2 admissions.
 
+### 1.9.1 — unreleased (2026-12-23; statutes Art. 6(6) items 2, 10 and 11, as amended on 19 December 2026; with `cost-support.v1` 1.11.0; PS-5013) — wording only
+
+- FOUR OUTGOING LINES said that each line is capped. Two things were untrue: the transfers have no cap, and an excess for
+  mandatory payments is charged above it. The paragraph now says so, and that the excess is never part of a
+  `charged-to-fees` row's amount: the month's cost-support table states it.
+- A HELD SHARE'S RE-ENTRY says which rows of a month together take its pool. It now counts an excess for mandatory payments,
+  an amount held back and an amount taken up again, where the month's cost-support table states one.
+- No member, type, enum value or rule moves, and no published month has any of the three: every row stays valid and means
+  the same.
+
 ## ledger-export.v1.json
 
 ### 1.0.0 — unreleased
@@ -3975,6 +3985,37 @@ reasoning: no month export has ever been published with a row in it.
 - `passedOnMinor`'s description says the same.
 - No property, type, enum or rule changes, and every example keeps its bytes. No published document's month carries such a
   row.
+
+### 1.11.0 — unreleased (2026-12-23; statutes Art. 6(1), (3), (6) and (7) and Art. 6a(3), Financial Regulation § 4 and § 5 and the Cost Class Rules, all as amended on 19 December 2026; with `ledger-row.v1` 1.9.1; PS-5013) — pre-release
+
+- **Why.** Since 19 December 2026 a payment the law demands may take a year over the 15 percent, as a line of its own, and
+  the board may hold an amount back for one. Both leave the month's pool, so three published sums have to name them. From
+  the public launch a sum is no longer changed in place.
+- **Three optional amounts,** each above 0 where it is present and read as 0 where it is absent. `mandatoryExcessMinor`: what
+  the month charges above the cap for mandatory payments. `heldBackOutMinor`: the amount its close holds back.
+  `heldBackInMinor`: the amount the month before held back, taken up again.
+- **Two legal grounds,** `mandatoryExcessGround` and `heldBackOutGround`: each is required with its amount and refused
+  without it (Financial Regulation § 4 no. 5: each its own line with its legal ground).
+- **Identity (1)** takes the excess off `chargedToFeesMinor`. The bill of a mandatory payment stands in full in
+  `directCosts[]`, so without this term the part above the cap would be counted inside it, and in the year's total.
+- **Identity (3),** and `passedOnMinor`, take off the excess and the amount held back, and add the amount taken up again.
+- **Identity (10)** bounds all four, charges, retention, excess and the amount held back, by the pool and the amount taken up
+  again together, and the retention alone by the pool. The 1.8.0 conditional follows: a month below 0 may charge a mandatory
+  payment of an amount taken up again, and of nothing else.
+- **One rule for the step between two months,** in the new paragraph AN EXCESS FOR MANDATORY PAYMENTS, AND AN AMOUNT HELD
+  BACK: a month takes up the whole of what the month locked before it held back, never a part of it. What is then charged is
+  in that month's own lines, inside the cap or above it, and what is still held is that month's own `heldBackOutMinor`.
+- **Sentences that are untrue since 19 December 2026** say what the statutes and the Cost Class Rules say now: the four
+  kinds of outgoing line; what a direct cost is, and that the movement bears its share of a mandatory payment and of the
+  costs of running the Association; what is never eligible (Cost Class Rules section 3); what the operations reserve may pay.
+  The sentence that only the holder of one operating role is ever paid from Purpose Fees goes: it described the hardship
+  rule struck on 2026-09-14.
+- **No class is added.** `$defs.directCostClass` keeps its eight values and says that the Rules have classes without one.
+- Every document valid under 1.10.0 is valid under 1.11.0 and reads the same: none carries a new member, and each reads as 0.
+- `check:cost-support` holds the three sums and the new rules. It builds December 2028 to April 2029, in which an amount is
+  held back twice, then charged in part inside the cap and in part above it, and a year goes over its cap for one mandatory
+  payment: 14 more planted documents are refused, and 7 more are admitted. No example file shows such a month yet, because
+  the list of classes has none for a mandatory payment.
 
 ## transfers.v1.json
 
