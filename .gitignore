@@ -16,3 +16,7 @@ Thumbs.db
 # committed file, because the artifact consumers (OSPO scanners, SCA vendors) fetch
 # these paths directly. If you find yourself adding a build output here, stop: the
 # contract set must be readable straight out of the repo.
+
+# What Python writes beside the example when it runs.
+__pycache__/
+*.pyc
