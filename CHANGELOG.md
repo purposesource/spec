@@ -1,7 +1,5 @@
 # Changelog
 
-**Pre-launch.** This repository is part of the Purpose Source Network build; nothing here is a public commitment yet.
-
 Every published contract carries its own section below. Each schema's `x-psn.changelog`
 field points at its section, and CI fails if a schema exists without one — so a contract
 cannot ship without a written history.
@@ -6734,8 +6732,8 @@ version 3; every other vector stays at its version. The settings defaults exampl
 The API description's own section. It is not a schema file, so the per-schema rules above
 address it only by analogy: `info.version` versions the API SURFACE — routes, status codes,
 caching classes, error codes — while the component schemas under it describe response
-bodies. Nothing is published under it yet, so policy 5 governs; the levels below still say
-which kind of change each entry was.
+bodies. Until the public launch policy 5 governs it too; the levels below still say which kind
+of change each entry was.
 
 ### 1.0.1 — unreleased (2026-09-08)
 

@@ -1,7 +1,5 @@
 # Purpose Source specification: reference
 
-**Pre-launch.** This repository is part of the Purpose Source Network build; nothing here is a public commitment yet.
-
 This is the answer to the first question a serious reviewer asks: **"is any of this
 parseable?"**
 
