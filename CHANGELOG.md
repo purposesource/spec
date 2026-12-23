@@ -4074,8 +4074,9 @@ reasoning: no month export has ever been published with a row in it.
 - **Four optional amounts,** each above 0 where it is present and read as 0 where it is absent. `mandatoryExcessMinor`: what
   the month charges above the cap for mandatory payments. `heldBackOutMinor`: the amount its close holds back.
   `heldBackInMinor`: the amount the month before held back, taken up again. `outflowRefundsMinor`: what came back of the fees
-  account's own outgoing lines, as far as it had been charged to the Purpose Fees; never what a supporter or the reserve paid,
-  and never a transfer to a recipient.
+  account's own outgoing lines, as far as they had been charged to the Purpose Fees, at what the bank booked, so with their share
+  of an authority's interest or of a better exchange rate, which lowers no total; never what a supporter or the reserve paid, and
+  never a transfer to a recipient.
 - **Three grounds,** `mandatoryExcessGround`, `heldBackOutGround` and `outflowRefundsGround`: each is required with its amount and
   refused without it. The first two are the legal ground (Financial Regulation § 4 no. 5: each its own line with its legal
   ground), and the third says which bill the money is of, and of which month.
