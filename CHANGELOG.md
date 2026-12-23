@@ -391,6 +391,17 @@ The entry as first recorded, kept as history:
   belongs only to a file's machine-read `SPDX-License-Identifier:` line until SPDX lists
   the licence (ops decision D261). No property, type, enum or meaning changes.
 
+### 1.2.0 — unreleased (2026-12-23; ops order D-401; PS-5028) — pre-release
+
+- **Pre-release (versioning rule 5): the description names a third parser limit.** A file may hold at most 500000 characters
+  of keys and values, counted as UTF-16 code units and with every YAML alias written out. A small file could repeat one long
+  text through hundreds of aliases and grow to hundreds of megabytes. Such a file is refused in whole, as a file past either
+  of the other two limits is.
+- The same sentence says that the nodes are counted with every alias written out too. The platform's reader has always
+  counted them so.
+- Only aliases can reach the new limit: a file of 64 KiB holds at most 65536 characters. No member, type, pattern or rule of
+  the schema moves, and every example keeps its bytes.
+
 ## registry-v0-record.v1.json
 
 ### 1.0.0 — unreleased
