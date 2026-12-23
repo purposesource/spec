@@ -64,8 +64,8 @@ info:
 
     - `P-M2` — live in the first public version. The twelve README card names of
       `getRepositoryBadge` are the exception: the edge draws them only where the deployment's
-      README card switch is on, and production's is off, so there each is still read as a badge
-      name, as it was before the cards existed.
+      README card switch is on. Where it is off, each is read as a badge name, as it was before
+      the cards existed.
     - `P-M3` — the two computed coverage endpoints: the answer for an organisation and a
       repository, and the answer from a company's own waiver certificate. At P-M2 the coverage
       proof is the published entitlement JWS plus the human verify page; the endpoints
@@ -1725,8 +1725,8 @@ paths:
         beside the words "Purpose Source License" (ops decision D151 item 2). Like the flat badge,
         they are an exception to the text-only rule above.
 
-        **The cards are served only where the deployment's README card switch is on, and production's
-        is off.** Where it is off, a card name is read as before the cards existed: as the flat badge
+        **The cards are served only where the deployment's README card switch is on.** Where it is
+        off, a card name is read as before the cards existed: as the flat badge
         of a node id that ends in the card's suffix, which answers `not registered` for an id in the
         current form and `400 invalid_repo_id` for a legacy one. Nothing should embed a card before
         its deployment serves them: the adoption pull request writes none until then, and the badge

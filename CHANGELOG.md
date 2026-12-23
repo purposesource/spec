@@ -966,6 +966,12 @@ creating one.
   `designations-summary.v1.below-floor.example.json` (a sample month whose contributors' half is
   absent).
 
+### 1.0.1 — unreleased (2026-12-23; PS-5030) — wording only
+
+- Wording only, a patch under policy 3: `x-psn.phase` no longer says that nothing is published under this contract.
+  December's file is public. No member, value or constraint moves. The platform mirrors this file by hash
+  (`packages/contracts/schema-manifest.json`), so that pin moves with it.
+
 ## waiver.v1.json
 
 ### 1.0.0 — unreleased
@@ -1467,6 +1473,11 @@ value inside `v1` is not additive (versioning policy 1).*
   does not move: it names no repository.
 - No column, type, constraint or example changes; `x-psn` moved only its version. Nothing mirrors this file by hash.
 
+### 1.1.2 — unreleased (2026-12-23; PS-5030) — wording only
+
+- Wording only, a patch under policy 3: `x-psn.phase` no longer says that nothing is served under this contract on
+  production. What it says of the export, that the operator opens it, stays. No member, value or constraint moves.
+
 ## purpose-licenses-cyclonedx.v1.json
 
 ### 1.0.0 — unreleased (2026-11-24; FS-04 FS04-067, URS APP-061 and TRN-043)
@@ -1526,6 +1537,11 @@ value inside `v1` is not additive (versioning policy 1).*
   of 39 characters, and the mapping's images of the first two. It refuses an owner that begins with a
   hyphen and one of 40 characters in each of the four places, one place at a time. So the gate has
   eight more refusals and three more admissions.
+
+### 1.1.1 — unreleased (2026-12-23; PS-5030) — wording only
+
+- Wording only, a patch under policy 3: `x-psn.phase` no longer says that nothing is served under this contract on
+  production. What it says of the export, that the operator opens it, stays. No member, value or constraint moves.
 
 ## certificate.v1.json
 
@@ -2630,6 +2646,12 @@ value inside `v1` is not additive (versioning policy 1).*
 - Patch: `x-psn.phase` no longer says that the edge does not route the path. It has routed it since PS-2058, and
   `edge-public.v1` 1.29.0 describes the route (`getCtIncidentList`). Nothing is published under it yet, because no key
   has been compromised. No member moved.
+
+### 1.0.3 — unreleased (2026-12-23; PS-5030) — wording only
+
+- Wording only, a patch under policy 3: `x-psn.phase` no longer says that nothing is published under this contract because
+  no key has been compromised. It says when a list is published, which stays true after the first incident. No member,
+  value or constraint moves.
 
 ## ledger-row.v1.json
 
@@ -4319,6 +4341,7 @@ reasoning: no month export has ever been published with a row in it.
 - No property, type, enum or rule changes: every document valid under 1.4.0 is valid under 1.5.0, and every example keeps
   its bytes. `check:transfers` holds the restated sum to planted exports: a held share passed on in the export and not in
   the record, or the reverse, one minor unit off, and an `adjustment` that is no re-entry are each flagged.
+- Wording. `x-psn.phase` no longer says that no transfer has been executed and that no document exists outside the examples.
 
 ## fees-account-statement.v1.json
 
@@ -4676,6 +4699,12 @@ reasoning: no month export has ever been published with a row in it.
   `check:recipient-lists` proves the two refusals, and that a version naming dev's dashboard is
   admitted.
 
+### 1.4.1 — unreleased (2026-12-23; PS-5030) — wording only
+
+- Wording only, a patch under policy 3: `x-psn.phase` no longer says that no List version has been released on any plane,
+  and that the founding List is still to be released. Versions of the List are public. No member, value or constraint
+  moves.
+
 ## recipient-lists.v1.json
 
 ### 1.0.0 — unreleased (2026-10-01; PS-870 items 5, 7 and 8)
@@ -4741,7 +4770,17 @@ gate are unchanged. The API description's copy of the example moved with it (`ed
   the example is unchanged and valid. `check:recipient-lists` proves the two refusals, and that a
   `url` on dev's dashboard is admitted.
 
+### 1.1.1 — unreleased (2026-12-23; PS-5030) — wording only
+
+- Wording only, a patch under policy 3: `x-psn.phase` no longer says that no List version has been released on any plane.
+  Versions of the List are public, and the index lists them. No member, value or constraint moves.
+
 ## allocation-key.v1.json
+
+### 1.4.1 — unreleased (2026-12-23; PS-5030) — wording only
+
+- Wording only, a patch under policy 3: `x-psn.phase` no longer says that no key has been released and that nothing is
+  published under this contract. January's key is public. No member, value or constraint moves.
 
 ### 1.4.0 — unreleased (2026-11-25; PS-1601) — pre-release
 
@@ -4922,6 +4961,11 @@ gate are unchanged. The API description's copy of the example moved with it (`ed
   fail before trusting it.
 
 ## allocation-keys.v1.json
+
+### 1.2.1 — unreleased (2026-12-23; PS-5030) — wording only
+
+- Wording only, a patch under policy 3: `x-psn.phase` no longer says that no key has been released and that nothing is
+  published under this contract. January's key is public, and the index lists it. No member, value or constraint moves.
 
 ### 1.2.0 — unreleased (2026-11-25; ops decision D245) — pre-release
 
@@ -5836,6 +5880,12 @@ gate are unchanged. The API description's copy of the example moved with it (`ed
 
 ## contributor-page.v1.json
 
+### 1.10.2 — unreleased (2026-12-23; PS-5030) — wording only
+
+- Wording only, a patch under policy 3: `x-psn.phase` no longer says that nothing is published under this contract and
+  that the api and the editor do not exist yet. Both exist. What it says of production's switch stays. No member, value or
+  constraint moves.
+
 ### 1.10.1 — unreleased (2026-11-14; ops decisions D203 item 4 and D206 items 2 and 3) — wording only
 
 - Wording only, a patch bump: no member, no constraint and no vector's hash moves.
@@ -6305,6 +6355,11 @@ gate are unchanged. The API description's copy of the example moved with it (`ed
   document without its alias and the redirect never pauses during a rename. `openapi/edge-public.v1.yaml`
   1.11.0 and `contributor-page.v1` 1.0.4 say the same of the redirect.
 
+### 1.0.2 — unreleased (2026-12-23; PS-5030) — wording only
+
+- Wording only, a patch under policy 3: `x-psn.phase` no longer says that nothing is published under this contract. No
+  member, value or constraint moves.
+
 ## link-platforms.v1.json
 
 ### 1.0.0 — unreleased (2026-10-06; ops decision D116 item 1 and its dated note of ~09:40Z)
@@ -6369,7 +6424,18 @@ W052, which refuse both new names as `own_domain`, and W042 keeps refusing the o
 covers every name under it), so `tableSha256` stays; the golden file's own SHA-256 moves, and the
 platform's and the website's vendored copies and pins move with it.*
 
+### 1.0.1 — unreleased (2026-12-23; PS-5030) — wording only
+
+- Wording only, a patch under policy 3: `x-psn.phase` said that nothing reads the table yet. The api's save check,
+  index-build's rebuild and the edge's check read it. No member, value or constraint moves. The table keeps its bytes.
+
 ## contributor-page-about.v1.json
+
+### 1.0.1 — unreleased (2026-12-23; PS-5030) — wording only
+
+- Wording only, a patch under policy 3: `x-psn.phase` said that nothing reads the texts yet. The api's save, the page
+  editor and the edge's about block read them. No member, value or constraint moves. The texts, their versions and their
+  digests stay as they are.
 
 ### 1.0.0 — unreleased (2026-10-16; ops decision D163 and its dated notes) — pre-release
 
@@ -6444,6 +6510,12 @@ version 3; every other vector stays at its version. The settings defaults exampl
   `consultation-index.v1.empty.example.json`. `check:consultations` (new) holds them to what the schema cannot state (each
   vote once, the order, each entry against its document, `generatedAt` after every publication).
 
+### 1.0.1 — unreleased (2026-12-23; PS-5030) — wording only
+
+- Wording only, a patch under policy 3. The description's last paragraph, PRE-RELEASE, goes, and `x-psn.phase` no longer
+  says so either: from the public launch this contract changes by rules 1 to 3 alone. No member, value or constraint
+  moves.
+
 ## consultation.v1.json
 
 ### 1.2.0 — unreleased (2026-12-22; ops order D-391, PS-4982)
@@ -6458,6 +6530,8 @@ version 3; every other vector stays at its version. The settings defaults exampl
   `consultation.v1.pp-v1.example.json`, the announcement of a vote read from three months of PP-v1.
 - `repo-record.v1` and `stats.v1` need no change: their `algoVersion` is an open pattern, and both already bind the
   provisional label to the PP-v0 versions alone.
+- Wording. The description's last paragraph, PRE-RELEASE, goes, and `x-psn.phase` no longer says so either: from the public
+  launch this contract changes by rules 1 to 3 alone.
 
 ### 1.1.0 — unreleased (2026-10-24; ops decision D143 item 11 and its dated note of 2026-10-19; PS-2300) — **pre-release** change under versioning policy 5
 
@@ -6645,6 +6719,11 @@ version 3; every other vector stays at its version. The settings defaults exampl
   or not it is in the Purpose Source registry" (it said "every registered repository").
 - No member, type, constraint or example changes; `x-psn` moved only its version. Nothing mirrors this file by
   hash.
+
+### 1.0.2 — unreleased (2026-12-23; PS-5030) — wording only
+
+- Wording only, a patch under policy 3: `x-psn.phase` no longer says that nothing is produced under this contract and that
+  the platform's composer has not landed. It has. No member, value or constraint moves.
 
 ## openapi/edge-public.v1.yaml
 
@@ -7865,6 +7944,8 @@ which kind of change each entry was.
 - No route, operation, parameter, response, status code, cache class, error code or schema member moves.
 - `coverage/waiver-certificate-vectors.json` names this version, as `check:certificate-vectors` requires of it. No vector,
   certificate or key set moved.
+- The two paragraphs on the README cards no longer say that production's switch is off. Production has drawn the cards since
+  2026-12-14.
 
 ## coverage/cov-v1.ts
 
