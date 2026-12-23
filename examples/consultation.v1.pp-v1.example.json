@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2027-05-10T09:00:00Z",
+  "source": "fixture",
+  "publishedAt": "2027-05-10T09:00:00Z",
+  "sha256": "eed57d84af805b8e7c8b36659eb394556e199690704f8ec625ce746bc860fdb8",
+  "supersedesSha256": null,
+  "document": {
+    "consultationId": "csl_01mn4ygtm05vq8c3zt1m7x0rkd",
+    "version": 1,
+    "kind": "announcement",
+    "title": "Which guide should the network write next?",
+    "summary": "Three guides are planned. The board wants to know which one people who contribute need first.",
+    "audience": "contributors",
+    "sample": false,
+    "advisory": true,
+    "algoVersion": "PP-v1.0",
+    "provisional": false,
+    "resolution": {
+      "date": "2027-05-03",
+      "reference": "BR-2027-05-03",
+      "recusals": null
+    },
+    "openedAt": "2027-05-10T09:00:00Z",
+    "closesAt": "2027-06-09T09:00:00Z",
+    "asked": {
+      "from": 40,
+      "to": 44
+    },
+    "rule": {
+      "version": "csl-electorate-v1",
+      "contributorWindowMonths": 3,
+      "windowFirst": "2027-02",
+      "windowLast": "2027-04",
+      "adminMinAgeMonths": null,
+      "adminMinStars": null,
+      "adminsPerOwner": null,
+      "minimumAsked": 15
+    },
+    "questions": [
+      {
+        "no": 1,
+        "kind": "single",
+        "prompt": "Which guide should come first?",
+        "required": true,
+        "options": [
+          {
+            "no": 1,
+            "label": "Registering a project"
+          },
+          {
+            "no": 2,
+            "label": "Reading the ledger"
+          },
+          {
+            "no": 3,
+            "label": "Checking a certificate"
+          }
+        ]
+      }
+    ]
+  }
+}

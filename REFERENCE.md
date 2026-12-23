@@ -1,7 +1,5 @@
 # Purpose Source specification: reference
 
-**Pre-launch.** This repository is part of the Purpose Source Network build; nothing here is a public commitment yet.
-
 This is the answer to the first question a serious reviewer asks: **"is any of this
 parseable?"**
 
@@ -63,7 +61,8 @@ npm run check:schemas           # compile, $id, self-containment, provenance, ch
                                 #   one published state for a registered repository (D82)
 npm run check:examples          # one example per schema, each valid; and planted documents for what the
                                 #   two-currency members refuse (cost-support 1.7.0, ledger-export
-                                #   1.10.0) and the counter's state rules under their new names (stats 1.4.0)
+                                #   1.10.0), the counter's state rules under their new names (stats 1.4.0) and
+                                #   a held share's re-entry (ledger-row 1.9.0)
 npm run check:kits              # every claim-language kit: valid, correctly addressed, no figure
 npm run check:menu              # the category menu is one list; every copy of it is identical
 npm run check:recipient-lists   # the List examples: order, dates, notices, index agreement, refusals
@@ -74,7 +73,9 @@ npm run check:designations      # designations make 100 and derive their slug li
 npm run check:fees-account-statement  # the fees account's statement: lines booked in its month, its rules,
                                 #   and the refusals of what must never be published
 npm run check:cost-support      # a cost-support document's identities (1) to (3), (5), (6) and (10) in every example,
-                                #   a pool below 0 carried to the month after, and the refusals of a carry gone wrong
+                                #   a pool below 0 carried to the month after, a year that goes over its cap for a
+                                #   mandatory payment, money that comes back (both 1.11.0), and the refusals of what went
+                                #   wrong in each
 npm run check:transfers         # the month's transfers record: its link to the frozen cost-support
                                 #   document's bytes, identity (4), the export's disburse rows, a
                                 #   transfer's charges, the regeneration rule, and the refusals; and
@@ -168,8 +169,8 @@ needs a toolchain is not really published.
 | `change-event.v1.json` | one item of `/v1/changes` | later, demand-gated |
 | `org-webhook-event.v1.json` | never published: the body of one signed delivery to an address an organisation registered for its webhooks (`X-PSN-Signature-256`), one per notice of a change to what it holds | P-M3, after launch (`jobs.org-webhooks`; never published) |
 | `contributor-page-settings.v1.json` | never published: a person's private page settings, held by the api as a draft and frozen as versions; its schema is here because the api, the editor and the builder build against it | P-M3 (never published) |
-| `consent-campaign.v1.json` | never published: one repository's relicensing-consent campaign as its administrators read it — its mode and state, the analysis of the repository's history, one consent record per contributor found (the consent engine, ops decision D24); nothing in the engine contacts anyone | lands with the consent engine's slice 1 (PS-2051; never published); 1.1.0 with slice 2b, the tracking issue's link (PS-2969) |
-| `consent-request.v1.json` | never published: a relicensing-consent campaign as one contributor it lists reads it — the campaign and its counts, the contributor's own consent record, and on the consent page the sentence they are asked to approve with its SHA-256 (the consent engine, ops decision D24); nothing in the engine contacts anyone | lands with the consent engine's slice 2a (PS-2968; never published) |
+| `consent-campaign.v1.json` | never published: one repository's relicensing-consent campaign as its administrators read it — its mode and state, the analysis of the repository's history, one consent record per contributor found (the consent engine, ops decision D24); nothing in the engine contacts anyone | lands with the consent engine's slice 1 (PS-2051; never published); 1.1.0 with slice 2b, the tracking issue's link (PS-2969); 1.2.0 with the campaign's end (PS-4904) |
+| `consent-request.v1.json` | never published: a relicensing-consent campaign as one contributor it lists reads it — the campaign and its counts, the contributor's own consent record, and on the consent page the sentence they are asked to approve with its SHA-256 (the consent engine, ops decision D24); nothing in the engine contacts anyone | lands with the consent engine's slice 2a (PS-2968; never published); 1.1.0 with the campaign's mode and end (PS-4904) |
 | `vesting-snapshot.v1.json` | never published: the decoded payload of an ended term's signed vesting snapshot (FS05-061, JWS `typ: "psn-vesting+jws"`), served to the holder organisation's members at `GET /v1/orgs/{coId}/entitlements/{entId}/vesting-snapshot/token` — its windows up to the term's end, the payment behind each, D50's rule, and `generatedAt`, the second it was signed | P-M3 producer (`jobs.commerce` and `hooks.signer`, PS-1921; never published) |
 | `contributor-page.v1.json` | `/p/{pid}.json`, unlisted — the public document of one published contributor page, which the edge renders as HTML at `/p/{pid}`, `/u/{login}` or `/u/{login}/{pid}` (ops decision D116) | P-M3 producer |
 | `contributor-page-alias.v1.json` | `/u/k/{addressMac}.json`, unlisted — from a login address to a page, keyed by a keyed hash and never by the login | P-M3 producer |
@@ -215,7 +216,10 @@ debit made before two people had signed it off is `paid-without-signoffs`, with 
 booked and its line by the bank's reference and no identifier, as the fees account's statement records
 the debit as an incident (`debit-without-signoffs`): it is owed no further transfer, and it is not a
 transfer. Since 1.3.0 (2026-11-18) any attempt of the share counts, an abandoned or returned one too, a
-month with such a share has a record, and the share is owed again once the debit's return is recorded.
+month with such a share has a record, and the share is owed again once the debit's return is recorded. Since
+1.5.0 (2026-12-22) the rows sum to `passedOnMinor` and the held shares of struck recipients the month's close
+passed on beside it, which the ledger export carries as `adjustment` rows keyed `hold:` (`ledger-row.v1` 1.9.0),
+and a struck recipient's held share says in a note which later close passed it on.
 
 The `purpose-licenses.v1` row (2026-10-24; FS-04 FS04-067) fixes the columns of the compliance export
 an organisation downloads from its own dashboard for its register or its auditors: one line per

@@ -21,14 +21,17 @@
  *               the same month and currency;
  *     sum       the rows' amounts sum to that document's `passedOnMinor`: `cost-support.v1` identity
  *               (4), which a document the month lock froze (`transfers: []`) meets through this record;
+ *               and (1.5.0) to the held shares of struck recipients the month's close passed on beside
+ *               it, the `adjustment` rows of the month's export keyed `hold:` (`ledger-row.v1` 1.9.0).
+ *               No export example carries one, so the term is held to planted exports;
  *               and where the document carries rows of its own, the record has a row for each, with
  *               the same recipient, category and amount;
  *     export    where a `ledger-export.v1` example of the month exists, it names the same document
  *               (`batch.costSupportSha256`) and the same `lockedAt`, its `totals.disbursed` is the sum,
  *               and the record has one row per recipient of its `disburse` rows and no other, with
  *               their summed magnitude, their `categoryFundId`, and an `endToEndId` that starts with
- *               the identifier their `note` carries after `EndToEndId ` (and is it, on a first attempt:
- *               1.1.0's (d), FS07-062's ruling (c));
+ *               the identifier their `note` carries after `EndToEndId `, up to the next space (and is it,
+ *               on a first attempt: 1.1.0's (d), as 1.5.0 says where it ends, FS07-062's ruling (c));
  *     rows      one row per recipient, in `recipientId` order; an `endToEndId` names the record's month
  *               and its recipient (the last 12 characters of the ULID); a transfer is not dated, and a
  *               share not held, before the day of the lock, nor after the day of the record's own
@@ -99,6 +102,13 @@
  *   release mark, one paid in another currency with its rate, the rate's day and charges below 0,
  *   the short form of attempts 1, 2 and 9, and an invoice of the class `fees-account-charges`.
  *
+ *   A RATE OF ZERO (added 2026-12-05: `transfers.v1` 1.4.0 and `cost-support.v1` 1.9.0; ops decision D273). A transfer's
+ *   rate refuses a rate of zero, by the lookahead `(?![0.]+$)` right after the `^` of its form, which is itself unchanged.
+ *   The record's transfer paid in euros, and a cost-support document's own row paid that way, are each refused, with every
+ *   `format` keyword removed too, at each spelling of zero with one to three digits before the point and none to nine after
+ *   it (30), and admitted at the smallest rate nine places can write, with a leading zero and written whole with a zero
+ *   fraction.
+ *
  * Run: node scripts/check-transfers.mjs
  */
 import { createHash } from 'node:crypto';
@@ -134,11 +144,18 @@ const attemptOf = (endToEndId) => (/-([2-9])$/.exec(endToEndId ?? '') ? Number(/
 const receiptsOf = (row) => (row.evidence ?? []).filter((entry) => entry.kind === 'recipient-receipt');
 const clone = (doc) => JSON.parse(JSON.stringify(doc));
 
+/** What the month's close passed on of held shares, beside its `passedOnMinor` (1.5.0; `ledger-row.v1` 1.9.0): its `adjustment` rows keyed `hold:`. */
+const reenteredOf = (exportDoc) =>
+  sum((exportDoc?.rows ?? []).filter((row) => row.type === 'adjustment' && typeof row.externalKey === 'string' && row.externalKey.startsWith('hold:')));
+
 /** What a `disburse` row's note carries before the first attempt's identifier (FS07-062's ruling (c); `RowEmitter`). */
 const NOTE_LABEL = 'EndToEndId ';
 
-/** The identifier a `disburse` row's note carries after its label, or null for a note that carries none. */
-const identifierOf = (note) => (typeof note === 'string' && note.startsWith(NOTE_LABEL) ? note.slice(NOTE_LABEL.length) : null);
+/**
+ * The identifier a `disburse` row's note carries after its label, up to the next space or the note's end, or null for a note that
+ * carries none: where the close passed a held share on, `RowEmitter` names the recipient's part of it after the identifier (1.5.0).
+ */
+const identifierOf = (note) => (typeof note === 'string' && note.startsWith(NOTE_LABEL) ? note.slice(NOTE_LABEL.length).split(' ', 1)[0] : null);
 
 /** The status of a share a debit made before two people had signed it off paid (1.2.0; `fees-account-statement.v1` `debit-without-signoffs`). */
 const PAID_WITHOUT_SIGNOFFS = 'paid-without-signoffs';
@@ -176,26 +193,32 @@ const statementsOf = exampleFiles
  * as it stands, and any other answers it through the month's transfers record, which names the document by its bytes' SHA-256.
  * Until that record is published the identity is OPEN, never failed: no transfer of the month has been executed, or the
  * month's record is withheld.
+ * Since 1.10.0 the transfers sum to `passedOnMinor` and the held shares the month's close passed on beside it (`reentered`, `reenteredOf` of
+ * the month's export; 0 for a month without one).
  * Returns `met`, `open` or `failed: <why>`.
  */
-const identityFour = (costSupport, record) => {
+const identityFour = (costSupport, record, reentered = 0) => {
+  const owed = costSupport.passedOnMinor + reentered;
+  const beside = reentered === 0 ? '' : ` with ${reentered} of held shares passed on beside it`;
   if (costSupport.transfers.length > 0) {
     const own = sum(costSupport.transfers);
-    return own === costSupport.passedOnMinor ? 'met' : `failed: its own transfers[] sum to ${own}, and passedOnMinor is ${costSupport.passedOnMinor}`;
+    return own === owed ? 'met' : `failed: its own transfers[] sum to ${own}, and passedOnMinor is ${costSupport.passedOnMinor}${beside}`;
   }
-  if (record === null) return costSupport.passedOnMinor === 0 ? 'met' : 'open';
+  if (record === null) return owed === 0 ? 'met' : 'open';
   const total = sum(record.transfers);
-  return total === costSupport.passedOnMinor ? 'met' : `failed: its transfers record's rows sum to ${total}, and passedOnMinor is ${costSupport.passedOnMinor}`;
+  return total === owed ? 'met' : `failed: its transfers record's rows sum to ${total}, and passedOnMinor is ${costSupport.passedOnMinor}${beside}`;
 };
 
 /** link and sum: the record against the cost-support document it names. */
-const frozenProblems = (record, costSupport, at, named) => {
+const frozenProblems = (record, costSupport, at, named, reentered = 0) => {
   const found = [];
   if (costSupport.month !== record.month) found.push(`${at}: names ${named}, whose month is ${costSupport.month}, not ${record.month}`);
   if (costSupport.currency !== record.currency) found.push(`${at}: its currency is ${record.currency}, and ${named}'s is ${costSupport.currency}`);
   const total = sum(record.transfers);
-  if (total !== costSupport.passedOnMinor) {
-    found.push(`${at}: its rows sum to ${total}, and ${named}'s passedOnMinor is ${costSupport.passedOnMinor} (cost-support.v1 identity (4))`);
+  if (total !== costSupport.passedOnMinor + reentered) {
+    found.push(
+      `${at}: its rows sum to ${total}, and ${named}'s passedOnMinor is ${costSupport.passedOnMinor}${reentered === 0 ? '' : `, with ${reentered} of held shares passed on beside it`} (cost-support.v1 identity (4))`,
+    );
   }
   if (costSupport.transfers.length > 0) {
     const key = (row) => `${row.recipientId}|${row.category}|${row.amountMinor}`;
@@ -206,15 +229,16 @@ const frozenProblems = (record, costSupport, at, named) => {
   return found;
 };
 
-/** link, sum and export: the record against the document it names and the month's export (`exports`, the examples unless planted). */
-const linkProblems = (record, at, exports = exportsOf) => {
+/** link, sum and export: the record against the document it names (`documents`) and the month's export (`exports`), the examples unless planted. */
+const linkProblems = (record, at, exports = exportsOf, documents = costSupportByHash) => {
   const found = [];
   const total = sum(record.transfers);
-  const frozen = costSupportByHash.get(record.costSupportSha256);
+  const frozen = documents.get(record.costSupportSha256);
   if (!frozen) {
     found.push(`${at}: costSupportSha256 ${record.costSupportSha256} is the SHA-256 of no cost-support.v1 example's bytes`);
   } else {
-    found.push(...frozenProblems(record, frozen.doc, at, `examples/${frozen.name}`));
+    const own = exports.find(({ doc }) => doc.month === record.month && doc.batch?.costSupportSha256 === record.costSupportSha256);
+    found.push(...frozenProblems(record, frozen.doc, at, `examples/${frozen.name}`, reenteredOf(own?.doc)));
   }
 
   for (const { name, doc } of exports.filter(({ doc }) => doc.month === record.month)) {
@@ -427,7 +451,8 @@ for (const group of months.values()) {
 let identityChecked = 0;
 for (const [hash, { name, doc }] of costSupportByHash) {
   const naming = records.filter((r) => r.doc.costSupportSha256 === hash).sort((a, b) => instant(b.doc.generatedAt) - instant(a.doc.generatedAt));
-  const verdict = identityFour(doc, naming[0]?.doc ?? null);
+  const own = exportsOf.find((e) => e.doc.month === doc.month && e.doc.batch?.costSupportSha256 === hash);
+  const verdict = identityFour(doc, naming[0]?.doc ?? null, reenteredOf(own?.doc));
   identityChecked += 1;
   if (verdict !== 'met') problems.push(`examples/${name}: cost-support.v1 identity (4) is ${verdict}`);
 }
@@ -514,6 +539,37 @@ const linkMustFlag = [
 const exportsMustFlag = [
   ['disburse notes that carry the identifier with no label', plantedExports((r) => { r.note = identifierOf(r.note); })],
   ['disburse notes that carry another label', plantedExports((r) => { r.note = `Reference ${identifierOf(r.note)}`; })],
+];
+/* 1.5.0: the close of the example's month passes a held share of 1 000 on to two of its recipients, 500 each, inside their own
+   `disburse` rows, whose notes name it after the identifier as `RowEmitter` writes them, and its `adjustment` row keyed `hold:` says so.
+   No export example carries one: the plants add it to the credit-month export and to the record of its month. */
+const HELD_SHARE = 1000;
+const heldShareRow = readJson(join(EXAMPLE_DIR, 'ledger-row.v1.held-share.example.json'));
+const withHeldShare = (change = () => {}) => [{
+  name: `${credit.name} (planted, a held share passed on)`,
+  doc: edit(credit.doc, (d) => {
+    for (const r of d.rows.filter((x) => x.recipientId === EDUCATION_SENT || x.recipientId === HEALTH_RECEIPTED)) {
+      r.amountMinor -= HELD_SHARE / 2;
+      r.note += ` · ${HELD_SHARE / 2} of it from the held share of ${heldShareRow.recipientId} for 2027-10 (statutes Art. 8(5))`;
+    }
+    d.totals.disbursed += HELD_SHARE;
+    d.rows.splice(d.rows.length - 1, 0, { ...heldShareRow, month: d.month, amountMinor: HELD_SHARE });
+    change(d);
+  }),
+}];
+const mainWithHeldShare = edit(main, (d) => {
+  row(d, EDUCATION_SENT).amountMinor += HELD_SHARE / 2;
+  row(d, HEALTH_RECEIPTED).amountMinor += HELD_SHARE / 2;
+});
+const reentryRow = (d) => d.rows.find((r) => r.type === 'adjustment');
+/** The month's document as its lock froze it, with no rows of its own: what a record is held to wherever a close writes the rows. */
+const frozenDocuments = new Map([...costSupportByHash].map(([hash, { name, doc }]) => [hash, { name, doc: edit(doc, (d) => { d.transfers = []; }) }]));
+const heldShareMustFlag = [
+  ['a held share its export passes on and its record does not', main, withHeldShare()],
+  ['a held share its record states and no row of its export passes on', mainWithHeldShare, withHeldShare((d) => { d.rows = d.rows.filter((r) => r.type !== 'adjustment'); })],
+  ['a held share one minor unit off', mainWithHeldShare, withHeldShare((d) => { reentryRow(d).amountMinor -= 1; })],
+  ['a receiver of a held share whose transfer carries another identifier than its note', edit(mainWithHeldShare, (d) => { row(d, EDUCATION_SENT).endToEndId = 'psn-202711-q0syghrz8ym5'; }), withHeldShare()],
+  ['an adjustment that is no held share\'s re-entry', mainWithHeldShare, withHeldShare((d) => { reentryRow(d).externalKey = 'paddle:adj_01kqj2jwgq37p8g7t86bzykygw'; })],
 ];
 const rowsMustFlag = [
   ['rows out of recipientId order', edit(main, (d) => { d.transfers.reverse(); })],
@@ -619,9 +675,12 @@ if (!linked) {
     ['a frozen document of a month that passed nothing on, and a record', nothingPassedOn, main, 'failed'],
     ['a document that carries its rows', linked, null, 'met'],
     ['a document whose own rows are one minor unit short', edit(linked, (d) => { d.transfers[0].amountMinor -= 1; }), main, 'failed'],
+    ['a frozen document whose close passed a held share on, and its record', frozen, mainWithHeldShare, 'met', HELD_SHARE],
+    ['the same document and a record without the held share', frozen, main, 'failed', HELD_SHARE],
+    ['a frozen document of a month that passed on a held share alone, with no record yet', nothingPassedOn, null, 'open', HELD_SHARE],
   ];
-  for (const [what, costSupport, record, expected] of identityCases) {
-    const verdict = identityFour(costSupport, record);
+  for (const [what, costSupport, record, expected, reentered] of identityCases) {
+    const verdict = identityFour(costSupport, record, reentered);
     if (!verdict.startsWith(expected)) problems.push(`identity (4) says ${verdict} for ${what}, not ${expected}`);
   }
   identityPlants = identityCases.length;
@@ -643,6 +702,11 @@ for (const [what, exports] of exportsMustFlag) {
   if (linkProblems(main, 'planted', exports).length === 0) problems.push(`the link rules pass an export whose ${what}`);
 }
 if (linkProblems(main, 'planted', plantedExports(() => {})).length !== 0) problems.push('the link rules flag the export example copied as it stands');
+for (const [what, doc, exports] of heldShareMustFlag) {
+  if (linkProblems(doc, 'planted', exports, frozenDocuments).length === 0) problems.push(`the link rules pass ${what}`);
+}
+const heldShareFound = linkProblems(mainWithHeldShare, 'planted', withHeldShare(), frozenDocuments);
+if (heldShareFound.length !== 0) problems.push(`the link rules flag a record whose month's close passed a held share on (${heldShareFound[0]})`);
 for (const [what, doc] of rowsMustFlag) {
   if (rowProblems(doc, 'planted').length === 0) problems.push(`the row rules pass ${what}`);
 }
@@ -667,6 +731,18 @@ for (const [what, doc, before] of mustPass) {
 }
 
 /* ------------------------------------------------------------------------------ refusals */
+
+/* transfers.v1 1.4.0 and cost-support.v1 1.9.0 (ops decision D273, 2026-12-05; PS-3516): a transfer's rate refuses a rate of
+   zero, by the lookahead `(?![0.]+$)` right after the `^` of its published form, which is itself unchanged. The plants set the
+   rate of a converted transfer to each spelling of zero with one to three digits before the point and none to nine after it,
+   and to the smallest rate nine places can write, a leading zero and a whole rate with a zero fraction, which stay admitted. */
+const ZERO_RATES = ['0', '00', '000'].flatMap((whole) => ['', ...Array.from({ length: 9 }, (_, n) => `.${'0'.repeat(n + 1)}`)].map((fraction) => whole + fraction));
+/** [what, a rate the form admits]. */
+const POSITIVE_RATES = [
+  ['the smallest rate nine places can write', '0.000000001'],
+  ['a rate with a leading zero, which the form keeps', '00.5'],
+  ['a whole rate written with a zero fraction', '1.0'],
+];
 
 const refuse = [
   ['an account number on a row', edit(main, (d) => { row(d, EDUCATION_SENT).iban = 'CH0000000000000000000'; })],
@@ -701,6 +777,7 @@ const refuse = [
   ['a rate with an exponent', edit(main, (d) => { row(d, HEALTH_RECEIPTED).rate = '1.0612e0'; })],
   ['a rate with a sign', edit(main, (d) => { row(d, HEALTH_RECEIPTED).rate = '-1.0612'; })],
   ['a rate with a comma', edit(main, (d) => { row(d, HEALTH_RECEIPTED).rate = '1,0612'; })],
+  ...ZERO_RATES.map((rate) => [`a rate of zero, spelled ${rate}`, edit(main, (d) => { row(d, HEALTH_RECEIPTED).rate = rate; })]),
   ['a release mark that is not true', edit(main, (d) => { row(d, EDUCATION_SENT).singleRelease = false; })],
   ['a release mark on a scheduled share', edit(main, (d) => { row(d, EDUCATION_RETRIED).singleRelease = true; })],
   ['what a transfer paid on a scheduled share', edit(main, (d) => { row(d, EDUCATION_RETRIED).paidAmountMinor = 24316; })],
@@ -810,6 +887,7 @@ const admit = [
   ['a production plane', edit(main, (d) => { d.source = 'platform'; })],
   ['a share paid before two people had signed it off whose bank gave no reference', edit(paidEarly, (d) => { delete row(d, EDUCATION_RETRIED).evidence; })],
   ['a share paid before two people had signed it off, with a note', edit(paidEarly, (d) => { row(d, EDUCATION_RETRIED).note = 'SAMPLE note.'; })],
+  ...POSITIVE_RATES.map(([what, rate]) => [what, edit(main, (d) => { row(d, HEALTH_RECEIPTED).rate = rate; })]),
 ];
 for (const [what, doc] of admit) {
   if (!transfersSchema(doc)) problems.push(`transfers.v1: refuses ${what} — ${JSON.stringify(transfersSchema.errors?.[0] ?? {})}`);
@@ -876,6 +954,7 @@ const costSupportRefuse = [
   ['a rate with an exponent', ownRow((r) => converting(r, { rate: '1.0612e0' }))],
   ['a rate with a sign', ownRow((r) => converting(r, { rate: '-1.0612' }))],
   ['a rate with a comma', ownRow((r) => converting(r, { rate: '1,0612' }))],
+  ...ZERO_RATES.map((rate) => [`a rate of zero, spelled ${rate}`, ownRow((r) => converting(r, { rate }))]),
   ['a release mark that is not true', ownRow((r) => paying(r, { singleRelease: false }))],
   ['a payment of 0', ownRow((r) => paying(r, { paidAmountMinor: 0 }))],
   ['a payment in fractions of a minor unit', ownRow((r) => paying(r, { paidAmountMinor: 4983.5 }))],
@@ -900,6 +979,7 @@ const costSupportAdmit = [
   ['a transfer with what it paid in the document\'s currency, charges of 0 and the release mark', ownRow((r) => paying(r, { singleRelease: true }))],
   ['a transfer two board members released, its charges above 0', ownRow((r) => paying(r, { chargesMinor: 45 }))],
   ['a transfer paid in another currency with its rate and the rate\'s day, its charges below 0', ownRow((r) => converting(r))],
+  ...POSITIVE_RATES.map(([what, rate]) => [`a transfer paid in another currency at ${what}`, ownRow((r) => converting(r, { rate }))]),
   ['the short form of a first attempt', ownRow((r) => { r.endToEndId = OWN_SHORT; })],
   ['the second attempt', ownRow((r) => { r.endToEndId = `${OWN_SHORT}-2`; })],
   ['the ninth attempt', ownRow((r) => { r.endToEndId = `${OWN_SHORT}-9`; })],

@@ -1,0 +1,20 @@
+{
+  "ledId": "led_01p0s6x7k4m9q2w8e5r3t1y0zb",
+  "month": "2028-03",
+  "seq": 547,
+  "type": "adjustment",
+  "amountMinor": 9120,
+  "currency": "CHF",
+  "algoVersion": "ALLOC-v1",
+  "categoryFundId": "education",
+  "recipientId": "rcp_5vj2c8m0q7w4t9x1z3b6d0f2h4",
+  "batchId": "bat_01p0s6wf3h8j2k5m7n9q1r4s6t",
+  "externalKey": "hold:dhd_01nzv8c4d6f0g2h5j7k9m1n3p5",
+  "correctsLedId": "led_01ndek46j0c4rry5m7p1e2041z",
+  "routingMode": "project_default",
+  "note": "the share of rcp_5vj2c8m0q7w4t9x1z3b6d0f2h4 for 2028-02, unpaid or returned, its recipient struck under statutes Art. 7(6): it re-enters this close for the other active recipients of education (statutes Art. 8(5); Berechnungsreglement Nr. 11)",
+  "emittingJob": "jobs.allocator",
+  "createdAt": "2028-04-03T09:10:00Z",
+  "prevHash": "3b0f6c5b8f7f1c9f0f4f5a2f6b1c7f2f0e9d8c7b6a5948372615049382716051",
+  "rowHash": "e5e052ff5f4ff7466bae3d6e0e190ef275506eef6551b940ab6e2108ff817ef0"
+}

@@ -84,6 +84,10 @@
  * exposure window. The example shows one; that the member is refused on every other kind, beside a null `ref`
  * and on a sandbox or malformed key id, is held to planted documents one edit away from it.
  *
+ * A HELD SHARE'S RE-ENTRY (added 2026-12-22: `ledger-row.v1` 1.9.0). The key `hold:` belongs to one row alone, the positive
+ * `adjustment` by which a close passes a struck recipient's held share on. The example shows one; that the key is refused
+ * on any other row, and that row without any fact a reader checks it by, is held to planted documents one edit away.
+ *
  * Run: node scripts/check-examples.mjs
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -394,6 +398,35 @@ holdToPlants('cost-support.v1.json', {
   ],
 });
 
+/* cost-support.v1 1.9.0 (ops decision D273, 2026-12-05; PS-3516): a rate of zero is refused. The lookahead `(?![0.]+$)` stands
+   right after the `^` of each rate member's published form, and the form itself is unchanged. No example carries a rate or a
+   quote of zero, so each plant sets one member of the fees-currency example: the month's rate and an invoice's rate, on the form
+   of six places, and a quote and the bank's rate of a reserve movement, on the open form (a transfer's rate is held to the same
+   plants by check:transfers). The refusals are each spelling of zero with one to three digits before the point and none, or one
+   up to the form's places, after it: 21 on the six-place form, and 30 on the open one, counted to nine places. The admissions
+   are the smallest rate those places can write, a leading zero, which the form keeps, and a whole rate written with a zero
+   fraction. So a rule that moved anything but zero refuses or admits one of them, and the plants above (a sign, an exponent, a
+   comma, seven places) still stand. */
+/** Every spelling of zero with one to three digits before the point and no fraction, or one of one to `places` digits. */
+const zeroSpellings = (places) =>
+  ['0', '00', '000'].flatMap((whole) => ['', ...Array.from({ length: places }, (_, n) => `.${'0'.repeat(n + 1)}`)].map((fraction) => whole + fraction));
+/** [what, the places its spellings of zero run to, the smallest rate those places can write, how a plant sets the member]. */
+const RATE_PLANTS = [
+  ["the month's rate", 6, '0.000001', (d, rate) => { d.rate = rate; }],
+  ["an invoice's rate", 6, '0.000001', (d, rate) => { inEuros(d).invoiceRate = rate; }],
+  ['a quote', 9, '0.000000001', (d, rate) => { d.rateSource.perEuro.CHF = rate; }],
+  ["the bank's rate of a reserve movement", 9, '0.000000001', (d, rate) => { retention(d).fxRate = rate; }],
+];
+const atRate = (set, rate) => edit(feesCurrency, (d) => set(d, rate));
+holdToPlants('cost-support.v1.json', {
+  refuse: RATE_PLANTS.flatMap(([what, places, , set]) => zeroSpellings(places).map((zero) => [`${what} of zero, spelled ${zero}`, atRate(set, zero)])),
+  admit: RATE_PLANTS.flatMap(([what, , smallest, set]) => [
+    [`${what} at ${smallest}, the smallest its places can write`, atRate(set, smallest)],
+    [`${what} with a leading zero, which the form keeps (00.5)`, atRate(set, '00.5')],
+    [`${what} written whole with a zero fraction (1.0)`, atRate(set, '1.0')],
+  ]),
+});
+
 /* publish-log.v1: one rule across members, which no keyword can state. `generatedAt` is derived from the build's inputs, never
    from a clock, and `sourceDigest` is the hash of those inputs, so a batch whose `sourceDigest` equals the envelope's carries the
    envelope's `generatedAt`, the same value ("unchanged data produces unchanged bytes"). An envelope or a batch with no digest says
@@ -604,6 +637,45 @@ const rateOnRow = ([what, rate]) => [what, edit(rateRow, (r) => { r.fxRate = rat
 const rateOnExportRow = ([what, rate]) => [what, edit(rateExport, (d) => { d.rows[0].fxRate = rate; })];
 holdToPlants('ledger-row.v1.json', { refuse: RATE_REFUSED.map(rateOnRow), admit: RATE_ADMITTED.map(rateOnRow) });
 holdToPlants('ledger-export.v1.json', { refuse: RATE_REFUSED.map(rateOnExportRow), admit: RATE_ADMITTED.map(rateOnExportRow) });
+
+/* ledger-row.v1 1.9.0: a key that starts with `hold:` belongs to a held share's re-entry alone. The refusals each take one fact away
+   from the example, or put the key on a row that is none; the admissions show the rule reads the key and nothing else: a negative
+   `adjustment` keyed as intake keys one is untouched. */
+const reentry = readJson(join(EXAMPLE_DIR, 'ledger-row.v1.held-share.example.json'));
+holdToPlants('ledger-row.v1.json', {
+  refuse: [
+    ...['correctsLedId', 'recipientId', 'categoryFundId', 'batchId', 'note'].map((member) => [`a held share's re-entry with no ${member}`, edit(reentry, (d) => { delete d[member]; })]),
+    ["a held share's re-entry below 0", edit(reentry, (d) => { d.amountMinor = -d.amountMinor; })],
+    ["a held share's re-entry of 0", edit(reentry, (d) => { d.amountMinor = 0; })],
+    ["a held share's re-entry that names a purchase", edit(reentry, (d) => { d.entId = 'ent_01jh0y4e1np5s9zb7t2x6v8a1d'; })],
+    ["a held share's re-entry that names a repository", edit(reentry, (d) => { d.repoNodeId = 'R_kgDOAbc123'; })],
+    ['the key hold: with no hold behind it', edit(reentry, (d) => { d.externalKey = 'hold:2028-02'; })],
+    ...['disburse', 'pool-in', 'refund-out', 'month-note'].map((type) => [`the key hold: on a \`${type}\` row`, edit(reentry, (d) => { d.type = type; })]),
+  ],
+  admit: [
+    ["a held share's re-entry (the held-share example as it stands)", reentry],
+    ['a correction of another kind, negative, under its own key', edit(reentry, (d) => {
+      d.amountMinor = -d.amountMinor;
+      d.externalKey = 'paddle:adj_01kqj2jwgq37p8g7t86bzykygw';
+      delete d.recipientId;
+      delete d.categoryFundId;
+      delete d.batchId;
+    })],
+  ],
+});
+
+/* The same five members on the export row (ledger-export.v1 1.17.0): the example as a row of the credit-month export, its `date`
+   added. The export mirrors what the row contract requires there, not the values it holds. */
+const reentryExport = edit(readJson(join(EXAMPLE_DIR, 'ledger-export.v1.credit-month.example.json')), (d) => {
+  d.rows.push({ ...structuredClone(reentry), date: reentry.createdAt.slice(0, 10) });
+});
+holdToPlants('ledger-export.v1.json', {
+  refuse: ['correctsLedId', 'recipientId', 'categoryFundId', 'batchId', 'note'].map((member) => [
+    `an export whose held share's re-entry has no ${member}`,
+    edit(reentryExport, (d) => { delete d.rows.at(-1)[member]; }),
+  ]),
+  admit: [["an export with a held share's re-entry whole", reentryExport]],
+});
 
 /* stats.v1 1.4.0: the money member is `routedMinor` and the third state `post-first-transfer`, both renamed in place. The three
    state rules moved with them, and a rule left behind on the old name would constrain nothing, so each must still bite under

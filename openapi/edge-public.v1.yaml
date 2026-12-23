@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: Purpose Source Network — public read API
-  version: 1.32.1
+  version: 1.32.2
   summary: Keyless, unauthenticated read access to every published artifact of the Purpose Source Network.
   description: |
     Every route here is **unauthenticated, keyless and CORS-open for GET**. There is no
@@ -64,8 +64,8 @@ info:
 
     - `P-M2` — live in the first public version. The twelve README card names of
       `getRepositoryBadge` are the exception: the edge draws them only where the deployment's
-      README card switch is on, and production's is off, so there each is still read as a badge
-      name, as it was before the cards existed.
+      README card switch is on. Where it is off, each is read as a badge name, as it was before
+      the cards existed.
     - `P-M3` — the two computed coverage endpoints: the answer for an organisation and a
       repository, and the answer from a company's own waiver certificate. At P-M2 the coverage
       proof is the published entitlement JWS plus the human verify page; the endpoints
@@ -1725,8 +1725,8 @@ paths:
         beside the words "Purpose Source License" (ops decision D151 item 2). Like the flat badge,
         they are an exception to the text-only rule above.
 
-        **The cards are served only where the deployment's README card switch is on, and production's
-        is off.** Where it is off, a card name is read as before the cards existed: as the flat badge
+        **The cards are served only where the deployment's README card switch is on.** Where it is
+        off, a card name is read as before the cards existed: as the flat badge
         of a node id that ends in the card's suffix, which answers `not registered` for an id in the
         current form and `400 invalid_repo_id` for a legacy one. Nothing should embed a card before
         its deployment serves them: the adoption pull request writes none until then, and the badge
@@ -3977,14 +3977,15 @@ paths:
         withheld after its record was published keeps that document as published.
 
         Regenerated, not written once. A month's rows are fixed from the first publication, and
-        a row changes in six cases only: its share is transferred; its share is paid by a debit
+        a row changes in seven cases only: its share is transferred; its share is paid by a debit
         made before two people had signed it off, and stays so until that debit's return is
         recorded, when it is owed again; its transfer comes back
         from the receiving bank before it reached the recipient, with a note saying so, so the
         share is owed again until it is sent again, unless its recipient is struck; the share
         is held back, or its hold ends; an attempt of a share that is not transferred is
         prepared or abandoned, so the identifier its scheduled row carries appears, changes or
-        goes; or the recipient's receipt arrives. Its `generatedAt` is the document's own,
+        goes; the recipient's receipt arrives; or a later close passes a struck recipient's
+        held share on, and its row gains the note that names that close. Its `generatedAt` is the document's own,
         derived from the records and never from a clock (the schema says how), not the plane's.
         A return, an abandoned attempt, or a receipt dated before something the document
         already shows, changes the document without moving `generatedAt`, and so without
@@ -3999,8 +4000,9 @@ paths:
 
         Cached 300 s, like the fees account's statement: a month's record is rewritten when one
         of its transfers is executed or comes back, a debit made before two people had signed it
-        off pays a share, a share is held back or its hold ends, an attempt is prepared or
-        abandoned, or a receipt arrives, and a month asked for before its
+        off pays a share, a share is held back or its hold ends, a later close passes a struck
+        recipient's held share on, an attempt is prepared or abandoned, or a receipt arrives, and
+        a month asked for before its
         record is written is not held as `404` for longer than that.
       tags: [transfers]
       x-psn-phase: P-M3
@@ -4743,11 +4745,11 @@ paths:
                           - variant: waiver
                             label: Purpose Source Licensed Organization — waiver
                             issuable: true
-                            precondition: 'a granted waiver recorded in the published waiver registry. The registry exists and is correctly empty: no waiver can be granted before a repository administrator can prove administrative control, so none has been granted and no waiver certificate exists yet'
+                            precondition: a granted waiver recorded in the published waiver registry
                           - variant: under-threshold
                             label: Purpose Source Licensed Organization — under threshold
                             issuable: true
-                            precondition: a recorded threshold registration — the organisation's own self-certification, on one binding tick, with no audit right anywhere in the terms. The surface that records it is not built at this phase, so none is recorded yet
+                            precondition: a recorded threshold registration — the organisation's own self-certification, on one binding tick, with no audit right anywhere in the terms
                           - variant: gifted-pass
                             label: covered via gifted Pass
                             issuable: false
@@ -4814,7 +4816,7 @@ paths:
                           - registration
                           - impact
                         notBefore: P-M3, with the claim flow; the impact variant additionally not before the project's own first ledger row
-                        why: The registration variant needs a proven project steward, which the claim flow establishes. The impact variant needs at least one ledger row for that project, and no ledger row exists.
+                        why: The registration variant needs a proven project steward, which the claim flow establishes. The impact variant needs at least one ledger row for that project.
                         rules:
                           - CERT-006
                           - MIL-012

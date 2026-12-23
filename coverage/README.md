@@ -1,7 +1,5 @@
 # `cov-v1` — the published coverage function
 
-**Pre-launch.** This repository is part of the Purpose Source Network build; nothing here is a public commitment yet.
-
 This directory holds the reference implementation of the coverage answer, published so
 that the model can be audited rather than believed.
 

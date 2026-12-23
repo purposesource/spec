@@ -1,7 +1,5 @@
 # Changelog
 
-**Pre-launch.** This repository is part of the Purpose Source Network build; nothing here is a public commitment yet.
-
 Every published contract carries its own section below. Each schema's `x-psn.changelog`
 field points at its section, and CI fails if a schema exists without one — so a contract
 cannot ship without a written history.
@@ -391,6 +389,17 @@ The entry as first recorded, kept as history:
   belongs only to a file's machine-read `SPDX-License-Identifier:` line until SPDX lists
   the licence (ops decision D261). No property, type, enum or meaning changes.
 
+### 1.2.0 — unreleased (2026-12-23; ops order D-401; PS-5028) — pre-release
+
+- **Pre-release (versioning rule 5): the description names a third parser limit.** A file may hold at most 500000 characters
+  of keys and values, counted as UTF-16 code units and with every YAML alias written out. A small file could repeat one long
+  text through hundreds of aliases and grow to hundreds of megabytes. Such a file is refused in whole, as a file past either
+  of the other two limits is.
+- The same sentence says that the nodes are counted with every alias written out too. The platform's reader has always
+  counted them so.
+- Only aliases can reach the new limit: a file of 64 KiB holds at most 65536 characters. No member, type, pattern or rule of
+  the schema moves, and every example keeps its bytes.
+
 ## registry-v0-record.v1.json
 
 ### 1.0.0 — unreleased
@@ -668,6 +677,13 @@ remembering the same rule.
   description as history.
 - The example's totals carry `registered` and neither deprecated member.
 
+### 1.4.0 — unreleased (2026-12-23; ops order D-402; with `stats.v1` 1.5.0; PS-4996) — pre-release
+
+- **Pre-release (versioning rule 5): `totals.registered` names the one case in which its twin differs.** `stats.v1`'s
+  `projectsRegistered` is `registered` + `suspended`. While `/stats.json` waits for the day of the first transfer, it states
+  them as of its own `generatedAt`, and this file goes on.
+- No property, type, enum or rule changes, and the example keeps its bytes.
+
 ## repo-record.v1.json
 
 ### 1.0.0 — unreleased
@@ -902,6 +918,19 @@ creating one.
 - `license.publishedAt` no longer calls itself the conversion clock's anchor. It is the publication date of the
   licence version, nothing else.
 
+### 1.10.0 — unreleased (2026-12-23; ops orders D-391 and D-402; PS-4985, PS-4980) — pre-release
+
+- **Pre-release (versioning rule 5): `attribution.contributorCount` can be corrected.** It stays as published for its month,
+  with one exception: where the month was measured again because a result was wrong, and two stewards put the new result in
+  force, it is the new one's from then on. Until 1.9.1 the description said that a locked month's snapshot never changes.
+- **A month that credits nobody publishes no summary,** as an empty one does not: `attribution` and its `month` say so, and
+  an older month shows, or none. PP-v0 credits somebody in every month it completes. A later method can complete a month
+  whose every change is tied to no GitHub account. So `contributorCount` counts each person once, and work tied to no
+  GitHub account counts as nobody.
+- The precedence of algorithms reads "PP-v0 until PP-v1 replaces it", where it read "PP-v0 today".
+- No property, type, enum or rule changes, and every example keeps its bytes. No published month has been measured twice and
+  none credits nobody, so no published record changes meaning.
+
 ## designations-summary.v1.json
 
 ### 1.0.0 — unreleased (2026-10-08; ops decisions D117 §6 and D121 item 1, statutes Art. 8(4), Calculation Rules Nr. 25 and Nr. 26)
@@ -934,6 +963,12 @@ creating one.
 - Examples: `designations-summary.v1.example.json` (a fixture month with both halves) and
   `designations-summary.v1.below-floor.example.json` (a sample month whose contributors' half is
   absent).
+
+### 1.0.1 — unreleased (2026-12-23; PS-5030) — wording only
+
+- Wording only, a patch under policy 3: `x-psn.phase` no longer says that nothing is published under this contract.
+  December's file is public. No member, value or constraint moves. The platform mirrors this file by hash
+  (`packages/contracts/schema-manifest.json`), so that pin moves with it.
 
 ## waiver.v1.json
 
@@ -1249,6 +1284,14 @@ creating one.
 - No member, type, constraint, example or count changes; `x-psn` moved only its version. The platform mirrors this
   file by hash (`packages/contracts/schema-manifest.json`), so that pin moves with the platform's next re-mirror.
 
+### 1.4.0 — unreleased (2026-12-23; ops decision D303; PS-4967) — pre-release
+
+- **Pre-release (versioning rule 5): `vestedWindows` holds a term from its first day.** A renewal may be paid weeks before its
+  term begins. Such a term is recorded from its first day, and until then the record states the running term. The
+  description said "one element per paid, settled, unreversed term", which named no day.
+- No member, type, constraint or example changes, and no byte of a signed record moves: no renewal has been paid yet. The
+  platform mirrors this file by hash (`packages/contracts/schema-manifest.json`), so that pin moves with it.
+
 ## covered-organisations.v1.json
 
 ### 1.0.0 — unreleased (2026-09-15; ops decision D44)
@@ -1336,6 +1379,13 @@ value inside `v1` is not additive (versioning policy 1).*
 - No member, type, constraint, example or count changes; `x-psn` moved only its version. Nothing mirrors this file
   by hash.
 
+### 1.2.0 — unreleased (2026-12-23; ops order D-402; with `stats.v1` 1.5.0; PS-4996) — pre-release
+
+- **Pre-release (versioning rule 5): `companiesCovered` = `entitlementRecords` has one exception.** While `/stats.json` waits
+  for the day of the first transfer and stays as last published, `companiesCovered` is the figure of that published file.
+  `companiesCoveredRule` says so, and the description's sentence on a list whose counts disagree names the case.
+- No property, type, enum or rule changes, and every example keeps its bytes.
+
 ## purpose-licenses.v1.json
 
 ### 1.0.0 — unreleased (2026-10-24; FS-04 FS04-067, URS APP-061 and TRN-043)
@@ -1421,6 +1471,11 @@ value inside `v1` is not additive (versioning policy 1).*
   does not move: it names no repository.
 - No column, type, constraint or example changes; `x-psn` moved only its version. Nothing mirrors this file by hash.
 
+### 1.1.2 — unreleased (2026-12-23; PS-5030) — wording only
+
+- Wording only, a patch under policy 3: `x-psn.phase` no longer says that nothing is served under this contract on
+  production. What it says of the export, that the operator opens it, stays. No member, value or constraint moves.
+
 ## purpose-licenses-cyclonedx.v1.json
 
 ### 1.0.0 — unreleased (2026-11-24; FS-04 FS04-067, URS APP-061 and TRN-043)
@@ -1480,6 +1535,11 @@ value inside `v1` is not additive (versioning policy 1).*
   of 39 characters, and the mapping's images of the first two. It refuses an owner that begins with a
   hyphen and one of 40 characters in each of the four places, one place at a time. So the gate has
   eight more refusals and three more admissions.
+
+### 1.1.1 — unreleased (2026-12-23; PS-5030) — wording only
+
+- Wording only, a patch under policy 3: `x-psn.phase` no longer says that nothing is served under this contract on
+  production. What it says of the export, that the operator opens it, stays. No member, value or constraint moves.
 
 ## certificate.v1.json
 
@@ -1889,6 +1949,10 @@ value inside `v1` is not additive (versioning policy 1).*
   for a Pass"; it now ends "or every work under the Purpose Source License for a Pass", as the policy the website
   publishes says (website `src/data/certs/policy.json`). `getCertificatePolicy`'s example in
   `openapi/edge-public.v1.yaml` 1.32.1 says the same. No schema change.
+
+*Dated note, 2026-12-23 (PS-5030): the example, which is the policy the website publishes, loses three sentences about the
+present: that no waiver has been granted, that no size registration can be recorded and that no ledger row exists. The
+conditions themselves stay word for word. No permitted or prohibited claim moves, `policyVersion` stays 1, and the schema does not change.*
 
 ## claim-kit.v1.json
 
@@ -2585,6 +2649,12 @@ value inside `v1` is not additive (versioning policy 1).*
   `edge-public.v1` 1.29.0 describes the route (`getCtIncidentList`). Nothing is published under it yet, because no key
   has been compromised. No member moved.
 
+### 1.0.3 — unreleased (2026-12-23; PS-5030) — wording only
+
+- Wording only, a patch under policy 3: `x-psn.phase` no longer says that nothing is published under this contract because
+  no key has been compromised. It says when a list is published, which stays true after the first incident. No member,
+  value or constraint moves.
+
 ## ledger-row.v1.json
 
 ### 1.0.0 — unreleased
@@ -2905,6 +2975,36 @@ row the new-file rule binds absolutely.
   admitted with the smallest rate eight places can write (`0.00000001`), the examples' own (`0.9`), a whole rate written
   with a zero fraction (`1.0`), a leading zero (`00.5`) and eight places (`10.12345678`). So a rule that moved anything but
   zero refuses or admits one of them.
+
+### 1.9.0 — unreleased (2026-12-22; statutes Art. 7(6) and Art. 8(5), Calculation Rules Nr. 11 and Nr. 12; with `cost-support.v1` 1.10.0 and `transfers.v1` 1.5.0; PS-2911)
+
+- A held share's re-entry: the one positive correction. A share allocated to a recipient struck from the List after its
+  month's close is never transferred to it, and a later close passes it on to other recipients. That close writes one
+  `adjustment` row for the whole share, positive: `correctsLedId` names the struck recipient's `disburse` row, whose
+  amount it takes back, `recipientId` and `categoryFundId` are that row's, and `externalKey` is `hold:` and the hold's id.
+- What each recipient receives of the share is inside its own `disburse` row of the close, so there is one row per
+  recipient and month and one end-to-end identifier, and inside the `category-agg` row of its category. Both rows' notes
+  say so. A reader who adds `disburse` rows over several months takes these `adjustment` rows off the sum, or counts the
+  share twice.
+- One conditional holds the shape: a key that starts with `hold:` belongs to such a row alone, above 0, with the row it
+  corrects, the struck recipient, its category, the close's batch and a note, and with no purchase.
+- Wording: the description gains A HELD SHARE'S RE-ENTRY; `amountMinor`, `externalKey`, `correctsLedId`, `recipientId` and
+  `note` say so.
+- No published row carries the key: every published row stays valid and means the same, and no `rowHash` preimage moves. A
+  further example, `examples/ledger-row.v1.held-share.example.json`; `check:examples` holds the conditional to 14 planted
+  refusals and 2 admissions.
+
+### 1.9.1 — unreleased (2026-12-23; statutes Art. 6(6) items 2, 10 and 11, as amended on 19 December 2026; with `cost-support.v1` 1.11.0; PS-5013) — wording only
+
+- FOUR OUTGOING LINES said that each line is capped. Two things were untrue: the transfers have no cap, and an excess for
+  mandatory payments is charged above it. The paragraph now says so, and that the excess is never part of a
+  `charged-to-fees` row's amount: the month's cost-support table states it.
+- A HELD SHARE'S RE-ENTRY says which rows of a month together take its pool. It now counts an excess for mandatory payments,
+  an amount held back, an amount taken up again and money that came back, where the month's cost-support table states one.
+- `type`'s text no longer says that the fees account receives nothing but the Purpose Fee payouts. What it says of support
+  stays: support never enters that account.
+- No member, type, enum value or rule moves, and no published month has any of the four: every row stays valid and means
+  the same.
 
 ## ledger-export.v1.json
 
@@ -3418,6 +3518,30 @@ reasoning: no month export has ever been published with a row in it.
   admissions prove the rule is no wider: an intake row without `externalKey` and a narrative row without `note` stay
   admitted.
 
+### 1.17.0 — unreleased (2026-12-22; with `ledger-row.v1` 1.9.0; PS-2911) — pre-release
+
+- **Pre-release (versioning rule 5): `$defs.exportRow` requires on a held share's re-entry what the row contract requires.**
+  `ledger-row.v1` 1.9.0 has one more condition that requires members, by the key and not by the type: a row whose
+  `externalKey` starts with `hold:` carries `correctsLedId`, `recipientId`, `categoryFundId`, `batchId` and `note`. It is
+  mirrored here as 1.16.0 mirrors the six before it, required-only: the key's form, the type and the amount's sign bind the
+  hashed row. No published row carries the key.
+- `totals.disbursed` is the sum of the month's `disburse` rows, as before. Where the month's close
+  passed on held shares of struck recipients, their parts are inside those rows, so the figure is the cost-support
+  document's `passedOnMinor` plus the month's `adjustment` rows whose `externalKey` starts with `hold:`. The member says so.
+- `totals.pool` says that such a row is no part of the pool on either basis, and the export row's `externalKey` names the
+  key.
+- Nothing else moves: every example keeps its bytes, and the CSV twin's header is unchanged. A document valid under 1.16.0
+  is valid under 1.17.0 unless it holds a row under that key without one of the five.
+- `check:examples` holds the rule to planted documents, the credit-month export with the held-share example as a row:
+  refused without each of the five members, and admitted whole.
+
+### 1.17.1 — unreleased (2026-12-23; statutes Art. 6(6) item 9 and Art. 6(7) item 5, as amended on 19 December 2026; with `cost-support.v1` 1.11.0; PS-5013) — wording only
+
+- `policy.reserveTargetMinor` says what the reserve's target is half of. Since 19 December 2026 the mandatory payments and the
+  costs of running the Association do not count for it, and the sentence now leaves them out.
+- `shadow` no longer says that no participation snapshot exists today: a published contract states a rule, not a day.
+- No member, type, enum value or rule moves, and every published export stays valid and means the same.
+
 ## ledger-chain.v1.json
 
 ### 1.0.0 — unreleased
@@ -3907,6 +4031,85 @@ reasoning: no month export has ever been published with a row in it.
   (January 2028, a debit of 30000 against a payout of 9000) and `examples/cost-support.v1.pool-carry.example.json` (February
   2028, which carries the −21000).
 
+### 1.9.0 — unreleased (2026-12-05; ops decision D273, with `transfers.v1` 1.4.0; PS-3516, PS-3891) — pre-release
+
+- **Pre-release (versioning rule 5): no rate of the document is zero.** A rate of zero is refused, by the rule set for every
+  rate member: the lookahead `(?![0.]+$)` right after the `^` of the member's published pattern, the form itself unchanged
+  (ops decision D273, 2026-12-05). Five members move: a reserve movement's `fxRate`, the quotes of `rateSource.perEuro` and
+  `$defs.transfer.rate` become `^(?![0.]+$)[0-9]+(\.[0-9]+)?$`, and the month's `rate` and
+  `$defs.directCost.invoiceRate` become `^(?![0.]+$)[0-9]+(\.[0-9]{1,6})?$`. Leading zeros and the number of places
+  stay exactly as they were, and only each form's spellings of zero (`0`, `0.0`, `00.000` and the like) are refused. Each
+  member's description says so in one sentence.
+- Until now the descriptions of the month's `rate` and of the quotes said "above zero", and told a reader to refuse a rate
+  at or below zero, but each pattern admitted `"0"` and `"0.0"`, and the other three members said nothing. A rate or a
+  quote of zero values a converted amount at nothing, and identities (7), (8) and (9), which divide by a rate, cannot be
+  checked against one.
+- Nothing else moves. No member, type, enum, conditional, `required` list or `dependentRequired` changes, and every example
+  keeps its bytes: none carries a rate or a quote of zero. A document valid under 1.8.0 is valid under 1.9.0 unless one of
+  the five carries a spelling of zero.
+- `check:examples` holds four of the five to planted documents edited from the fees-currency example, with and without
+  format. The month's `rate` and an invoice's `invoiceRate` are refused at each spelling of zero with one to three digits
+  before the point and none to six after it (21 each), and a quote and the bank's rate of a reserve movement at each with
+  none to nine after it (30 each). All four are admitted at the smallest rate those places can write (`0.000001`,
+  `0.000000001`), with a leading zero (`00.5`) and written whole with a zero fraction (`1.0`). `check:transfers` holds a
+  document's own transfer row the same way (30 refused, 3 admitted). So a rule that moved anything but zero refuses or admits
+  one of them, and the earlier plants (a sign, an exponent, a comma, seven places) still stand.
+
+### 1.10.0 — unreleased (2026-12-22; statutes Art. 7(6) and Art. 8(5); with `ledger-row.v1` 1.9.0 and `transfers.v1` 1.5.0; PS-2911) — pre-release
+
+- **Identity (4) is restated.** The month's transfers sum to `passedOnMinor` and, beside it, the held shares of struck
+  recipients the month's close passed on: the `adjustment` rows of the month's ledger export whose `externalKey` starts
+  with `hold:`. They are no part of the month's pool, so nothing is charged or retained of them, `passedOnMinor` never
+  counts them, and this document states none of them. A month without one reads as before.
+- `passedOnMinor`'s description says the same.
+- No property, type, enum or rule changes, and every example keeps its bytes. No published document's month carries such a
+  row.
+
+### 1.11.0 — unreleased (2026-12-23; statutes Art. 6(1), (3), (6) and (7) and Art. 6a(3), Financial Regulation § 4 and § 5 and the Cost Class Rules, all as amended on 19 December 2026; with `ledger-row.v1` 1.9.1; PS-5013) — pre-release
+
+- **Why.** Since 19 December 2026 a payment the law demands may take a year over the 15 percent, as a line of its own, and
+  the board may hold an amount back for one. Both leave the month's pool, so three published sums have to name them. And no
+  sum knew money that comes back to the fees account, which the statutes count off the outgoing line it comes from (Art.
+  6a(3) and Art. 6(6) item 7). From the public launch a sum is no longer changed in place.
+- **Four optional amounts,** each above 0 where it is present and read as 0 where it is absent. `mandatoryExcessMinor`: what
+  the month charges above the cap for mandatory payments. `heldBackOutMinor`: the amount its close holds back.
+  `heldBackInMinor`: the amount the month before held back, taken up again. `outflowRefundsMinor`: what came back of the fees
+  account's own outgoing lines, as far as they had been charged to the Purpose Fees, at what the bank booked, so with their share
+  of an authority's interest or of a better exchange rate, which lowers no total; never what a supporter or the reserve paid, and
+  never a transfer to a recipient.
+- **Three grounds,** `mandatoryExcessGround`, `heldBackOutGround` and `outflowRefundsGround`: each is required with its amount and
+  refused without it. The first two are the legal ground (Financial Regulation § 4 no. 5: each its own line with its legal
+  ground), and the third says which bill the money is of, and of which month.
+- **Identity (1)** takes the excess off `chargedToFeesMinor`. The bill of a mandatory payment stands in full in
+  `directCosts[]`, so without this term the part above the cap would be counted inside it, and in the year's total.
+- **Identity (3),** and `passedOnMinor`, take off the excess and the amount held back, and add the amount taken up again and what
+  came back.
+- **Identity (10)** bounds all four, charges, retention, excess and the amount held back, by the pool, the amount taken up again
+  and what came back together, and the retention alone by the pool. The 1.8.0 conditional follows: a month below 0 may charge a
+  mandatory payment of an amount taken up again, and of nothing else; what came back in it is passed on beside its pool.
+- **`yearRunningTotalMinor` follows the cost,** as the new paragraph MONEY THAT COMES BACK says. It falls by what comes back as far as
+  that had been charged inside the cap of the same financial year. A closed year stays as it is, and so does the total for what
+  stood above the cap; of a payment charged in part above it, that part falls first.
+- **One rule for the step between two months,** in the new paragraph AN EXCESS FOR MANDATORY PAYMENTS, AND AN AMOUNT HELD
+  BACK: a month takes up the whole of what the month locked before it held back, never a part of it. What is then charged is
+  in that month's own lines, inside the cap or above it, and what is still held is that month's own `heldBackOutMinor`.
+- **Sentences that are untrue since 19 December 2026** say what the statutes and the Cost Class Rules say now: the four
+  kinds of outgoing line; what a direct cost is, and that the movement bears its share of a mandatory payment and of the
+  costs of running the Association; what is never eligible (Cost Class Rules section 3); what the operations reserve may pay.
+  And three more: the entry's `amountMinor` is the movement's share where only a share of a mandatory payment or of a cost of
+  running the Association falls on it, with the full amount stated beside it; an invoice the fees account paid sits inside
+  `chargedToFeesMinor` but for a part above the cap; and neither of those two kinds counts for the reserve's target.
+  The sentence that only the holder of one operating role is ever paid from Purpose Fees goes: it described the hardship
+  rule struck on 2026-09-14. And the fees account does not receive "every Purpose Fee payout and nothing else": the text names
+  what else the statutes let it receive. `x-psn.phase` no longer says that nothing is published yet.
+- **No class is added.** `$defs.directCostClass` keeps its eight values and says that the Rules have classes without one.
+- Every document valid under 1.10.0 is valid under 1.11.0 and reads the same: none carries a new member, and each reads as 0.
+- `check:cost-support` holds the three sums and the new rules. It builds December 2028 to April 2029, in which an amount is
+  held back twice, then charged in part inside the cap and in part above it, and a year goes over its cap for one mandatory
+  payment; and seven months in which money comes back, four of them with the year's total reckoned by hand. 24 more planted
+  documents are refused, and 14 more are admitted. No example file shows such a month yet: the list of classes has none for a
+  mandatory payment.
+
 ## transfers.v1.json
 
 ### 1.0.0 — unreleased (2026-10-29; ops decision D64 item 1, the checked register's row 24; FS-07's dated note of 2026-10-29) — pre-release
@@ -4108,6 +4311,40 @@ reasoning: no month export has ever been published with a row in it.
   `generatedAt`'s and `status`'s. `check-transfers` moves with it: a share paid that way may become `scheduled` or `held`
   again, and a `held` share may become one, each now among the cases it passes; one re-dated while it stays so, or one that
   becomes `transferred` at once, is still flagged.
+
+### 1.4.0 — unreleased (2026-12-05; ops decision D273, with `cost-support.v1` 1.9.0; PS-3516, PS-3891) — pre-release
+
+- **Pre-release (versioning rule 5): `rate` refuses a rate of zero.** A rate of zero is refused, by the rule set for every
+  rate member: the lookahead `(?![0.]+$)` right after the `^` of the member's published pattern, the form itself unchanged
+  (ops decision D273, 2026-12-05). So `$defs.transfer.rate` becomes `^(?![0.]+$)[0-9]+(\.[0-9]+)?$`, the form a cost-support
+  document's own transfer row takes with it (`cost-support.v1` 1.9.0). Leading zeros and the open number of places stay as
+  they were, and only the form's spellings of zero (`0`, `0.0`, `00.000` and the like) are refused. The member's description
+  says so in one sentence.
+- Nothing else moves. No member, type, enum, conditional or `required` list changes, and every example keeps its bytes: the
+  converted transfers carry `1.0612` and `0.8913`. A record valid under 1.3.0 is valid under 1.4.0 unless a transfer's rate
+  is a spelling of zero.
+- `check:transfers` holds the rule to planted records edited from the main example's transfer paid in euros, with and without
+  format: refused at each spelling of zero with one to three digits before the point and none to nine after it (30);
+  admitted at the smallest rate nine places can write (`0.000000001`), with a leading zero (`00.5`) and written whole with a
+  zero fraction (`1.0`).
+
+### 1.5.0 — unreleased (2026-12-22; statutes Art. 7(6) and Art. 8(5); with `ledger-row.v1` 1.9.0 and `cost-support.v1` 1.10.0; PS-2911) — pre-release
+
+- **Identity (b) is restated.** The rows sum to the frozen document's `passedOnMinor` and, beside it, the held shares of
+  struck recipients the month's close passed on, which together are the export's `totals.disbursed`. Each recipient still
+  has one row, with one amount and one identifier: what it receives of such a share is inside its `disburse` row.
+- **A struck recipient's share, once passed on.** It stays `held` in the record of the month that allocated it, and its row
+  gains a `note` that names the close that passed it on: the record states what became of the month's own shares, and the
+  money is in that later close's transfers. That is the seventh case in which a row changes, and the instant of that
+  close's lock dates the record (`generatedAt`).
+- **Identity (d) says where the identifier ends:** at the next space, or at the note's end. The `disburse` note of a
+  recipient that receives a part of a held share names it after the identifier (`EndToEndId psn-… · 500 of it from the held
+  share of …`), so a reader that took the rest of the note would find no transfer that carries it. Every earlier note ends
+  with its identifier.
+- No property, type, enum or rule changes: every document valid under 1.4.0 is valid under 1.5.0, and every example keeps
+  its bytes. `check:transfers` holds the restated sum to planted exports: a held share passed on in the export and not in
+  the record, or the reverse, one minor unit off, and an `adjustment` that is no re-entry are each flagged.
+- Wording. `x-psn.phase` no longer says that no transfer has been executed and that no document exists outside the examples.
 
 ## fees-account-statement.v1.json
 
@@ -4465,6 +4702,12 @@ reasoning: no month export has ever been published with a row in it.
   `check:recipient-lists` proves the two refusals, and that a version naming dev's dashboard is
   admitted.
 
+### 1.4.1 — unreleased (2026-12-23; PS-5030) — wording only
+
+- Wording only, a patch under policy 3: `x-psn.phase` no longer says that no List version has been released on any plane,
+  and that the founding List is still to be released. Versions of the List are public. No member, value or constraint
+  moves.
+
 ## recipient-lists.v1.json
 
 ### 1.0.0 — unreleased (2026-10-01; PS-870 items 5, 7 and 8)
@@ -4530,7 +4773,17 @@ gate are unchanged. The API description's copy of the example moved with it (`ed
   the example is unchanged and valid. `check:recipient-lists` proves the two refusals, and that a
   `url` on dev's dashboard is admitted.
 
+### 1.1.1 — unreleased (2026-12-23; PS-5030) — wording only
+
+- Wording only, a patch under policy 3: `x-psn.phase` no longer says that no List version has been released on any plane.
+  Versions of the List are public, and the index lists them. No member, value or constraint moves.
+
 ## allocation-key.v1.json
+
+### 1.4.1 — unreleased (2026-12-23; PS-5030) — wording only
+
+- Wording only, a patch under policy 3: `x-psn.phase` no longer says that no key has been released and that nothing is
+  published under this contract. January's key is public. No member, value or constraint moves.
 
 ### 1.4.0 — unreleased (2026-11-25; PS-1601) — pre-release
 
@@ -4711,6 +4964,11 @@ gate are unchanged. The API description's copy of the example moved with it (`ed
   fail before trusting it.
 
 ## allocation-keys.v1.json
+
+### 1.2.1 — unreleased (2026-12-23; PS-5030) — wording only
+
+- Wording only, a patch under policy 3: `x-psn.phase` no longer says that no key has been released and that nothing is
+  published under this contract. January's key is public, and the index lists it. No member, value or constraint moves.
 
 ### 1.2.0 — unreleased (2026-11-25; ops decision D245) — pre-release
 
@@ -5121,6 +5379,23 @@ gate are unchanged. The API description's copy of the example moved with it (`ed
 - `check:examples` holds the three state rules to planted documents under the new names: a figure before the first
   transfer or a missing one after it is refused, and so are the two names before 1.4.0; each rule was proved able to fail
   first.
+
+### 1.4.1 — unreleased (2026-12-22; with `ledger-row.v1` 1.9.0; PS-2911) — wording only
+
+- `routedMinor` is the sum of the ledger's `disburse` rows less the held shares of struck recipients that a later close
+  passed on. Two closes allocated such a share, so without the deduction it would count twice.
+- No property, type, enum or rule changes, and every example keeps its bytes. No ledger carries such a row yet, so no
+  published figure changes meaning.
+
+### 1.5.0 — unreleased (2026-12-23; ops orders D-391 and D-402; with `registry-index-meta.v1` 1.4.0 and `covered-organisations.v1` 1.2.0; PS-4996, PS-4980) — pre-release
+
+- **Pre-release (versioning rule 5): `generatedAt` says that the file can wait.** From the first sale until the first
+  transfer the file owes the day of that transfer. While the day is missing or has passed, the file stays as last published and
+  the files beside it go on. What it says beside another file is then true of its own instant, and not of that file's newest
+  version. `projectsRegistered` says so of its twin in `registry-index-meta.v1`.
+- **`contributorsClaimed` counts a repository whose chosen snapshot of the month is complete and credits somebody.** The month
+  is the newest locked one in which such a snapshot exists, as `repo-record.v1` 1.10.0 says of a repository's own month.
+- No property, type, enum or rule changes, and every example keeps its bytes.
 
 ## publish-log.v1.json
 
@@ -5608,6 +5883,12 @@ gate are unchanged. The API description's copy of the example moved with it (`ed
 
 ## contributor-page.v1.json
 
+### 1.10.2 — unreleased (2026-12-23; PS-5030) — wording only
+
+- Wording only, a patch under policy 3: `x-psn.phase` no longer says that nothing is published under this contract and
+  that the api and the editor do not exist yet. Both exist. What it says of production's switch stays. No member, value or
+  constraint moves.
+
 ### 1.10.1 — unreleased (2026-11-14; ops decisions D203 item 4 and D206 items 2 and 3) — wording only
 
 - Wording only, a patch bump: no member, no constraint and no vector's hash moves.
@@ -6077,6 +6358,11 @@ gate are unchanged. The API description's copy of the example moved with it (`ed
   document without its alias and the redirect never pauses during a rename. `openapi/edge-public.v1.yaml`
   1.11.0 and `contributor-page.v1` 1.0.4 say the same of the redirect.
 
+### 1.0.2 — unreleased (2026-12-23; PS-5030) — wording only
+
+- Wording only, a patch under policy 3: `x-psn.phase` no longer says that nothing is published under this contract. No
+  member, value or constraint moves.
+
 ## link-platforms.v1.json
 
 ### 1.0.0 — unreleased (2026-10-06; ops decision D116 item 1 and its dated note of ~09:40Z)
@@ -6141,7 +6427,18 @@ W052, which refuse both new names as `own_domain`, and W042 keeps refusing the o
 covers every name under it), so `tableSha256` stays; the golden file's own SHA-256 moves, and the
 platform's and the website's vendored copies and pins move with it.*
 
+### 1.0.1 — unreleased (2026-12-23; PS-5030) — wording only
+
+- Wording only, a patch under policy 3: `x-psn.phase` said that nothing reads the table yet. The api's save check,
+  index-build's rebuild and the edge's check read it. No member, value or constraint moves. The table keeps its bytes.
+
 ## contributor-page-about.v1.json
+
+### 1.0.1 — unreleased (2026-12-23; PS-5030) — wording only
+
+- Wording only, a patch under policy 3: `x-psn.phase` said that nothing reads the texts yet. The api's save, the page
+  editor and the edge's about block read them. No member, value or constraint moves. The texts, their versions and their
+  digests stay as they are.
 
 ### 1.0.0 — unreleased (2026-10-16; ops decision D163 and its dated notes) — pre-release
 
@@ -6216,7 +6513,28 @@ version 3; every other vector stays at its version. The settings defaults exampl
   `consultation-index.v1.empty.example.json`. `check:consultations` (new) holds them to what the schema cannot state (each
   vote once, the order, each entry against its document, `generatedAt` after every publication).
 
+### 1.0.1 — unreleased (2026-12-23; PS-5030) — wording only
+
+- Wording only, a patch under policy 3. The description's last paragraph, PRE-RELEASE, goes, and `x-psn.phase` no longer
+  says so either: from the public launch this contract changes by rules 1 to 3 alone. No member, value or constraint
+  moves.
+
 ## consultation.v1.json
+
+### 1.2.0 — unreleased (2026-12-22; ops order D-391, PS-4982)
+
+- Additive. `algoVersion` admits `PP-v1.0` beside `PP-v0`: a vote that asks people who contribute can be read from the
+  monthly counts of either version, and says which. The opening freezes it: a vote opened under one version names that
+  version in its result, its answer or its withdrawal too, whichever version counts by then.
+- `provisional` is true exactly where `algoVersion` is `PP-v0` (FS06-020), and false for a vote read from PP-v1, whose
+  figures are not provisional. A vote read from PP-v1 that calls itself provisional is refused, as one read from PP-v0
+  that does not still is, and so is any version outside the list.
+- Every document the contract admitted it still admits, and the earlier examples keep their bytes. New example:
+  `consultation.v1.pp-v1.example.json`, the announcement of a vote read from three months of PP-v1.
+- `repo-record.v1` and `stats.v1` need no change: their `algoVersion` is an open pattern, and both already bind the
+  provisional label to the PP-v0 versions alone.
+- Wording. The description's last paragraph, PRE-RELEASE, goes, and `x-psn.phase` no longer says so either: from the public
+  launch this contract changes by rules 1 to 3 alone.
 
 ### 1.1.0 — unreleased (2026-10-24; ops decision D143 item 11 and its dated note of 2026-10-19; PS-2300) — **pre-release** change under versioning policy 5
 
@@ -6273,6 +6591,17 @@ version 3; every other vector stays at its version. The settings defaults exampl
 
 ## consent-campaign.v1.json
 
+### 1.2.0 — unreleased (2026-12-22; ops decision D24, FS-09 §6's consent engine; FS09-060, FS09-061, GH-044, GH-048; platform migration 0215, PS-4904) — pre-release
+
+- Additive. **The step kinds `completed` and `reopened`**: the last approval moves the campaign from `open` to `completed`, and
+  an approval taken back moves it to `open` again. Both are the `system`'s, since the contributor whose answer it was is never
+  named by a step (an `if`/`then` on each new kind; no existing step is touched). The state `completed` was in the enum from
+  the start, and nothing reached it.
+- Words only: a `completed` campaign is one whose every record but the `excluded` ones is `approved`; and `goodwill`, the mode
+  of a repository under a permissive licence, is one an administrator can now start.
+- Example: `consent-campaign.v1.completed.example.json`, a `goodwill` campaign of an MIT repository that was completed, opened
+  again and completed.
+
 ### 1.1.1 — unreleased (2026-12-03) — wording only
 
 - A patch under policy 3. The `producer` named the campaign's tables as platform migration 0109; they are 0131
@@ -6322,6 +6651,16 @@ version 3; every other vector stays at its version. The settings defaults exampl
   them against the whole inventory and not against one page's `records`. The example is one page holding every record.
 
 ## consent-request.v1.json
+
+### 1.1.0 — unreleased (2026-12-22; ops decision D24, FS-09 §6's consent engine; FS09-060, FS09-064, GH-044, GH-048; platform migration 0215, PS-4904) — pre-release
+
+- Additive. **`campaign.mode`**, optional: `required` (a copyleft licence, which only every contributor's approval can change)
+  or `goodwill` (a permissive licence, which already allows the change, so the answer is asked and not needed). An api that
+  predates it sends no member, which reads as `required`: it started no other.
+- In place, before the launch: **`answerable` is true while the campaign is `completed` too.** The last approval now completes
+  a campaign, and an approval can be taken back until the conversion, which opens it again; until 1.1.0 a campaign never
+  reached `completed` and an answer was taken and withdrawn only while it was `open`.
+- Example: `consent-request.v1.completed.example.json`, the inbox item of the last contributor to approve a `goodwill` campaign.
 
 ### 1.0.0 — unreleased (2026-11-17; ops decision D24, FS-09 §6's consent engine, slice 2a; FS09-064, FS04-055; platform migration 0164, PS-2968) — pre-release
 
@@ -6384,13 +6723,18 @@ version 3; every other vector stays at its version. The settings defaults exampl
 - No member, type, constraint or example changes; `x-psn` moved only its version. Nothing mirrors this file by
   hash.
 
+### 1.0.2 — unreleased (2026-12-23; PS-5030) — wording only
+
+- Wording only, a patch under policy 3: `x-psn.phase` no longer says that nothing is produced under this contract and that
+  the platform's composer has not landed. It has. No member, value or constraint moves.
+
 ## openapi/edge-public.v1.yaml
 
 The API description's own section. It is not a schema file, so the per-schema rules above
 address it only by analogy: `info.version` versions the API SURFACE — routes, status codes,
 caching classes, error codes — while the component schemas under it describe response
-bodies. Nothing is published under it yet, so policy 5 governs; the levels below still say
-which kind of change each entry was.
+bodies. Until the public launch policy 5 governs it too; the levels below still say which kind
+of change each entry was.
 
 ### 1.0.1 — unreleased (2026-09-08)
 
@@ -7594,6 +7938,21 @@ which kind of change each entry was.
 - `coverage/waiver-certificate-vectors.json` names this version, as `check:certificate-vectors` requires of it. No
   vector, certificate or key set moved; the website's generator (`scripts/waiver-certificate-vectors.mjs`) names
   this version in the website change beside this one, so a run of it writes these bytes again, byte for byte.
+
+### 1.32.2 — unreleased (2026-12-23; wording only; `transfers.v1` 1.5.0; PS-2911)
+
+- `getTransfers` says in how many cases a published row changes: seven, where it said six. A later close can pass the held
+  share of a struck recipient on to other recipients, and the struck recipient's row then gains the note that names that
+  close. The paragraph on when the file is written again names the case too.
+- No route, operation, parameter, response, status code, cache class, error code or schema member moves.
+- `coverage/waiver-certificate-vectors.json` names this version, as `check:certificate-vectors` requires of it. No vector,
+  certificate or key set moved.
+- The two paragraphs on the README cards no longer say that production's switch is off. Production has drawn the cards since
+  2026-12-14.
+- `getCertificatePolicy`'s example follows `examples/certificate-policy.v1.example.json`: the preconditions of the waiver
+  certificate and of the certificate of a registered size end where they are complete. They no longer add that no waiver has
+  been granted and that no size registration can be recorded. The reason why no steward certificate is issued no longer adds
+  that no ledger row exists. No permitted or prohibited claim moves, and `policyVersion` stays 1.
 
 ## coverage/cov-v1.ts
 
