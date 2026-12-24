@@ -11,7 +11,8 @@
     "`sponsorsPlacement` (settings 1.6.0, page 1.9.0; ops decision D189 and its dated note of 2026-10-29T10:0xZ): vectors of the one builder's `sponsorsPlacement`, where the support buttons show: what it writes for the settings' member (schemas/contributor-page-settings.v1.json `sponsorsPlacement`, `section` or `header`, stored only as `header`) into the document's (schemas/contributor-page.v1.json `sponsorsPlacement`, `header` alone). `input.sponsorsPlacement` is the settings' member, or null where the settings carry none (stored before 1.6.0, or at its default); `input.sponsorsOn` is the sponsors section's switch in the settings' `sections`. `expect.sponsorsPlacement` is the document's member, or null when none is written. As for `linksPlacement`, the builder writes it only as `header`, whatever the section's switch says (the switch decides whether the buttons show, the placement only where), and never `section`, so a page at the default carries no member and keeps its bytes. The renderer reads an absent member as `section`.",
     "`certificates` (page 1.10.0; ops decision D202 items 1 and 2): vectors of the one builder's certificate listing, for the rule the public document cannot show: which of the person's own certificates the certificates section lists, in its order, and the summary's count (schemas/contributor-page.v1.json `certificatesSection`, WHAT IS LISTED). `input.showLogin` is whether the page shows the login, so the display it lists (`full` with it, `status-only` without); `input.mode` the settings' `certificates.mode`, with `selected` in the order chosen; `input.certificates` the person's certificate facts as the builder is handed them, each with its record's status, display, whether its holder put it On my page, the years its period names and, where the caller hands them over, the record's `validFrom` and `validUntil`. `expect.listed` is the ids the section lists, in its order (empty: no section), and `expect.certificates` the count the summary takes. The rule: only a `valid` certificate its holder put On my page, in the page's display and, by hand, chosen; of those only the ones whose period, by the months the item names (`months`: both dates handed over, in order and in their years), no other of them contains; of two equal periods the one with the greater id. A certificate that names no months is compared with none. Between them the vectors give the operator's dev case, each other status, a month inside all the time credited, a year beside an all-time certificate that does not contain it, an overlap without containment, two equal periods, three periods nested, a container off the page and one in the other display, both choices by hand, a period by its years alone and one whose dates contradict its years, a page without the login, and nothing to list.",
     "`linksShow` (settings 1.7.0; ops decision D206 item 3): vectors of THE ONE RULE for what every link of a page shows, which the one builder (`ContributorPageSettings.LinksShowOf`) and the editor (`linksShowOf`) both run, and of what the builder writes from it. `input.settings` is the slice of the settings the rule reads, member for member as stored: `links` (each with its `show` where it carries one), `website` (null, or with its `show` where it carries one) and `linksShow` where the settings carry it. `input.neutral` is the logo record's answer at this build, which the builder asks Psn.PageSafety and this file states: the platforms whose brand's own rules refuse its logo on the page. `expect.linksShow` is the rule's answer, always all three members. `expect.items` is, per link in order, the `show` the builder writes on its item, or null where it writes none (all three); `expect.website` the `show` it writes on the website's item, or null where it writes none (both parts, or no website). The rule: `linksShow` where the settings carry it; else the first link's `show` (absent: all three), so an existing page keeps the look of its first link; else, with no link, the website's two parts with `handle` true for its domain; else the logo and the name, as a new page starts. The builder writes that one display on every link's item, with the name added on a `neutral` platform, and the website's item with its logo and name. The save refuses `linksShow` beside a per-link or website display, so no vector carries both.",
-    "`addNew` (settings 1.7.0; ops decisions D203 item 4 and D206 item 2; design D203-AUTO-LISTING-2026-11-09 §1, §6 and §8 item 3): vectors of the one rule `ContributorPageBuilder.AddNewDisplay`, which the yearly pass and the api ask and never re-derive: the display a new certificate starts On my page in, by the person's published page's setting, or null where it starts Private. `input.live` is the slice of the settings of the person's LIVE published version that the rule reads (`identity.showLogin`, `sections`, `certificates`, `repositories`), or null where the person has none (never published, hidden); never a draft. `input.login` is the person's current GitHub login, or null where none is known; `input.ageConfirmed` the stored 16-or-older tick of the page's first publish; `input.fullDisplayOpen` the plane's full-display switch; `input.certificateRepositoryIds` the node ids of the repositories the new certificate names. `expect.display` is `full`, `status-only` or null. The rule: null with no live version, unless the version carries `addNew: true` beside `mode: all-eligible`, with the Certificates section off, without the tick, or with full display closed; else `full` where the page shows a GitHub login (`identity.showLogin` and a login of the page schema's shape) and `status-only` where it does not; and null for a `full` certificate that names a repository the live `repositories` choice leaves out (in `hidden` in `all` mode, not among `selected` in `selected` mode), which the setting skips. The repositories section's own switch is not read: a `full` item names its projects whatever that switch says."
+    "`addNew` (settings 1.7.0; ops decisions D203 item 4 and D206 item 2; design D203-AUTO-LISTING-2026-11-09 §1, §6 and §8 item 3): vectors of the one rule `ContributorPageBuilder.AddNewDisplay`, which the yearly pass and the api ask and never re-derive: the display a new certificate starts On my page in, by the person's published page's setting, or null where it starts Private. `input.live` is the slice of the settings of the person's LIVE published version that the rule reads (`identity.showLogin`, `sections`, `certificates`, `repositories`), or null where the person has none (never published, hidden); never a draft. `input.login` is the person's current GitHub login, or null where none is known; `input.ageConfirmed` the stored 16-or-older tick of the page's first publish; `input.fullDisplayOpen` the plane's full-display switch; `input.certificateRepositoryIds` the node ids of the repositories the new certificate names. `expect.display` is `full`, `status-only` or null. The rule: null with no live version, unless the version carries `addNew: true` beside `mode: all-eligible`, with the Certificates section off, without the tick, or with full display closed; else `full` where the page shows a GitHub login (`identity.showLogin` and a login of the page schema's shape) and `status-only` where it does not; and null for a `full` certificate that names a repository the live `repositories` choice leaves out (in `hidden` in `all` mode, not among `selected` in `selected` mode), which the setting skips. The repositories section's own switch is not read: a `full` item names its projects whatever that switch says.",
+    "`causes` (settings 1.8.0, page 1.11.0; ops decision D319): vectors of the causes section, for two rules the public document cannot show: how a stored document of six sections is read, and what the one builder writes for the section. `input.stored` says what the settings are: `draft`, the person's current draft (what the editor shows and the preview is built from), or `version`, a published version (what the public page is built from). `input.sections` is the settings' `sections` as stored, six entries where the document was stored before 1.8.0; `input.causes` the settings' `causes`, or null where they carry none. `expect.sections` is the sections as read: seven always, and where six were stored `causes` put first, on for a draft and off for a version, the six others as they stood. `expect.causes` is the section the builder writes, all four members resolved, or null where the section is off; it stands in the document where `expect.sections` puts it. So a page published before 1.8.0 has no causes section, whatever is rebuilt, until its owner publishes again, while the owner's own preview shows it."
   ],
   "specVersion": "1.8.0",
   "vectors": [
@@ -3343,6 +3344,841 @@
       },
       "expect": {
         "display": "full"
+      }
+    }
+  ],
+  "causes": [
+    {
+      "id": "CS-1",
+      "note": "A draft stored before 1.8.0, six sections and no `causes`: read with the causes section first and on, at its defaults, so the owner's next preview shows it.",
+      "input": {
+        "stored": "draft",
+        "sections": [
+          {
+            "id": "summary",
+            "on": true
+          },
+          {
+            "id": "certificates",
+            "on": true
+          },
+          {
+            "id": "repositories",
+            "on": false
+          },
+          {
+            "id": "adopter",
+            "on": false
+          },
+          {
+            "id": "links",
+            "on": true
+          },
+          {
+            "id": "sponsors",
+            "on": false
+          }
+        ],
+        "causes": null
+      },
+      "expect": {
+        "sections": [
+          {
+            "id": "causes",
+            "on": true
+          },
+          {
+            "id": "summary",
+            "on": true
+          },
+          {
+            "id": "certificates",
+            "on": true
+          },
+          {
+            "id": "repositories",
+            "on": false
+          },
+          {
+            "id": "adopter",
+            "on": false
+          },
+          {
+            "id": "links",
+            "on": true
+          },
+          {
+            "id": "sponsors",
+            "on": false
+          }
+        ],
+        "causes": {
+          "id": "causes",
+          "look": "pictures",
+          "heading": "help",
+          "sentence": true,
+          "show": [
+            "health",
+            "education",
+            "poverty",
+            "humanitarian",
+            "environment",
+            "animals",
+            "research"
+          ]
+        }
+      }
+    },
+    {
+      "id": "CS-2",
+      "note": "The same settings as a published version: read with the causes section first and off, so the builder writes none and the page stays as it was published, at every rebuild.",
+      "input": {
+        "stored": "version",
+        "sections": [
+          {
+            "id": "summary",
+            "on": true
+          },
+          {
+            "id": "certificates",
+            "on": true
+          },
+          {
+            "id": "repositories",
+            "on": false
+          },
+          {
+            "id": "adopter",
+            "on": false
+          },
+          {
+            "id": "links",
+            "on": true
+          },
+          {
+            "id": "sponsors",
+            "on": false
+          }
+        ],
+        "causes": null
+      },
+      "expect": {
+        "sections": [
+          {
+            "id": "causes",
+            "on": false
+          },
+          {
+            "id": "summary",
+            "on": true
+          },
+          {
+            "id": "certificates",
+            "on": true
+          },
+          {
+            "id": "repositories",
+            "on": false
+          },
+          {
+            "id": "adopter",
+            "on": false
+          },
+          {
+            "id": "links",
+            "on": true
+          },
+          {
+            "id": "sponsors",
+            "on": false
+          }
+        ],
+        "causes": null
+      }
+    },
+    {
+      "id": "CS-3",
+      "note": "Another draft of six sections, in the owner's own order with their own switches: the causes section is put before them all, and the six keep their order and their switches.",
+      "input": {
+        "stored": "draft",
+        "sections": [
+          {
+            "id": "repositories",
+            "on": true
+          },
+          {
+            "id": "summary",
+            "on": true
+          },
+          {
+            "id": "certificates",
+            "on": false
+          },
+          {
+            "id": "links",
+            "on": false
+          },
+          {
+            "id": "adopter",
+            "on": false
+          },
+          {
+            "id": "sponsors",
+            "on": true
+          }
+        ],
+        "causes": null
+      },
+      "expect": {
+        "sections": [
+          {
+            "id": "causes",
+            "on": true
+          },
+          {
+            "id": "repositories",
+            "on": true
+          },
+          {
+            "id": "summary",
+            "on": true
+          },
+          {
+            "id": "certificates",
+            "on": false
+          },
+          {
+            "id": "links",
+            "on": false
+          },
+          {
+            "id": "adopter",
+            "on": false
+          },
+          {
+            "id": "sponsors",
+            "on": true
+          }
+        ],
+        "causes": {
+          "id": "causes",
+          "look": "pictures",
+          "heading": "help",
+          "sentence": true,
+          "show": [
+            "health",
+            "education",
+            "poverty",
+            "humanitarian",
+            "environment",
+            "animals",
+            "research"
+          ]
+        }
+      }
+    },
+    {
+      "id": "CS-4",
+      "note": "Seven sections and no `causes` (stored from 1.8.0 on, every choice at its default): the builder writes the four defaults, for a published version as for a draft.",
+      "input": {
+        "stored": "version",
+        "sections": [
+          {
+            "id": "causes",
+            "on": true
+          },
+          {
+            "id": "summary",
+            "on": true
+          },
+          {
+            "id": "certificates",
+            "on": true
+          },
+          {
+            "id": "repositories",
+            "on": false
+          },
+          {
+            "id": "adopter",
+            "on": false
+          },
+          {
+            "id": "links",
+            "on": true
+          },
+          {
+            "id": "sponsors",
+            "on": false
+          }
+        ],
+        "causes": null
+      },
+      "expect": {
+        "sections": [
+          {
+            "id": "causes",
+            "on": true
+          },
+          {
+            "id": "summary",
+            "on": true
+          },
+          {
+            "id": "certificates",
+            "on": true
+          },
+          {
+            "id": "repositories",
+            "on": false
+          },
+          {
+            "id": "adopter",
+            "on": false
+          },
+          {
+            "id": "links",
+            "on": true
+          },
+          {
+            "id": "sponsors",
+            "on": false
+          }
+        ],
+        "causes": {
+          "id": "causes",
+          "look": "pictures",
+          "heading": "help",
+          "sentence": true,
+          "show": [
+            "health",
+            "education",
+            "poverty",
+            "humanitarian",
+            "environment",
+            "animals",
+            "research"
+          ]
+        }
+      }
+    },
+    {
+      "id": "CS-5",
+      "note": "One choice stored, the names alone, and the section moved to the end: the three other members are written at their defaults, and the section stands last.",
+      "input": {
+        "stored": "draft",
+        "sections": [
+          {
+            "id": "summary",
+            "on": true
+          },
+          {
+            "id": "certificates",
+            "on": true
+          },
+          {
+            "id": "repositories",
+            "on": false
+          },
+          {
+            "id": "adopter",
+            "on": false
+          },
+          {
+            "id": "links",
+            "on": true
+          },
+          {
+            "id": "sponsors",
+            "on": false
+          },
+          {
+            "id": "causes",
+            "on": true
+          }
+        ],
+        "causes": {
+          "look": "names"
+        }
+      },
+      "expect": {
+        "sections": [
+          {
+            "id": "summary",
+            "on": true
+          },
+          {
+            "id": "certificates",
+            "on": true
+          },
+          {
+            "id": "repositories",
+            "on": false
+          },
+          {
+            "id": "adopter",
+            "on": false
+          },
+          {
+            "id": "links",
+            "on": true
+          },
+          {
+            "id": "sponsors",
+            "on": false
+          },
+          {
+            "id": "causes",
+            "on": true
+          }
+        ],
+        "causes": {
+          "id": "causes",
+          "look": "names",
+          "heading": "help",
+          "sentence": true,
+          "show": [
+            "health",
+            "education",
+            "poverty",
+            "humanitarian",
+            "environment",
+            "animals",
+            "research"
+          ]
+        }
+      }
+    },
+    {
+      "id": "CS-6",
+      "note": "Every choice changed: one wide picture, another heading, no sentence, three causes.",
+      "input": {
+        "stored": "version",
+        "sections": [
+          {
+            "id": "summary",
+            "on": true
+          },
+          {
+            "id": "causes",
+            "on": true
+          },
+          {
+            "id": "certificates",
+            "on": true
+          },
+          {
+            "id": "repositories",
+            "on": false
+          },
+          {
+            "id": "adopter",
+            "on": false
+          },
+          {
+            "id": "links",
+            "on": true
+          },
+          {
+            "id": "sponsors",
+            "on": false
+          }
+        ],
+        "causes": {
+          "look": "together",
+          "heading": "heart",
+          "sentence": false,
+          "show": [
+            "health",
+            "education",
+            "animals"
+          ]
+        }
+      },
+      "expect": {
+        "sections": [
+          {
+            "id": "summary",
+            "on": true
+          },
+          {
+            "id": "causes",
+            "on": true
+          },
+          {
+            "id": "certificates",
+            "on": true
+          },
+          {
+            "id": "repositories",
+            "on": false
+          },
+          {
+            "id": "adopter",
+            "on": false
+          },
+          {
+            "id": "links",
+            "on": true
+          },
+          {
+            "id": "sponsors",
+            "on": false
+          }
+        ],
+        "causes": {
+          "id": "causes",
+          "look": "together",
+          "heading": "heart",
+          "sentence": false,
+          "show": [
+            "health",
+            "education",
+            "animals"
+          ]
+        }
+      }
+    },
+    {
+      "id": "CS-7",
+      "note": "One cause only, and the third heading.",
+      "input": {
+        "stored": "version",
+        "sections": [
+          {
+            "id": "causes",
+            "on": true
+          },
+          {
+            "id": "summary",
+            "on": true
+          },
+          {
+            "id": "certificates",
+            "on": true
+          },
+          {
+            "id": "repositories",
+            "on": false
+          },
+          {
+            "id": "adopter",
+            "on": false
+          },
+          {
+            "id": "links",
+            "on": true
+          },
+          {
+            "id": "sponsors",
+            "on": false
+          }
+        ],
+        "causes": {
+          "heading": "good",
+          "show": [
+            "research"
+          ]
+        }
+      },
+      "expect": {
+        "sections": [
+          {
+            "id": "causes",
+            "on": true
+          },
+          {
+            "id": "summary",
+            "on": true
+          },
+          {
+            "id": "certificates",
+            "on": true
+          },
+          {
+            "id": "repositories",
+            "on": false
+          },
+          {
+            "id": "adopter",
+            "on": false
+          },
+          {
+            "id": "links",
+            "on": true
+          },
+          {
+            "id": "sponsors",
+            "on": false
+          }
+        ],
+        "causes": {
+          "id": "causes",
+          "look": "pictures",
+          "heading": "good",
+          "sentence": true,
+          "show": [
+            "research"
+          ]
+        }
+      }
+    },
+    {
+      "id": "CS-8",
+      "note": "The section switched off with choices stored: nothing is written; the choices are kept for the day it is switched on again.",
+      "input": {
+        "stored": "version",
+        "sections": [
+          {
+            "id": "causes",
+            "on": false
+          },
+          {
+            "id": "summary",
+            "on": true
+          },
+          {
+            "id": "certificates",
+            "on": true
+          },
+          {
+            "id": "repositories",
+            "on": false
+          },
+          {
+            "id": "adopter",
+            "on": false
+          },
+          {
+            "id": "links",
+            "on": true
+          },
+          {
+            "id": "sponsors",
+            "on": false
+          }
+        ],
+        "causes": {
+          "look": "names",
+          "show": [
+            "poverty",
+            "humanitarian"
+          ]
+        }
+      },
+      "expect": {
+        "sections": [
+          {
+            "id": "causes",
+            "on": false
+          },
+          {
+            "id": "summary",
+            "on": true
+          },
+          {
+            "id": "certificates",
+            "on": true
+          },
+          {
+            "id": "repositories",
+            "on": false
+          },
+          {
+            "id": "adopter",
+            "on": false
+          },
+          {
+            "id": "links",
+            "on": true
+          },
+          {
+            "id": "sponsors",
+            "on": false
+          }
+        ],
+        "causes": null
+      }
+    },
+    {
+      "id": "CS-9",
+      "note": "The defaults stated (an input form the api never stores, since it leaves each default out): written as the defaults are.",
+      "input": {
+        "stored": "draft",
+        "sections": [
+          {
+            "id": "causes",
+            "on": true
+          },
+          {
+            "id": "summary",
+            "on": true
+          },
+          {
+            "id": "certificates",
+            "on": true
+          },
+          {
+            "id": "repositories",
+            "on": false
+          },
+          {
+            "id": "adopter",
+            "on": false
+          },
+          {
+            "id": "links",
+            "on": true
+          },
+          {
+            "id": "sponsors",
+            "on": false
+          }
+        ],
+        "causes": {
+          "look": "pictures",
+          "heading": "help",
+          "sentence": true,
+          "show": [
+            "health",
+            "education",
+            "poverty",
+            "humanitarian",
+            "environment",
+            "animals",
+            "research"
+          ]
+        }
+      },
+      "expect": {
+        "sections": [
+          {
+            "id": "causes",
+            "on": true
+          },
+          {
+            "id": "summary",
+            "on": true
+          },
+          {
+            "id": "certificates",
+            "on": true
+          },
+          {
+            "id": "repositories",
+            "on": false
+          },
+          {
+            "id": "adopter",
+            "on": false
+          },
+          {
+            "id": "links",
+            "on": true
+          },
+          {
+            "id": "sponsors",
+            "on": false
+          }
+        ],
+        "causes": {
+          "id": "causes",
+          "look": "pictures",
+          "heading": "help",
+          "sentence": true,
+          "show": [
+            "health",
+            "education",
+            "poverty",
+            "humanitarian",
+            "environment",
+            "animals",
+            "research"
+          ]
+        }
+      }
+    },
+    {
+      "id": "CS-10",
+      "note": "Six sections that carry choices (no stored document does; a save from an editor opened before 1.8.0 might): read as a draft, first and on, and the choices count as in any document.",
+      "input": {
+        "stored": "draft",
+        "sections": [
+          {
+            "id": "summary",
+            "on": true
+          },
+          {
+            "id": "certificates",
+            "on": true
+          },
+          {
+            "id": "repositories",
+            "on": false
+          },
+          {
+            "id": "adopter",
+            "on": false
+          },
+          {
+            "id": "links",
+            "on": true
+          },
+          {
+            "id": "sponsors",
+            "on": false
+          }
+        ],
+        "causes": {
+          "look": "names"
+        }
+      },
+      "expect": {
+        "sections": [
+          {
+            "id": "causes",
+            "on": true
+          },
+          {
+            "id": "summary",
+            "on": true
+          },
+          {
+            "id": "certificates",
+            "on": true
+          },
+          {
+            "id": "repositories",
+            "on": false
+          },
+          {
+            "id": "adopter",
+            "on": false
+          },
+          {
+            "id": "links",
+            "on": true
+          },
+          {
+            "id": "sponsors",
+            "on": false
+          }
+        ],
+        "causes": {
+          "id": "causes",
+          "look": "names",
+          "heading": "help",
+          "sentence": true,
+          "show": [
+            "health",
+            "education",
+            "poverty",
+            "humanitarian",
+            "environment",
+            "animals",
+            "research"
+          ]
+        }
       }
     }
   ]

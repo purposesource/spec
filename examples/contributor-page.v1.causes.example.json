@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2027-03-01T00:00:00Z",
+  "source": "fixture",
+  "pid": "c4k7n2q9t5w8x3zb",
+  "versionId": "pgv_c4k7n2q9t5w8x3zbc4k7n2q9t5",
+  "address": "anonymous",
+  "search": false,
+  "layout": "paper",
+  "theme": { "preset": "purpose" },
+  "picture": { "kind": "rosette" },
+  "cover": { "kind": "none" },
+  "identity": { "displayName": "Robin" },
+  "about": { "variant": "short", "version": 3 },
+  "cards": { "icon": "owner", "ownNames": "name", "otherNames": "owner/name" },
+  "sections": [
+    { "id": "causes", "look": "pictures", "heading": "help", "sentence": true, "show": ["health", "education", "poverty", "humanitarian", "environment", "animals", "research"] },
+    { "id": "summary", "projects": 2, "organisations": 2, "since": 2026, "certificates": 1 },
+    {
+      "id": "certificates",
+      "items": [
+        {
+          "cid": "cert_01jr4t6v8x0z2b4d6f8h0k2m4p",
+          "typ": "contributor",
+          "variant": "participation",
+          "years": { "from": 2026, "to": 2026 },
+          "months": { "from": "2026-02", "to": "2026-03" },
+          "status": "valid",
+          "disclosure": "status-only"
+        }
+      ]
+    }
+  ],
+  "card": { "picture": true, "name": true, "login": false, "summary": true, "adopter": false, "links": false },
+  "autoUpdated": ["summary", "certificate-status"],
+  "factsAsOf": "2027-02"
+}

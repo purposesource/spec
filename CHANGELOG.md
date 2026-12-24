@@ -400,6 +400,13 @@ The entry as first recorded, kept as history:
 - Only aliases can reach the new limit: a file of 64 KiB holds at most 65536 characters. No member, type, pattern or rule of
   the schema moves, and every example keeps its bytes.
 
+### 1.3.0 — unreleased (2026-12-24; PS-5141) — pre-release
+
+- **Pre-release (versioning rule 5), and it only widens.** `$defs.githubNodeId` admits the legacy base64 form of a
+  GitHub account (`04:User` and its number, for example `MDQ6VXNlcjE=`), as `certificate.v1` does. Until now only the
+  legacy form of a repository was admitted, so naming a person with an old account in `attribution.manual_splits` failed
+  the whole attribution section whenever the id ended in `=`.
+
 ## registry-v0-record.v1.json
 
 ### 1.0.0 — unreleased
@@ -4110,6 +4117,14 @@ reasoning: no month export has ever been published with a row in it.
   documents are refused, and 14 more are admitted. No example file shows such a month yet: the list of classes has none for a
   mandatory payment.
 
+### 1.11.1 — pre-release (2026-12-24)
+
+- **`heldMinor` of a `released-hold` entry may be above 0 or 0.** The formula stays, −(`assignedMinor` + the sum of `setOffs`); the
+  words beside it said that it is always negative. It is negative where a sale is released, above 0 where only a chargeback
+  warning is, and 0 where the two cancel out.
+- Why: whoever adds up the published months would have taken a correct entry for a fault. Words only: no rule of the schema
+  changes, and every document that was valid stays valid.
+
 ## transfers.v1.json
 
 ### 1.0.0 — unreleased (2026-10-29; ops decision D64 item 1, the checked register's row 24; FS-07's dated note of 2026-10-29) — pre-release
@@ -4779,6 +4794,12 @@ gate are unchanged. The API description's copy of the example moved with it (`ed
   Versions of the List are public, and the index lists them. No member, value or constraint moves.
 
 ## allocation-key.v1.json
+
+### 1.4.2 — unreleased (2026-12-24; PS-5141) — wording only
+
+- Wording only, a patch under policy 3: `approvedBody` says of the reserve target that it is an integer of minor units,
+  0 or more, or `null`. It said "positive". A year whose previous financial year had no direct costs has the target 0
+  (statutes Art. 6g(1)), and `cost-support.v1` and `ledger-export.v1` admit it already. No member, value or constraint moves.
 
 ### 1.4.1 — unreleased (2026-12-23; PS-5030) — wording only
 
@@ -5544,6 +5565,15 @@ gate are unchanged. The API description's copy of the example moved with it (`ed
   example as it stands, are admitted. Authority: the orchestrator's word of 2026-11-25T13:56Z on
   this case, FS08-061, and ops decision D82's dated note of 2026-10-13.
 
+### 1.4.0 — pre-release (2026-12-24)
+
+- **A project's two cards are in neither member.** `/cards/repo/{node_id}.png` and `/cards/repo/{node_id}-github.png` are
+  purged with the run that writes them, and are neither named in `paths` nor counted in `unlistedPaths`. Each is a drawing
+  of what the repository's record already says, and that record is named. A run that wrote nothing else appends no batch.
+- Why: readers add `unlistedPaths` up as certificates of people. Two cards of a project counted there would have made the
+  website say that a certificate had been issued. No document already published changes its meaning: none names or counts a
+  project's card.
+
 ## contributor-page-settings.v1.json
 
 ### 1.0.0 — unreleased (2026-10-06; ops decision D116 and its dated notes of ~09:40Z and ~11:50Z)
@@ -5881,7 +5911,48 @@ gate are unchanged. The API description's copy of the example moved with it (`ed
   lists of vectors to its own reading of the two rules, every case exercised; and 11 refusals and 8 admissions. 54 breaks of
   its own, each proved able to fail.
 
+### 1.8.0 — unreleased (2026-12-23; ops decision D319) — pre-release
+
+- **Pre-release** addition under policy 5, a minor bump: the charitable causes on a person's page, on by default. The
+  operator's word of 2026-12-23: the public page "has no charity in it", and the section is to be on by default, to show every
+  cause, and to be the person's to change. Design `CAUSES-SECTION-2026-12-23`.
+- `sections` lists SEVEN sections. `causes` is new, stands FIRST by default and is on; it moves and switches off like the
+  others. `sectionId` gains it last, so the first four stay the vouched ones, and it is not one of them.
+- SIX SECTIONS STAY READABLE (the description's new paragraph): a document stored before 1.8.0 lists the six others and stays
+  valid. Read as a draft, the causes section is put first and on, so a person sees it the next time they look; read as a
+  published version, first and off, so a page already public stays exactly as it was published until its owner publishes
+  again. Reading stores and publishes nothing. This is the one exception to "a missing section id is added as off". A page
+  published before 1.8.0 so has one change waiting: that is meant, unlike 1.1.0 to 1.7.0, whose members never made one. So
+  whether a page has changes is asked of the draft and the version as read, never of their stored bytes or their
+  `settings_sha256`. A save of six sections that carries `causes` keeps its choices (the build golden's CS-10).
+- `causes`: `look` (`pictures`, `together`, `names`), `heading` (`help`, `heart`, `good`), `sentence` and `show`, a selection
+  of the seven causes (the new `$defs.cause`), at least one, in their fixed order. LEFT OUT AT ITS DEFAULT, MEMBER BY MEMBER,
+  as `listings` is, right after it; the defaults are the pictures, "Causes this work can help", the sentence and all seven.
+  Anything else is `page.settings_invalid` at its path. The person chooses among our words and pictures and writes none.
+- Examples: `defaults` lists the seven sections; four further examples: the section at its default (`causes`), as one wide
+  picture with three causes (`causes-together`), as names alone at the page's end (`causes-names`) and with one cause only
+  (`causes-one`). The ten earlier examples keep their bytes: they are the documents stored before 1.8.0.
+- `check:contributor-page` holds the defaults to the decision, the seven and the six, the stored form, the fixed order (which a
+  schema cannot say), each pair of a settings and a page example to one another, the build golden's `causes` vectors to its own
+  reading of the two rules, 15 refusals and 18 admissions here, each check proved able to fail.
+
 ## contributor-page.v1.json
+
+### 1.11.0 — unreleased (2026-12-23; ops decision D319) — pre-release
+
+- **Pre-release** addition under policy 5, a minor bump: every document written under 1.10.x stays valid. One more section,
+  `causesSection` (`{id: "causes", look, heading, sentence, show}`, all always written): the charitable causes the work can
+  help, each a link to its place on the website's causes page. The one builder writes it from the settings' `causes`
+  (`contributor-page-settings.v1` 1.8.0), resolved, wherever the settings switch it on; `sections` takes seven.
+- NOT VOUCHED: a published page still shows at least one of the four. Never on the card, never in `autoUpdated`.
+- NO CHARITY IS NAMED on a person's page, no amount, and nothing that says who chose where money goes. The words are the
+  renderer's and the slugs the document's; a renderer that does not know a value leaves the whole section out and says so,
+  and never puts other words in its place. So a renderer before 1.11.0, which knows no such section, leaves it out too.
+- A page built from a version stored before the settings' 1.8.0 has no such section, so every published page keeps its bytes,
+  and so do the eleven earlier examples and the preview vectors PV-1 to PV-10. New: four examples, one per look and one with
+  a single cause, and PV-11 and PV-12, which pin the section at its default and as an owner changed it.
+- `x-psn.producer`: what the preview of an account with nothing credited may hold, now the causes section alone.
+- `check:contributor-page`: the same gate as the settings' entry says; 15 refusals and 14 admissions here.
 
 ### 1.10.2 — unreleased (2026-12-23; PS-5030) — wording only
 
