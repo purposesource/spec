@@ -72,7 +72,7 @@ const EXAMPLE_PAIRS = [['claim-kit.v1.example.json', 'kit-1.json']];
 /** How a sample's note opened (1.2.0 to 1.3.0's further example): words that are not published. A published kit never says it. */
 const SAMPLE_MARK = 'SAMPLE — ';
 
-/** The website's currency lint, verbatim (website/scripts/check-copy.mjs CURRENCY_RE). */
+/** The website's currency lint, verbatim. */
 const CURRENCY_RE = /(?:CHF|EUR|USD|[$€£])\s?\d[\d.,']*/g;
 
 const cfg = config();

@@ -30,16 +30,13 @@ jobs:
       # Ordered cheapest-and-most-fundamental first, so a broken contract fails in
       # seconds instead of after the linter has finished parsing the API description.
 
-      - name: Nothing from the private recording store is in this repository (VS-35)
-        # Cheapest of all and the most fundamental: the private store holds rail transaction
-        # exports, attestations and sanctions-screening results, classified P2/P3 and
-        # retained ten years, and its requirement is that it never reaches a public
-        # repository. This one is public. `npm test` runs the same gate first.
+      - name: No records in this repository
+        # A scan of the paths. `npm test` runs the same gate first.
         run: npm run check:no-records
 
       - name: Nothing public gets a later version before the launch (D136)
         # As cheap as the step above: a text scan of the tracked files and their names. Until
-        # the operator says the network is public, a change lands in place inside its v1
+        # the public launch, a change lands in place inside its v1
         # (versioning policy rule 5), so a /vN address, a {name}.vN contract or a kit-N, att-N
         # or cov-vN id is a successor nobody may publish yet. The allowlist, and the one switch
         # that turns the rule off, are in scripts/no-successor-allowlist.json. `npm test` runs
@@ -104,7 +101,7 @@ jobs:
         run: npm run check:allocation-keys
 
       - name: The fees-account statement examples keep their month, order and dating, and the contract refuses what must never be published
-        # PS-1970 (D-OPEN PRD v2 §11.2, the orchestrator's word of 2026-10-21): fees-account-statement.v1's examples keep
+        # PS-1970: fees-account-statement.v1's examples keep
         # their booking order and dating rule, and the contract refuses a personnel line and a payer's own text. Each rule
         # is proved able to fail first (the check's planted documents).
         run: npm run check:fees-account-statement
@@ -142,7 +139,7 @@ jobs:
         run: npm run check:consultations
 
       - name: The key set is one contract in two places, its verdict is published whole, and it refuses what a verifier refuses
-        # PS-2080 (the go-live backlog's GLB:1067): `schemas/jwks.v1.json` and the `Jwks` component of the API description
+        # PS-2080: `schemas/jwks.v1.json` and the `Jwks` component of the API description
         # stay equal keyword for keyword, `getJwks` names every code of `x-psn.keyVerdict` and no other, each `typ` is dated
         # by the claim its contract fixes, the key set and incident list examples keep what the schemas cannot say, and both
         # copies refuse a production key without its standing. Each rule is proved able to fail first.
@@ -166,7 +163,7 @@ jobs:
         # the category menu's example is the menu) and has to be a valid instance first. The schema
         # can say what a platform row carries; only this step can say that every pattern compiles,
         # that every template's host is one the platform admits, that the eight sponsorship
-        # platforms and the operator's five additions are there, that the two page schemas copy the
+        # platforms and the five further social ones are there, that the two page schemas copy the
         # platform ids exactly, that the golden file is pinned to these bytes, and that every one of
         # its cases (hostile ones included) gets its recorded answer from the table's steps. Each
         # rule is proved able to fail first.
@@ -203,10 +200,9 @@ jobs:
         # the function that answered you" checkable rather than merely stated.
         run: npm run check:module
 
-      - name: Copy law
-        # A schema description is published copy. Leak guards, the rejected-overclaim
-        # list, the marked-mention rule, and the pin on the exclusive-verification
-        # sentence that gets printed on certificates.
+      - name: Wording rules
+        # A schema description is published copy. The placeholder rule, the wording rules,
+        # the marked-mention rule, and the pin on the exclusive-verification sentence.
         run: npm run check:copy
 
       - name: Typecheck

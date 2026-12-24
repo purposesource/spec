@@ -1,35 +1,9 @@
 #!/usr/bin/env node
 /**
- * Gate: the private recording store may never appear in this repository.
+ * Gate: no records in this repository.
  *
- * The Association keeps one private evidence store: rail transaction exports, the officer
- * and buyer attestations made at checkout, sanctions-screening results, the terms version
- * each buyer accepted, and an append-only log tying them to the artifacts that were
- * published. It is classified P2-financial with P3-restricted elements, retained ten years,
- * and its governing requirement is one sentence long: NEVER IN PUBLIC REPOSITORIES. This
- * repository is public today.
- *
- * It is the CONTRACT repository, which is the specific way a leak could happen here: the
- * store has a shape, somebody writes that shape down, and the natural place to write a shape
- * down is next to the schemas. It would be the wrong place. Every schema here describes an
- * artifact a public surface serves; the private store's line schema describes something no
- * surface may ever serve, so it stays with the store, in the private ops area, and this gate
- * is what keeps the distinction from eroding one convenient commit at a time.
- *
- * WHAT THIS IS NOT. It is not a content scanner. It matches PATH SHAPES, because that is how
- * the store actually arrives somewhere it should not be — copied in as itself, by an
- * operator moving a directory or a tool writing to the wrong root. Evidence pasted into the
- * body of a markdown file is a different failure with a different remedy (a human reading a
- * diff), and a gate that pretended to catch it would be trusted for something it cannot do.
- *
- * FOUR COPIES, DELIBERATELY. The same gate runs in all four of the organisation's
- * publishable repositories — the website, this one, the registry and the licence. They
- * publish separately and none may import from another, so the shared core below is
- * duplicated verbatim in all four and is meant to diff clean. The plumbing around it is each
- * repository's own, which is the part that legitimately differs.
- *
- * NOT A GITIGNORE RULE, deliberately: an ignore entry would hide a copied store from
- * `git status`, which is the moment it most needs to be visible.
+ * Three path shapes are refused: a `records` path, a JSON file under `paddle/`, and a file named
+ * `log.jsonl`. It matches paths, not contents.
  *
  * Run: node scripts/check-no-records.mjs [--root <dir>]
  */
@@ -40,7 +14,6 @@ import { join, resolve } from 'node:path';
 import { ROOT, fail } from './lib/spec.mjs';
 
 /* ------------------------------------------------------------------- the three rules */
-/* ==== SHARED CORE — byte-identical in all four repositories. Keep it that way. ==== */
 
 const lower = (s) => s.toLowerCase();
 
@@ -48,10 +21,7 @@ const RULES = [
   {
     id: 'records-path',
     hit: (segments) => segments.some((s) => lower(s) === 'records'),
-    why:
-      'a `records` path. The recording store is the private ops area\'s records/ directory ' +
-      'and lives there — nowhere else. The word is reserved in this repository so that a ' +
-      'copy of the store cannot arrive quietly; if this directory is not evidence, rename it.',
+    why: 'a `records` path',
   },
   {
     id: 'paddle-export',
@@ -59,17 +29,12 @@ const RULES = [
       segments.length >= 2 &&
       lower(segments[segments.length - 2]) === 'paddle' &&
       lower(segments[segments.length - 1]).endsWith('.json'),
-    why:
-      'a transaction export under a `paddle/` directory. A rail export carries the buyer ' +
-      'identity, the amount and the tax document references verbatim; it belongs in the ' +
-      'private store and in no repository that is, or becomes, public.',
+    why: 'a JSON file under a `paddle/` directory',
   },
   {
     id: 'recording-log',
     hit: (segments) => lower(segments[segments.length - 1]) === 'log.jsonl',
-    why:
-      'the recording log by name. log.jsonl is the private store\'s append-only case log; a ' +
-      'copy here would publish every case id, transaction id and screening outcome it holds.',
+    why: 'a file named log.jsonl',
   },
 ];
 
@@ -77,9 +42,8 @@ const RULES = [
  * Walks `root` and returns every path a rule matches, plus how many entries were looked at.
  *
  * A matched DIRECTORY is reported once and not descended into: one mistake should produce
- * one line that says what to do, not two hundred that bury it. Symlinks are not followed —
- * `isDirectory()` is false for them, so a link into the store is reported as a file rather
- * than walked, which is the safe way round.
+ * one line, not two hundred. Symlinks are not followed: `isDirectory()` is false for them, so
+ * a link is reported as a file rather than walked.
  */
 function scan(root, skip) {
   const findings = [];
@@ -126,7 +90,7 @@ function missingLandmarks(top, landmarks) {
 /**
  * ANTI-INERTIA. A gate that cannot fail is worse than no gate, so before looking at a single
  * project path this plants the exact thing the gate exists to catch — `records/x.json` — in
- * a throwaway directory, along with a rail export, a recording log, and three near misses
+ * a throwaway directory, along with the two other shapes and three near misses
  * that must NOT match. It asserts the WHOLE result rather than "something was found": a rule
  * that started matching `recordings/` would fail here rather than in someone's pull request.
  *
@@ -170,8 +134,6 @@ function rootArgument(argv, onError) {
   return resolve(argv[i + 1]);
 }
 
-/* ==== END SHARED CORE ==== */
-
 /* --------------------------------------------------------------------- this repository */
 
 const problems = [];
@@ -189,8 +151,7 @@ const { findings, visited, top } = scan(root ?? ROOT, skip);
 
 for (const f of findings) {
   problems.push(
-    `${f.rel} is ${f.why}\n      The store is never in a repository that is or becomes ` +
-      'public; move it to the private ops records area and remove it here.',
+    `${f.rel} is ${f.why}, which this repository does not hold. Remove or rename it.`,
   );
 }
 
@@ -204,4 +165,4 @@ if (!root) {
   }
 }
 
-fail(problems, `no-records clean across ${visited} path(s) — nothing from the private recording store`);
+fail(problems, `no-records clean across ${visited} path(s)`);

@@ -169,27 +169,9 @@ question leaves its number behind as a one-line pointer, so a citation of
    `checkpoint-latest.json` vs `{segment}.json`). Harmless for a static file store, and
    the linter rule is switched off with that reasoning written down in `redocly.yaml`. If
    these ever become real routes, the ambiguity becomes real too.
-6. **Organisation and domain names.** Every name in this repository derives from
-   `spec.config.json` and is subject to final clearance. Changing it is one edit plus a
-   test run; the gates name every file that still disagrees. *(Corrected 2026-09-08 — the
-   organisation and domain names are settled facts and no longer what this question is
-   about: the GitHub organisation `purposesource` exists and `purposesource.org` is
-   registered, and `spec.config.json` carries both. The sentence above stays as written
-   because the mechanism it describes is unchanged and still load-bearing for the two
-   names that ARE open: the steward organisation's legal name, which this repository
-   never prints — `NOTICE` records it as pending rather than substituting it — and the
-   final licence identifier, `licenseTokenId`, whose working form `PurposeSource-1.0`
-   the schema descriptions already mark as provisional (URS §21 OPEN-20). Registered is
-   not the same as resolving: the `$id` and server hosts derived from these names are
-   not served yet, which is a deployment fact and no part of this question.)*
-   *(Corrected 2026-12-10 — the final licence identifier is no longer open: ops decision
-   D100 named it and ops decision D261 bounded its machine-read form, the schema
-   descriptions now carry the decided names rather than marking the string provisional,
-   and the full entry, with the instruments that settled it, is Settled 3 below. The one
-   name this question still holds open is the steward organisation's legal name; the
-   number stays, and the sentences above stay as written, because the mechanism they
-   describe is unchanged and settling the remaining name is still one edit plus a test
-   run.)*
+6. **Organisation and domain names.** *Settled — the full entries are Settled 3 (the licence
+   identifier) and Settled 4 (the names) below.* Every name in this repository still derives
+   from `spec.config.json`, and the gates name every file that disagrees with it.
 7. **npm publication.** The package is marked private. Whether the contract set is also
    published to a package registry (and under what name) is undecided.
 
@@ -242,8 +224,7 @@ is still open.)*
 
 3. **The final licence identifier** — settled 2026-10-01 (ops decision D100), its
    machine-read form bounded 2026-11-28 (ops decision D261); the identifier half of open
-   question 6 above, whose number stays there with a dated note pointing here while the
-   question's other name, the steward organisation's legal name, stays open. The
+   question 6 above, whose number stays there and points here. The
    identifier is `PurposeSource-1.0`, full name Purpose Source License 1.0; the
    `LicenseRef-PurposeSource-1.0` form belongs only to a file's machine-read
    `SPDX-License-Identifier:` line until SPDX lists the licence. The decided identifier
@@ -253,6 +234,11 @@ is still open.)*
    (`purpose-yml.v1` 1.1.2, `registry-v0-record.v1` 1.2.1 — wording-only patches under
    this file's versioning policy §3), and the README's list of things still to decide,
    which stopped naming the licence identifier.
+
+4. **Organisation and domain names** — settled; the other half of open question 6 above. The
+   steward organisation is the Purpose Source Association, Switzerland, as `NOTICE` says. The
+   domain is `purposesource.org` and the GitHub organisation is `purposesource`, as
+   `spec.config.json` carries them.
 
 ### Planned — not built
 

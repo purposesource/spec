@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Gate: the contributor page's contracts say what the design and the operator ruled, beyond what
+ * Gate: the contributor page's contracts say what the design rules, beyond what
  * JSON Schema can say on its own (ops decision D116 and its dated notes of 2026-10-06; design
  * PROFILE-PAGE-2026-10-06).
  *
@@ -91,7 +91,7 @@
  *              between them the vectors give a copy named and one not drawn, the icon off, an answer missing, two owners,
  *              a login that moved, the person's own login, both sections at once, a folded case and a person's
  *              repository, whose owner's id no expected entry ever names.
- *   months     1.6.0 (a certificate's period by its months; the orchestrator's answer of 2026-10-21T20:26Z): on every page
+ *   months     1.6.0 (a certificate's period by its months): on every page
  *              example and preview vector every certificate item carries `months`, as the one builder writes it on every
  *              item, two `YYYY-MM` months with `from` no later than `to` and each in the year `years` names on its side (the
  *              order and the years, which a schema cannot hold); and some vector carries a period that is not one whole
@@ -1134,7 +1134,7 @@ const SHOWS_LOGIN = 'page.repository_shows_login';
 
 /**
  * The gate's own reading of the one builder rule `contributor-page.v1` `repositoriesSection`
- * states and settings check (j) refuses: not the builder, which is C# in the platform.
+ * states and settings check (j) refuses: not the builder.
  */
 function buildRepositories(input) {
   const own = (r) => r.owner.toLowerCase() === input.login.toLowerCase();
@@ -1287,7 +1287,7 @@ function adopterYearsProblems(documents, vectors) {
 const CERTIFICATE_MONTH = /^([0-9]{4})-(?:0[1-9]|1[0-2])$/;
 
 /**
- * 1.6.0 (a certificate's period by its months; the orchestrator's answer of 2026-10-21T20:26Z): on every page document, every
+ * 1.6.0 (a certificate's period by its months): on every page document, every
  * certificate item carries `months`, as the one builder writes it on every item from 1.6.0 (the documents are the builder's):
  * two `YYYY-MM` months, `from` no later than `to`, each in the year `years` names on its side (the order and the years, which a
  * schema cannot hold). And some preview vector carries a period that is not one whole calendar year, so a hash pins the months
@@ -1582,7 +1582,7 @@ function buildCardsProblems(vectors) {
 
 /* ---------------------------------------------------------------------------- cards */
 
-/** D165 item 3's defaults (the orchestrator's): the owner's icon, an own repository by its name, another owner's as owner/name. */
+/** D165 item 3's defaults: the owner's icon, an own repository by its name, another owner's as owner/name. */
 const CARDS_DEFAULTS = { icon: 'owner', ownNames: 'name', otherNames: 'owner/name' };
 
 /**
@@ -2525,7 +2525,7 @@ const PERSON_NODE_ID = /^(?:U_[A-Za-z0-9_-]+|MDQ6VXNlcj[A-Za-z0-9+/=]*)$/;
 const PICTURE_SOURCE = /githubusercontent\.com/i;
 
 /**
- * 1.6.0 (a certificate's period by its months; the orchestrator's answer of 2026-10-21T20:26Z): the one member a page schema
+ * 1.6.0 (a certificate's period by its months): the one member a page schema
  * may name for months, by its place: a certificate item's `months`, that certificate's own validity period as its public record
  * states it, never a month of the monthly credit records (design §8.1). Its own members are still read, and a member named
  * for months anywhere else, in any of the three schemas, is refused as before.
@@ -2817,7 +2817,7 @@ const REFUSALS = [
   ['organisationPage', "an organisation's picture with no h16", (d) => { orgGroup(d).picture = {}; }],
   ['organisationPage', "an organisation's picture naming its owner's node id", (d) => { orgGroup(d).picture.ownerNodeId = 'O_kgDOSMPL0101'; }],
   ['organisationPage', 'organisation-pictures kept current under the GitHub mark', (d) => { d.cards.icon = 'github'; }],
-  // 1.6.0 (a certificate's period by its months; the orchestrator's answer of 2026-10-21T20:26Z).
+  // 1.6.0 (a certificate's period by its months).
   ['page', "a day in a certificate's months", (d) => { certificateOf(d).months = { from: '2026-01-15', to: '2026-12' }; }],
   ['page', 'a thirteenth month', (d) => { certificateOf(d).months = { from: '2026-01', to: '2026-13' }; }],
   ['page', 'a month before 2026', (d) => { certificateOf(d).months = { from: '2025-12', to: '2026-12' }; }],
@@ -2827,7 +2827,7 @@ const REFUSALS = [
   ['page', 'the period as words', (d) => { certificateOf(d).months = 'January–December 2026'; }],
   ['page', "months on a project's row", (d) => { sectionOf(d, 'repositories').groups[0].repos[0].months = { from: '2026-01', to: '2027-12' }; }],
   ['page', 'months in the summary', (d) => { sectionOf(d, 'summary').months = { from: '2026-01', to: '2027-02' }; }],
-  // 1.7.0 (a superseded certificate that names no successor; the orchestrator's decision of 2026-10-27 on the CW-47 B follow-up).
+  // 1.7.0 (a superseded certificate that names no successor).
   ['page', 'successorNamed beside a valid status', (d) => { const c = certificateOf(d); c.status = 'valid'; c.successorNamed = true; }],
   ['page', 'successorNamed beside an expired status', (d) => { const c = certificateOf(d); c.status = 'expired'; c.successorNamed = false; }],
   ['page', 'successorNamed beside a revoked status', (d) => { const c = certificateOf(d); c.status = 'revoked'; c.successorNamed = false; }],

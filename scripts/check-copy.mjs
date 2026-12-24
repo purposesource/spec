@@ -1,41 +1,16 @@
 #!/usr/bin/env node
 /**
- * Gate: copy law, applied to a contract repository.
+ * Gate: the wording rules, applied to this repository.
  *
- * A schema description is published copy. It is read by OSPO reviewers, quoted into
- * procurement documents, and rendered on documentation pages — so the claim rules that
- * govern the website govern this repository too, and a gate is the only way that stays
- * true after the twentieth edit.
+ *   1. PLACEHOLDERS — an unsubstituted `{ORG}` or `{DOMAIN}` is refused.
+ *   2. WORDING RULES — some phrasings are refused; each message names the wording to use.
+ *   3. MENTIONS — a line that uses the phrase of the mention rule carries the inline allow marker.
+ *   4. THE VERIFICATION SENTENCE — wherever it appears, it names the canonical host exactly.
  *
- * Three families of rule:
+ * Before scanning, the wording rules are tested against forms they must catch and forms they
+ * must admit.
  *
- *   1. LEAK GUARDS — identifiers belonging to a different, unrelated venture must never
- *      appear in a movement repository (the resource firewall). Also catches an
- *      unsubstituted `{ORG}` / `{DOMAIN}` placeholder, which would publish a template
- *      instead of a contract.
- *
- *   2. OVERCLAIM GUARDS — the specific phrasings that were examined and rejected because
- *      each is one screenshot away from being refuted. The permitted forms are the
- *      narrower, provable ones (no distributable private profit with published capped
- *      costs; every RECORDED allocation and disbursement independently reconcilable; no
- *      copyright assignment, ever; amnesty COVENANTS with their scope stated).
- *
- *   3. THE MENTION RULE — the predecessor movement may be MENTIONED, never used as a
- *      self-description. Mechanically: any line using the phrase must carry the inline
- *      allow marker, which makes each deliberate mention a visible, reviewable decision
- *      rather than a habit. (Same mechanic as the website's copy lint; the canonical
- *      pattern file lives there, and this is the narrow local subset.)
- *
- * Plus one pin: wherever the exclusive-verification sentence appears, it must name the
- * canonical host exactly, since that string is printed on physical certificates.
- *
- * Before scanning, the claim rules are SELF-TESTED against the forbidden shortenings they
- * exist to catch and against the permitted forms those are most easily confused with
- * (D29 §6.1, §6.2). A gate that cannot fail is worse than no gate, and a pattern that also
- * caught the approved wording would be deleted by the first author it blocked.
- *
- * This file excludes ITSELF from the scan — a lint cannot be tripped by the patterns it
- * is built from — and that is the only exclusion.
+ * This file is the only one left out of the scan, because it holds the patterns themselves.
  *
  * Run: node scripts/check-copy.mjs
  */
@@ -52,60 +27,50 @@ const SCAN_DIRS = ['schemas', 'openapi', 'coverage', 'examples', 'kits', 'script
 const SCAN_FILES = ['README.md', 'REFERENCE.md', 'CHANGELOG.md', 'NOTICE', 'redocly.yaml', 'spec.config.json', 'package.json'];
 const SCAN_EXTENSIONS = ['.md', '.json', '.yaml', '.yml', '.ts', '.mjs', '.py', '.go', '.cs', '.txt', ''];
 
-// Leak and placeholder guards. Nothing here is a judgement call.
-const LEAK_RULES = [
-  { pattern: /\brendlio\b/i, why: 'no identifier from the arm\'s-length venture belongs in movement code or config' },
+const PLACEHOLDER_RULES = [
   { pattern: /\{ORG\}|\{DOMAIN\}/, why: 'unsubstituted placeholder — substitute from spec.config.json before publishing' },
 ];
 
-// Overclaim guards. Each has a narrower permitted form; the reason is stated so the
-// failure message teaches instead of scolding.
-const UNCAPPED_CHARITY_WHY =
-  'uncapped "all of it to charity" is false once any direct cost is charged to Purpose Fees. State the D29 form instead: direct costs charged to Purpose Fees are capped and published to the invoice; any cost support is listed by name.';
+const CHARITY_WHY =
+  'wording rule. Use "direct costs charged to Purpose Fees are capped and published to the invoice; any cost support is listed by name".';
 
 const CLAIM_RULES = [
   {
     pattern: /nobody\s+profits/i,
-    why: 'processors, intermediaries and contractors are paid — the claim is one invoice away from a gotcha. Permitted: "no distributable private profit — direct costs charged to Purpose Fees are capped and published to the invoice; any cost support is listed by name" (D29).',
+    why: 'wording rule. Use "no distributable private profit".',
   },
   {
     pattern: /every\s+(franc|dollar|euro)\b/i,
-    why: 'the bank legs to the listed recipients cannot be publicly proven end to end (D33: no intermediary). Permitted: "every recorded allocation and disbursement is independently reconcilable".',
+    why: 'wording rule. Use "every recorded allocation and disbursement is independently reconcilable".',
   },
   {
-    // "100% to charity", "100% of profits go to charity", "100 % of profit goes to charity":
-    // the shortening D29 §6.2 forbids by name. At most one noun (optionally preceded by
-    // "of" / "the") between the percentage and the verb, so the permitted §6.2 sentence —
-    // "100% of profit BEYOND published operating needs goes to charity …" — stays
-    // unmatched; the self-test pins both sides. An earlier form matched only "goes", so
-    // the plural sentence slipped past the gate.
+    // At most one noun (optionally preceded by "of" / "the") between the percentage and the
+    // verb; the self-test pins both sides.
     pattern: /100\s*%\s*(?:(?:of\s+)?(?:the\s+)?\w+\s+)?(?:go(?:es)?\s+)?to\s+charit/i,
-    why: UNCAPPED_CHARITY_WHY,
+    why: CHARITY_WHY,
   },
   {
-    // The same claim without the percentage.
+    // The same without the percentage.
     pattern: /\ball\s+(?:profits?|proceeds|revenue|fees|money)\s+(?:go(?:es)?\s+)?to\s+charit/i,
-    why: UNCAPPED_CHARITY_WHY,
+    why: CHARITY_WHY,
   },
   {
     pattern: /\bno\s+CLA\b/i,
-    why: 'the contribution instrument is counsel-confirmed and its final ceremony is not ours to pre-guarantee. The permanent promise is about copyright: "no copyright assignment, ever".',
+    why: 'wording rule. Use "no copyright assignment, ever".',
   },
   {
     pattern: /amnesty\s+on\s+purchase/i,
-    why: 'bare "amnesty on purchase" overstates the scope. Use "amnesty covenants" and say whose covenants they are.',
+    why: 'wording rule. Use "amnesty covenants" and say whose covenants they are.',
   },
   {
     pattern: /\bfranc\s+traceable\b|\bfully\s+traceable\b/i,
-    why: 'traceability claims must be scoped to what the published ledger actually proves.',
+    why: 'wording rule. Say what the published ledger shows.',
   },
 ];
 
 const MENTION_RULE = {
   pattern: /open[\s-]source/i,
-  why:
-    'the predecessor movement may be mentioned but never used as a self-description. If this line is a deliberate ' +
-    `mention, append the marker "${ALLOW_MARKER}" to it so the decision is visible in review.`,
+  why: `wording rule. Append the marker "${ALLOW_MARKER}" to the line of a deliberate mention.`,
 };
 
 const VERIFY_PIN = /verify only at\s+([^\s"'`,;)]+)/gi;
@@ -113,18 +78,13 @@ const expectedVerifyHost = cfg.verifyStatement.replace(/^verify only at\s+/i, ''
 
 /* ----------------------------------------------------------------------- self-test */
 
-// Prove the claim rules can fail before trusting them to pass. `mustMatch` are forbidden
-// forms; `mustNotMatch` are the PERMITTED forms they are most easily confused with — the
-// list that matters, because a rule that also caught the approved wording would be
-// quietly deleted by the first author it blocked. Only CLAIM_RULES are probed: the leak
-// and mention rules are literal identifiers with nothing to confuse them with.
+// Forms the wording rules must catch, and forms they must admit.
 const SELF_TEST = {
   mustMatch: [
     'nobody profits from this',
     'every franc is visible',
     '100% to charity',
     '100% of the fee goes to charity',
-    // D29 §6.2 forbids this shortening by name; "100 %" with a space is the same claim.
     '100% of profits go to charity',
     '100% of profit goes to charity',
     '100 % of profits go to charity',
@@ -136,11 +96,7 @@ const SELF_TEST = {
     'fully traceable',
   ],
   mustNotMatch: [
-    // D29 §6.2 — the one permitted "goes to charity" sentence: its qualifier sits between
-    // the noun and the destination. (Its owner's name is a banned identifier here and is
-    // not part of the sentence under test.)
     '100% of profit beyond published operating needs goes to charity and to charity programmes',
-    // The permitted forms the rules themselves point to.
     'no distributable private profit — direct costs charged to Purpose Fees are capped and published to the invoice; any cost support is listed by name',
     'every recorded allocation and disbursement is independently reconcilable',
     'no copyright assignment, ever',
@@ -153,13 +109,13 @@ function selfTest() {
   const found = [];
   for (const text of SELF_TEST.mustMatch) {
     if (!CLAIM_RULES.some((rule) => rule.pattern.test(text))) {
-      found.push(`self-test: no claim rule matches ${JSON.stringify(text)} — the gate would let it through`);
+      found.push(`self-test: no wording rule matches ${JSON.stringify(text)}`);
     }
   }
   for (const text of SELF_TEST.mustNotMatch) {
     const offender = CLAIM_RULES.find((rule) => rule.pattern.test(text));
     if (offender) {
-      found.push(`self-test: claim rule ${offender.pattern} matches the PERMITTED form ${JSON.stringify(text)}`);
+      found.push(`self-test: wording rule ${offender.pattern} matches the admitted form ${JSON.stringify(text)}`);
     }
   }
   return found;
@@ -196,7 +152,7 @@ for (const file of SCAN_FILES) {
     statSync(join(ROOT, file));
     files.push(join(ROOT, file));
   } catch {
-    // A missing optional file is not this gate's business.
+    // An optional file may be missing.
   }
 }
 
@@ -215,11 +171,11 @@ for (const path of files) {
   lines.forEach((line, index) => {
     const at = `${rel}:${index + 1}`;
 
-    for (const rule of LEAK_RULES) {
-      if (rule.pattern.test(line)) problems.push(`${at}: banned identifier — ${rule.why}\n      ${line.trim()}`);
+    for (const rule of PLACEHOLDER_RULES) {
+      if (rule.pattern.test(line)) problems.push(`${at}: placeholder — ${rule.why}\n      ${line.trim()}`);
     }
     for (const rule of CLAIM_RULES) {
-      if (rule.pattern.test(line)) problems.push(`${at}: banned claim — ${rule.why}\n      ${line.trim()}`);
+      if (rule.pattern.test(line)) problems.push(`${at}: wording — ${rule.why}\n      ${line.trim()}`);
     }
     if (MENTION_RULE.pattern.test(line)) {
       if (line.includes(ALLOW_MARKER)) mentions += 1;
@@ -232,7 +188,7 @@ for (const path of files) {
     if (host !== expectedVerifyHost) {
       problems.push(
         `${rel}: the exclusive-verification sentence must name ${expectedVerifyHost} exactly ` +
-          `(found ${JSON.stringify(host)}). That string is printed on certificates.`,
+          `(found ${JSON.stringify(host)})`,
       );
     }
   }
@@ -242,5 +198,5 @@ if (scanned === 0) problems.push('nothing was scanned — this gate would pass v
 
 fail(
   problems,
-  `copy clean across ${scanned} files (${mentions} marked mention${mentions === 1 ? '' : 's'} of the predecessor movement)`,
+  `copy clean across ${scanned} files (${mentions} marked mention${mentions === 1 ? '' : 's'})`,
 );

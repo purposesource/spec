@@ -103,8 +103,8 @@ npm run check:ct-proof          # the log's Merkle tree: RFC 6962's reference ve
                                 #   leaf rule over the segment example, the proof examples verify, and refusals;
                                 #   the month files replayed over a modelled log, and the reader's walk
 npm run check:module            # coverage module: no imports, no clock, no I/O; prints its digest
-npm run check:copy              # claim rules and leak guards over published copy
-npm run check:no-records        # the private recording store never appears in this repository
+npm run check:copy              # wording rules over published copy
+npm run check:no-records        # no records in this repository
 npm run check:no-successor      # no new later version of anything public before the launch (D136):
                                 #   no /vN address, {name}.vN contract, kit-N, att-N, cov-vN; allowlist
                                 #   and switch in scripts/no-successor-allowlist.json
@@ -344,7 +344,7 @@ PURPOSE.yml (optional) ───────┤
 curated registry record  ─────┼──────► purpose-yml.v1              registry's pull requests
                               │
                               ├──────► repo-record.v1        ─┐
-operator signing script  ─────┼──────► certificate.v1         │
+signing script           ─────┼──────► certificate.v1         │
                               ├──────► certificate-record.v1  ├──►  artifacts published as
 the certificate policy   ─────┼──────► certificate-policy.v1  │     files, served by the
                               ├──────► ct-segment.v1          │     public read API
@@ -381,43 +381,6 @@ a breaking change is a **new file** beside the old one (`{name}.v{n+1}.json` bes
 `{name}.v{n}.json`), which keeps being served unchanged for as long as anything published under
 it exists; a change in the coverage function's behaviour is the next version alongside
 `cov-v1.ts`. Full policy and per-schema history in [`CHANGELOG.md`](CHANGELOG.md).
-
-The scripts check that a schema compiles, that every example validates and that the coverage
-vectors still hold; whether a change is additive in *meaning* is a human's read. Since
-2026-09-11 [`.github/CODEOWNERS`](.github/CODEOWNERS) names the organisation team
-`@purposesource/stewards` on `schemas/`, `openapi/`, `coverage/` and `CHANGELOG.md`, so a
-pull request touching a contract asks a steward for that read. That file records its own
-limits, measured the same day: the team holds no repository access yet and `main` carries no
-required-review rule, so the review is requested and not yet required — two operator acts,
-in that order.
-
-## Things a human still has to decide
-
-The changelog's "Open questions" section is the live list, and its "Settled" section keeps
-what has been answered. The load-bearing open ones:
-
-1. **Counter zero-state** — an illustrative artifact shows `0` where the build sheet says
-   `null`. The schema enforces `null`, on the honesty rule. Confirm or overturn.
-2. **The manifest's `display` section** — published here as explicitly cosmetic, but the
-   registry chapter's permitted-key list does not yet include it.
-3. **Organisation and domain names** — everything derives from `spec.config.json` and is
-   subject to final clearance. *(Corrected 2026-09-08 and 2026-12-09: the names themselves
-   are no longer pending — the GitHub organisation `purposesource` exists and
-   `purposesource.org` is registered, and `spec.config.json` already carries both — and
-   neither is the licence identifier: it is `PurposeSource-1.0`, full name Purpose Source
-   License 1.0 (ops decision D100), and the `LicenseRef-PurposeSource-1.0` form belongs
-   only to a file's machine-read `SPDX-License-Identifier:` line until SPDX lists the
-   licence (ops decision D261); `licenseTokenId` here carries the decided identifier.
-   What is still undecided is the steward organisation's legal name, which this
-   repository never prints — see [`NOTICE`](NOTICE). The single substitution point is
-   unchanged, and so is the property that makes it worth having: settling the remaining
-   name is one edit plus a test run.)*
-4. **Package publication** — the npm package is marked private; whether the contract set
-   is also published to a registry is undecided.
-
-Settled since: the **entitlement-record shape**. The payload is ratified as the company
-wrapper carrying the frozen entitlement object (FS-00 §6.2 amendment note of 2026-09-07) —
-which is what `entitlement-record.v1.json` has published all along, so nothing here changed.
 
 ## Licence
 
