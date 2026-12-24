@@ -5557,6 +5557,15 @@ gate are unchanged. The API description's copy of the example moved with it (`ed
   example as it stands, are admitted. Authority: the orchestrator's word of 2026-11-25T13:56Z on
   this case, FS08-061, and ops decision D82's dated note of 2026-10-13.
 
+### 1.4.0 — pre-release (2026-12-24)
+
+- **A project's two cards are in neither member.** `/cards/repo/{node_id}.png` and `/cards/repo/{node_id}-github.png` are
+  purged with the run that writes them, and are neither named in `paths` nor counted in `unlistedPaths`. Each is a drawing
+  of what the repository's record already says, and that record is named. A run that wrote nothing else appends no batch.
+- Why: readers add `unlistedPaths` up as certificates of people. Two cards of a project counted there would have made the
+  website say that a certificate had been issued. No document already published changes its meaning: none names or counts a
+  project's card.
+
 ## contributor-page-settings.v1.json
 
 ### 1.0.0 — unreleased (2026-10-06; ops decision D116 and its dated notes of ~09:40Z and ~11:50Z)
