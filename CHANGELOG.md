@@ -4117,6 +4117,14 @@ reasoning: no month export has ever been published with a row in it.
   documents are refused, and 14 more are admitted. No example file shows such a month yet: the list of classes has none for a
   mandatory payment.
 
+### 1.11.1 — pre-release (2026-12-24)
+
+- **`heldMinor` of a `released-hold` entry may be above 0 or 0.** The formula stays, −(`assignedMinor` + the sum of `setOffs`); the
+  words beside it said that it is always negative. It is negative where a sale is released, above 0 where only a chargeback
+  warning is, and 0 where the two cancel out.
+- Why: whoever adds up the published months would have taken a correct entry for a fault. Words only: no rule of the schema
+  changes, and every document that was valid stays valid.
+
 ## transfers.v1.json
 
 ### 1.0.0 — unreleased (2026-10-29; ops decision D64 item 1, the checked register's row 24; FS-07's dated note of 2026-10-29) — pre-release
