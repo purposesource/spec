@@ -1,4 +1,4 @@
-# Changes to the contracts are reviewed by the stewards.
+# The stewards look after these paths; GitHub asks them to look at a change.
 /schemas/               @purposesource/stewards
 /openapi/               @purposesource/stewards
 /coverage/              @purposesource/stewards
