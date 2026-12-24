@@ -1932,7 +1932,7 @@ function buildCausesProblems(vectors) {
   const found = [];
   if (vectors.length === 0) found.push('no causes vector — the causes rule would pass vacuously');
   const settingsSchema = schemaJson(SETTINGS);
-  const exercised = { sixAsDraft: false, sixAsVersion: false, sixInAnotherOrder: false, everyDefault: false, defaultsStated: false, sectionOff: false, sectionMoved: false, oneCause: false };
+  const exercised = { sixAsDraft: false, sixAsVersion: false, sixInAnotherOrder: false, sixWithChoices: false, everyDefault: false, defaultsStated: false, sectionOff: false, sectionMoved: false, oneCause: false };
   for (const look of CAUSES_LOOKS) exercised[`look ${look}`] = false;
   for (const heading of CAUSES_HEADINGS) exercised[`heading ${heading}`] = false;
   for (const sentence of [true, false]) exercised[`sentence ${sentence}`] = false;
@@ -1954,6 +1954,7 @@ function buildCausesProblems(vectors) {
     if (sections.length === 6) {
       exercised[stored === 'draft' ? 'sixAsDraft' : 'sixAsVersion'] = true;
       if (sections[0].id !== 'summary') exercised.sixInAnotherOrder = true;
+      if (causes !== null) exercised.sixWithChoices = true;
     } else if (v.expect.causes === null) exercised.sectionOff = true;
     if (sections.length === 7 && sections[0].id !== 'causes') exercised.sectionMoved = true;
     if (v.expect.causes !== null) {
@@ -3526,6 +3527,8 @@ const SELF_TEST = [
   ['build', (s) => { s.build.causes.find((v) => v.id === 'CS-4').input.stored = 'published'; }],
   ['build', (s) => { s.build.causes = s.build.causes.filter((v) => v.id !== 'CS-2'); }],
   ['build', (s) => { s.build.causes = s.build.causes.filter((v) => v.id !== 'CS-8'); }],
+  ['build', (s) => { s.build.causes = s.build.causes.filter((v) => v.id !== 'CS-10'); }],
+  ['build', (s) => { s.build.causes.find((v) => v.id === 'CS-10').expect.causes.look = 'pictures'; }],
   ['build', (s) => { s.build.causes = []; }],
   ['agree', (s) => { s.schemas.page.$defs.cause.enum.reverse(); }],
   ['agree', (s) => { s.schemas.page.$defs.causesSection.properties.look.enum.push('cards'); }],

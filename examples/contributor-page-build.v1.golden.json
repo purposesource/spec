@@ -4097,6 +4097,89 @@
           ]
         }
       }
+    },
+    {
+      "id": "CS-10",
+      "note": "Six sections that carry choices (no stored document does; a save from an editor opened before 1.8.0 might): read as a draft, first and on, and the choices count as in any document.",
+      "input": {
+        "stored": "draft",
+        "sections": [
+          {
+            "id": "summary",
+            "on": true
+          },
+          {
+            "id": "certificates",
+            "on": true
+          },
+          {
+            "id": "repositories",
+            "on": false
+          },
+          {
+            "id": "adopter",
+            "on": false
+          },
+          {
+            "id": "links",
+            "on": true
+          },
+          {
+            "id": "sponsors",
+            "on": false
+          }
+        ],
+        "causes": {
+          "look": "names"
+        }
+      },
+      "expect": {
+        "sections": [
+          {
+            "id": "causes",
+            "on": true
+          },
+          {
+            "id": "summary",
+            "on": true
+          },
+          {
+            "id": "certificates",
+            "on": true
+          },
+          {
+            "id": "repositories",
+            "on": false
+          },
+          {
+            "id": "adopter",
+            "on": false
+          },
+          {
+            "id": "links",
+            "on": true
+          },
+          {
+            "id": "sponsors",
+            "on": false
+          }
+        ],
+        "causes": {
+          "id": "causes",
+          "look": "names",
+          "heading": "help",
+          "sentence": true,
+          "show": [
+            "health",
+            "education",
+            "poverty",
+            "humanitarian",
+            "environment",
+            "animals",
+            "research"
+          ]
+        }
+      }
     }
   ]
 }

@@ -5892,7 +5892,9 @@ gate are unchanged. The API description's copy of the example moved with it (`ed
   valid. Read as a draft, the causes section is put first and on, so a person sees it the next time they look; read as a
   published version, first and off, so a page already public stays exactly as it was published until its owner publishes
   again. Reading stores and publishes nothing. This is the one exception to "a missing section id is added as off". A page
-  published before 1.8.0 so has one change waiting: that is meant, unlike 1.1.0 to 1.7.0, whose members never made one.
+  published before 1.8.0 so has one change waiting: that is meant, unlike 1.1.0 to 1.7.0, whose members never made one. So
+  whether a page has changes is asked of the draft and the version as read, never of their stored bytes or their
+  `settings_sha256`. A save of six sections that carries `causes` keeps its choices (the build golden's CS-10).
 - `causes`: `look` (`pictures`, `together`, `names`), `heading` (`help`, `heart`, `good`), `sentence` and `show`, a selection
   of the seven causes (the new `$defs.cause`), at least one, in their fixed order. LEFT OUT AT ITS DEFAULT, MEMBER BY MEMBER,
   as `listings` is, right after it; the defaults are the pictures, "Causes this work can help", the sentence and all seven.
