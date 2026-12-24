@@ -400,6 +400,13 @@ The entry as first recorded, kept as history:
 - Only aliases can reach the new limit: a file of 64 KiB holds at most 65536 characters. No member, type, pattern or rule of
   the schema moves, and every example keeps its bytes.
 
+### 1.3.0 — unreleased (2026-12-24; PS-5141) — pre-release
+
+- **Pre-release (versioning rule 5), and it only widens.** `$defs.githubNodeId` admits the legacy base64 form of a
+  GitHub account (`04:User` and its number, for example `MDQ6VXNlcjE=`), as `certificate.v1` does. Until now only the
+  legacy form of a repository was admitted, so naming a person with an old account in `attribution.manual_splits` failed
+  the whole attribution section whenever the id ended in `=`.
+
 ## registry-v0-record.v1.json
 
 ### 1.0.0 — unreleased
@@ -4779,6 +4786,12 @@ gate are unchanged. The API description's copy of the example moved with it (`ed
   Versions of the List are public, and the index lists them. No member, value or constraint moves.
 
 ## allocation-key.v1.json
+
+### 1.4.2 — unreleased (2026-12-24; PS-5141) — wording only
+
+- Wording only, a patch under policy 3: `approvedBody` says of the reserve target that it is an integer of minor units,
+  0 or more, or `null`. It said "positive". A year whose previous financial year had no direct costs has the target 0
+  (statutes Art. 6g(1)), and `cost-support.v1` and `ledger-export.v1` admit it already. No member, value or constraint moves.
 
 ### 1.4.1 — unreleased (2026-12-23; PS-5030) — wording only
 
