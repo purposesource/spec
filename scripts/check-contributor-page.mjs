@@ -2371,6 +2371,11 @@ const ABOUT_FROZEN = {
   // 2026-12-04 (PS-3541, ops decision D257): version 2's words, but Long's sentence that names the seven areas of care ends
   // "animal welfare and charitable research.", the menu's name for the category.
   3: '5e856375b386501604a02d62b20b6ab658fb9592738ac2b1aaa562f20d02b510',
+  // 2026-12-22 (PS-4841, ops decision D294): version 3's words, but Medium and Long say who uses the work for free in the words
+  // of the licence's summary, "public schools and universities, and public bodies", Long's second paragraph opens
+  // "Anyone may use, modify and share it for free.", and its third gives each part of the code its own four years to
+  // Apache-2.0, as licence section 7 does.
+  4: '5c5ff951b040b54e7259be5979bcd542d21300630b94cada9f6be8db3a81e43f',
 };
 const OUR_VARIANTS = ['short', 'medium', 'long'];
 /** Each text's reach in code points, heading and paragraphs together: Short a few sentences, Medium a paragraph, Long a short read. */
@@ -3306,6 +3311,8 @@ const SELF_TEST = [
   ['about', (s) => { s.aboutTexts.versions.pop(); s.aboutTexts.current -= 1; }],
   ['about', (s) => { s.aboutTexts.versions[1].own.heading = s.aboutTexts.versions[0].own.heading; }],
   ['about', (s) => { s.aboutTexts.versions[2].long.paragraphs[1] = s.aboutTexts.versions[1].long.paragraphs[1]; }],
+  ['about', (s) => { s.aboutTexts.versions[3].medium.paragraphs[0] = s.aboutTexts.versions[2].medium.paragraphs[0]; }],
+  ['about', (s) => { s.aboutTexts.versions[3].long.paragraphs[1] = s.aboutTexts.versions[2].long.paragraphs[1]; }],
   ['about', (s) => { const v = s.aboutTexts.versions[0]; v.invite.withCertificates = v.invite.withoutCertificates; }],
   ['about', (s) => { delete s.aboutTexts.versions[0].medium.lint; }],
   ['about', (s) => { s.aboutGolden.textsSha256 = '0'.repeat(64); }],
@@ -3316,6 +3323,8 @@ const SELF_TEST = [
   ['about', (s) => { delete s.aboutGolden.blocks.find((v) => v.input.version === 2).input.version; }],
   ['about', (s) => { s.aboutGolden.blocks.find((v) => v.input.version === 2).input.version = s.aboutTexts.versions.length + 1; }],
   ['about', (s) => { s.aboutGolden.blocks.find((v) => v.input.version === 3).expect.paragraphs[1] = s.aboutTexts.versions[1].long.paragraphs[1]; }],
+  ['about', (s) => { const [, , three, four] = s.aboutTexts.versions; const { expect } = s.aboutGolden.blocks.find((v) => v.input.version === 4 && v.input.variant === 'medium'); expect.paragraphs[0] = expect.paragraphs[0].replace(four.medium.paragraphs[0], three.medium.paragraphs[0]); }],
+  ['about', (s) => { s.aboutGolden.blocks.find((v) => v.input.version === 4 && v.input.variant === 'long').expect.paragraphs[1] = s.aboutTexts.versions[2].long.paragraphs[1]; }],
   ['about', (s) => { s.aboutGolden.blocks = s.aboutGolden.blocks.filter((v) => v.input.version === undefined); }],
   ['about', (s) => { delete s.aboutGolden.certificatesIssued.sample; }],
   ['about', (s) => { s.aboutGolden.certificatesIssued.sample = true; }],
