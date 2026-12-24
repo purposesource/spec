@@ -100,7 +100,7 @@ if (!operation) problems.push(`edge-public.v1 describes no POST ${ROUTE}`);
 const documentedStatuses = new Set(Object.keys(operation?.responses ?? {}));
 const errorCodes = new Set(doc?.components?.schemas?.ErrorEnvelope?.properties?.error?.properties?.code?.enum ?? []);
 
-/** The status each refusal answers with: the edge's own table (workers/edge/src/lib/http.ts). */
+/** The status each refusal answers with. */
 const STATUS_FOR = {
   malformed_certificate: 400,
   payload_too_large: 413,

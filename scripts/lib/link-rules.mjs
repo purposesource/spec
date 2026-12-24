@@ -1,8 +1,7 @@
 // The gate's own reading of the published link table (`examples/link-platforms.v1.example.json`).
 //
-// This is NOT the link pipeline the platform runs. The api and index-build run it in C#, the edge
-// runs it again in JavaScript at render, and both are built in their own repositories against the
-// table and the shared golden file (`examples/link-rules.v1.golden.json`). This module exists so
+// This is NOT the link pipeline the platform runs: that is built against the table and the
+// shared golden file (`examples/link-rules.v1.golden.json`). This module exists so
 // that THIS repository can prove, on every run, that the golden file and the table agree: each
 // golden case is run through the steps the table's schema describes, using nothing but the table,
 // and the answer must be the one the golden file records. A table edit that changes an answer

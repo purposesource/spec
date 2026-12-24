@@ -13,7 +13,7 @@
  *     ids        platform ids unique, form ids unique within a platform;
  *     kinds      exactly one `verified` platform, GitHub, never typed; eight `sponsorship` platforms
  *                (the D116 dated note of ~09:40Z); Discord, Matrix, Twitch, Reddit and Telegram are
- *                among the social ones (the operator's addition, the same note);
+ *                among the social ones (the same note);
  *     regex      every pattern compiles as ECMAScript with the `u` flag; a grammar captures nothing;
  *                each match rule has exactly one source for its candidate (a `hostPattern` or `path`
  *                capturing `h`, a `query`, or a `fragment` capturing `h`);
@@ -58,7 +58,7 @@ const cfg = config();
 const TABLE_FILE = 'link-platforms.v1.example.json';
 const GOLDEN_FILE = 'link-rules.v1.golden.json';
 const REQUIRED_TAGS = ['idn', 'javascript', 'data', 'userinfo', 'port', 'path-traversal'];
-const OPERATOR_ADDED = ['discord', 'matrix', 'twitch', 'reddit', 'telegram'];
+const FURTHER_SOCIAL = ['discord', 'matrix', 'twitch', 'reddit', 'telegram'];
 const SPONSORSHIP_PLATFORMS = 8;
 
 const { ajv, schemas } = createValidatorWithAllSchemas();
@@ -109,8 +109,8 @@ function tableProblems(table) {
     add('kinds', `${sponsorship.length} sponsorship platforms; the D116 dated note of ~09:40Z rules our own buttons for eight`);
   }
   const social = platforms.filter((p) => p.kind === 'social').map((p) => p.id);
-  for (const id of OPERATOR_ADDED.filter((id) => !social.includes(id))) {
-    add('kinds', `the social platform ${id} is missing; the operator added Discord, Matrix, Twitch, Reddit and Telegram (D116 dated note of ~09:40Z)`);
+  for (const id of FURTHER_SOCIAL.filter((id) => !social.includes(id))) {
+    add('kinds', `the social platform ${id} is missing; the table holds Discord, Matrix, Twitch, Reddit and Telegram (D116 dated note of ~09:40Z)`);
   }
 
   const patterns = [['pipeline.urlCharacters', table.pipeline.urlCharacters], ['pipeline.outputPattern', table.pipeline.outputPattern]];

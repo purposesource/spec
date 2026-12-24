@@ -2,8 +2,8 @@
 /**
  * Gate: no new successor version of anything public, until the launch (ops decision D136).
  *
- * THE RULE IS D136 ITEM 1 (2026-10-12): until the operator says the network is public, nothing
- * public gets a second version. A change to a contract, a document, a kit, the coverage function
+ * THE RULE IS D136 ITEM 1 (2026-10-12): until the public launch, nothing public
+ * gets a second version. A change to a contract, a document, a kit, the coverage function
  * or an address lands in place inside its v1, with a pre-release minor and a dated note
  * (versioning policy rule 5 in CHANGELOG.md), and a second version made earlier folds back into
  * its v1. The fold of 2026-10-12 did that for the claim kit, its schema, the coverage function,
@@ -38,8 +38,8 @@
  * An entry without `text` covers a whole file, name included, and needs the stronger reason. An
  * entry that covers nothing fails the gate and names itself: the list shrinks with the content.
  *
- * THE SWITCH is `public` in the same file. It stays false until the operator says the network is
- * public; then it becomes true, and this gate passes without reading anything. One place in each
+ * THE SWITCH is `public` in the same file. It stays false until the public launch;
+ * then it becomes true, and this gate passes without reading anything. One place in each
  * repository: the website carries the same gate, with the same core and its own allowlist.
  *
  * Two files are not scanned: this one and the allowlist, which necessarily contain the shapes
