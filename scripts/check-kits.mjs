@@ -20,7 +20,8 @@
  *      permalink token. Both halves are derived from spec.config.json here, so a domain or org
  *      rename is one edit and a test run rather than a hunt.
  *   4. EVERY CLAIM ENDS WITH THE EXCLUSIVE-VERIFICATION SENTENCE, spelled from spec.config.json
- *      (CERT-027): every line whose `use` is not `clause` (a clause is words added inside a line)
+ *      (CERT-027): every line whose `use` is not `clause` (a clause is words added inside a line), but for
+ *      an organisation's `free` line (an opinion, which claims nothing; 1.5.0, rule 10),
  *      and every contributor template, a contributor variant's volunteer word set included (1.3.0), and the
  *      document's own `verify` member is that sentence. An organisation's ready text may end as it likes
  *      (1.4.0, ops decision D331): it is written to be changed. The schemas pin the sentence too; this asserts it against
@@ -55,10 +56,24 @@
  *      variant, and `{login}` or `{projects}` in another variant's lines or templates. Since 1.4.0 the
  *      supporter variant may name `{project}`, end a ready text as it likes, and leave out its `binding`
  *      and the two rules on words about money; `{project}` anywhere else, a contributor variant without
- *      its `binding` and a contributor template without the verification sentence are refused. Each refusal
+ *      its `binding` and a contributor template without the verification sentence are refused. Since 1.5.0
+ *      the gate of a line that states a figure takes a second name, the supporter variant a `free` line,
+ *      and a ready text a `title` and a `language`. A `free` line anywhere else, one with a placeholder, a
+ *      digit or a gate, the gate's second name where no line may name `{figure}`, and a title or a language
+ *      out of its form are refused, and so is any other line without the verification sentence. Each refusal
  *      must come from the member it is about: a document refused for some other reason proves nothing.
+ *   9. ONLY KIT-1 OPENS A LINE ON A `disburse` ROW. That row of the ledger is a recipient's share as
+ *      the month's close allocated it, written before any money leaves, so a line that says "was
+ *      transferred" would open too early. A kit after kit-1 names the gate
+ *      `figure-issued-after-transferred-row` (claim-kit.v1 1.5.0). The schema still takes both names,
+ *      because kit-1 is published and stays as it is.
+ *  10. AN OPINION NAMES NO CERTIFICATE, NO LICENCE YEAR AND NO FIGURE (claim-kit.v1 1.5.0, ops order
+ *      D-582). A `free` line is the one line that sends nobody to the verification address, so it may
+ *      hold nothing that is checked there. The schema refuses it a placeholder and a digit; this rule
+ *      refuses the words for a certificate, a licence, an Entitlement, a Pass, a year, a verification
+ *      and a currency. A number written out as a word is left to whoever reads the kit.
  *
- * The document rules (2 to 6) are proved able to fail: the self-test at the end runs each of them
+ * The document rules (2 to 6, 9 and 10) are proved able to fail: the self-test at the end runs each of them
  * against a document that breaks it, so a rule that stopped matching cannot sit here looking green.
  *
  * Run: node scripts/check-kits.mjs
@@ -69,6 +84,13 @@ import { join } from 'node:path';
 import { ROOT, EXAMPLE_DIR, config, createValidatorWithAllSchemas, fail } from './lib/spec.mjs';
 
 const KIT_DIR = join(ROOT, 'kits');
+
+/** Rule 9: the gate's first name, which kit-1 alone may carry, and the name every later kit gives it. */
+const FIRST_GATE = 'figure-issued-after-disbursed-row';
+const TRANSFER_GATE = 'figure-issued-after-transferred-row';
+
+/** Rule 10: what a `free` line may not name, in any form of the word. */
+const NOT_AN_OPINION = /(?:certif|licen[cs]|entitlement|year|verif)\p{L}*|\bpass(?:es)?\b|\p{Sc}|\b(?:CHF|EUR|USD|GBP|francs?|euros?|dollars?|pounds?)\b/iu;
 
 /** Each example, and the published kit it must equal byte for byte. */
 const EXAMPLE_PAIRS = [['claim-kit.v1.example.json', 'kit-1.json']];
@@ -102,8 +124,8 @@ for (const [version, id] of KIT_SCHEMA_IDS) {
 
 /**
  * Every claim a kit publishes that must end with the verification sentence, as [where, text]:
- * each line whose `use` is not `clause`, of every variant, and each template of a contributor variant
- * (an organisation's ready text may end as it likes, 1.4.0), those of a contributor
+ * each line whose `use` is not `clause`, of every variant, but for an organisation's `free` line (an opinion,
+ * 1.5.0), and each template of a contributor variant (an organisation's ready text may end as it likes, 1.4.0), those of a contributor
  * variant's volunteer word set among them (1.3.0, ops decision D181), which publishes lines and templates of its
  * own. A member that is not a string is the schema's to report, not this rule's.
  */
@@ -112,7 +134,8 @@ function claimsOf(kit) {
   for (const [name, variant] of Object.entries(kit?.variants ?? {})) {
     for (const [at, set] of [[`variants.${name}`, variant], [`variants.${name}.volunteer`, variant?.volunteer]]) {
       (Array.isArray(set?.lines) ? set.lines : []).forEach((line, index) => {
-        if (line?.use !== 'clause' && typeof line?.text === 'string') {
+        const opinion = name === 'supporter' && line?.use === 'free';
+        if (line?.use !== 'clause' && !opinion && typeof line?.text === 'string') {
           claims.push([`${at}.lines[${index}] (${line.id})`, line.text]);
         }
       });
@@ -195,6 +218,29 @@ function kitProblems(file, text, kit, where = `kits/${file}`) {
       });
     }
   }
+
+  for (const [name, variant] of Object.entries(kit?.variants ?? {})) {
+    for (const [at, set] of [[`variants.${name}`, variant], [`variants.${name}.volunteer`, variant?.volunteer]]) {
+      (Array.isArray(set?.lines) ? set.lines : []).forEach((line, index) => {
+        if (n !== '1' && line?.gate?.kind === FIRST_GATE) {
+          found.push(
+            `${where}: ${at}.lines[${index}] (${line.id}) opens on ${FIRST_GATE}, kit-1's name for the gate. ` +
+              'A `disburse` row is a share as the close allocated it, before any money leaves: name ' +
+              `${TRANSFER_GATE} (claim-kit.v1 1.5.0).`,
+          );
+        }
+        const named = line?.use === 'free' && typeof line.text === 'string' ? NOT_AN_OPINION.exec(line.text) : null;
+        if (named) {
+          found.push(
+            `${where}: ${at}.lines[${index}] (${line.id}) is an opinion and names ${JSON.stringify(named[0])}. A \`free\` line ` +
+              'ends without the verification sentence, so it names no certificate, no licence year and no figure ' +
+              '(claim-kit.v1 1.5.0): what it says there belongs in a line that ends with it.',
+          );
+        }
+      });
+    }
+  }
+
   const pledge = kit?.pledge?.text;
   if (typeof pledge === 'string' && pledge.length > 0) {
     const spelled = JSON.stringify(pledge).slice(1, -1);
@@ -313,6 +359,9 @@ function contributorShapeProblems(kit, validate, where) {
     prohibited: ['we support charity'],
     binding: kit.variants.supporter.binding,
   };
+  /** An organisation's opinion, and a line that states a figure behind `kind` (1.5.0), each to stand first among a variant's lines. */
+  const opinion = (text = 'We like the idea behind it.') => ({ id: 'opinion', use: 'free', text });
+  const figure = (kind = TRANSFER_GATE, text = `The figure was transferred. ${verify}`) => ({ id: 'figure', use: 'gated', text, gate: { kind, state: 'closed' } });
   /** The kit with one thing changed: `change(variants, contributor)`. */
   const changed = (change) => {
     const doc = structuredClone(kit);
@@ -336,6 +385,19 @@ function contributorShapeProblems(kit, validate, where) {
       v.supporter.rules = v.supporter.rules.filter((rule) => !['pledge-words-only', 'give-back-with-money-line'].includes(rule.id));
     })],
     ['another binding sentence on the contributor variant', changed((v, c) => { c.binding = 'the enclosed kit says exactly what this certificate proves'; })],
+    ['the gate\'s first name', changed((v) => { v.supporter.lines.unshift(figure(FIRST_GATE)); })],
+    ['the gate\'s second name on a supporter line', changed((v) => { v.supporter.lines.unshift(figure()); })],
+    ['the gate\'s second name in both contributor word sets', changed((v, c) => { c.lines.unshift(figure()); c.volunteer.lines.unshift(figure()); })],
+    ['an organisation\'s opinion without the verification sentence', changed((v) => { v.supporter.lines.unshift(opinion()); })],
+    ['a supporter template with a title and a language', changed((v) => { Object.assign(v.supporter.templates[0], { title: 'Von Ihnen', language: 'de' }); })],
+    ['a title of three and of sixty characters', changed((v) => {
+      v.supporter.templates = ['You', 'Y'.repeat(60)].map((title, index) => ({ ...v.supporter.templates[0], id: `post-${index}`, title }));
+    })],
+    ['a title and a language on a template of both contributor word sets', changed((v, c) => {
+      const post = { id: 'post', channel: 'short-post', title: 'Von mir', language: 'de', text: `{login}: {projects}. ${verify}` };
+      c.templates = [post];
+      c.volunteer.templates = [structuredClone(post)];
+    })],
   ];
   const refused = [
     ['a face without the money line', '/variants/contributor/face', 'required', (v, c) => { delete c.face.moneyLine; }],
@@ -376,6 +438,27 @@ function contributorShapeProblems(kit, validate, where) {
     ['a contributor variant without its binding sentence', '/variants/contributor', 'required', (v, c) => { delete c.binding; }],
     ['a placeholder in a binding sentence', '/variants/contributor/binding', 'pattern', (v, c) => { c.binding = 'the kit says what {login} may say about this'; }],
     ['a supporter variant without the rule on donations', '/variants/supporter/rules', 'contains', (v) => { v.supporter.rules = v.supporter.rules.filter((rule) => rule.id !== 'donation-framing'); }],
+    ['a gate of another name', '/variants/supporter/lines/0/gate/kind', 'enum', (v) => { v.supporter.lines.unshift(figure('figure-issued')); }],
+    ['the gate\'s second name on the status-only variant', '/variants/statusOnly/lines/0/gate/kind', 'not', (v) => { v.statusOnly.lines.unshift(figure()); }],
+    ['the gate\'s second name on a sponsor variant', '/variants/sponsor/lines/0/gate/kind', 'not', (v) => { v.sponsor = structuredClone(sponsor); v.sponsor.lines.unshift(figure()); }],
+    ['an opinion on the status-only variant', '/variants/statusOnly/lines/0/use', 'not', (v) => { v.statusOnly.lines.unshift(opinion()); }],
+    ['an opinion on a sponsor variant', '/variants/sponsor/lines/0/use', 'not', (v) => { v.sponsor = structuredClone(sponsor); v.sponsor.lines.unshift(opinion()); }],
+    ['an opinion among the contributor words', '/variants/contributor/lines/0/use', 'not', (v, c) => { c.lines.unshift(opinion()); }],
+    ['an opinion among the volunteer words', '/variants/contributor/volunteer/lines/0/use', 'not', (v, c) => { c.volunteer.lines.unshift(opinion()); }],
+    ['a placeholder in an opinion', '/variants/supporter/lines/0/text', 'pattern', (v) => { v.supporter.lines.unshift(opinion('We like {project}, and the idea behind it.')); }],
+    ['a digit in an opinion', '/variants/supporter/lines/0/text', 'pattern', (v) => { v.supporter.lines.unshift(opinion('We like the idea behind it, also in 2027.')); }],
+    ['an opinion without words', '/variants/supporter/lines/0/text', 'minLength', (v) => { v.supporter.lines.unshift(opinion('')); }],
+    ['an opinion behind a gate', '/variants/supporter/lines/0', 'not', (v) => { v.supporter.lines.unshift({ ...figure(), ...opinion() }); }],
+    ['a supporter\'s base line without the verification sentence', '/variants/supporter/lines/0/text', 'pattern', (v) => { v.supporter.lines[0].text = '{organisation} holds a Purpose Source {lane} Entitlement for {period}.'; }],
+    ['a supporter\'s further line without the verification sentence', '/variants/supporter/lines/0/text', 'pattern', (v) => { v.supporter.lines.unshift({ ...opinion(), use: 'line' }); }],
+    ['a line that states a figure, without the verification sentence', '/variants/supporter/lines/0/text', 'pattern', (v) => { v.supporter.lines.unshift(figure(TRANSFER_GATE, '{figure} was transferred.')); }],
+    ['a title of two characters', '/variants/supporter/templates/0/title', 'minLength', (v) => { v.supporter.templates[0].title = 'Us'; }],
+    ['a title of sixty-one characters', '/variants/supporter/templates/0/title', 'maxLength', (v) => { v.supporter.templates[0].title = 'Y'.repeat(61); }],
+    ['a placeholder in a title', '/variants/supporter/templates/0/title', 'pattern', (v) => { v.supporter.templates[0].title = 'From {organisation}'; }],
+    ['a language in capital letters', '/variants/supporter/templates/0/language', 'pattern', (v) => { v.supporter.templates[0].language = 'DE'; }],
+    ['a language of three letters', '/variants/supporter/templates/0/language', 'pattern', (v) => { v.supporter.templates[0].language = 'deu'; }],
+    ['a ready text with a title and a language on the status-only variant', '/variants/statusOnly/templates', 'maxItems', (v) => { v.statusOnly.templates = [{ ...v.supporter.templates[0], title: 'Von Ihnen', language: 'de' }]; }],
+    ['a ready text with a title and a language on a sponsor variant', '/variants/sponsor/templates', 'maxItems', (v) => { v.sponsor = { ...structuredClone(sponsor), templates: [{ ...v.supporter.templates[0], title: 'Von Ihnen', language: 'de' }] }; }],
     ['{projects} in a sponsor line', '/variants/sponsor/lines/0/text', 'not', (v) => { v.sponsor = structuredClone(sponsor); v.sponsor.lines[0].text = `{organisation} sponsors {projects}. ${verify}`; }],
   ];
 
@@ -454,6 +537,9 @@ function selfTest() {
     change(kit);
     return kit;
   };
+  /** A line that states a figure behind `kind`, and an organisation's opinion. */
+  const figureLine = (kind) => ({ id: 'figure', use: 'gated', text: `{figure} was transferred. ${cfg.verifyStatement}`, gate: { kind, state: 'closed' } });
+  const opinionLine = (text) => ({ id: 'opinion', use: 'free', text });
   /** A contributor variant whose own claims are well formed and whose volunteer word set takes `set`'s lines or templates. */
   const volunteerSet = (set) => ({
     lines: [{ id: 'holder', use: 'base', text: `{login} contributed to {projects}. ${cfg.verifyStatement}` }],
@@ -479,6 +565,20 @@ function selfTest() {
     // A published kit carries no sample note, in a variant's notes or in a word set's (ops decision D181, PS-2006).
     ['kit-9.json', changed((kit) => { kit.variants.supporter.permittedNotes = [`${SAMPLE_MARK}not published wording.`]; }), 'variants.supporter.permittedNotes[0] opens'],
     ['kit-9.json', changed((kit) => { kit.variants.contributor = volunteerSet({ permittedNotes: ['A note.', `${SAMPLE_MARK}not published wording.`] }); }), 'variants.contributor.volunteer.permittedNotes[1] opens'],
+    // Rule 9: the gate's first name is kit-1's alone (claim-kit.v1 1.5.0), in a variant's lines and in a word set's.
+    ['kit-9.json', changed((kit) => { kit.variants.supporter.lines.push(figureLine(FIRST_GATE)); }), 'variants.supporter.lines[3] (figure) opens on'],
+    ['kit-9.json', changed((kit) => { kit.variants.contributor = volunteerSet({}); kit.variants.contributor.volunteer.lines.push(figureLine(FIRST_GATE)); }), 'variants.contributor.volunteer.lines[1] (figure) opens on'],
+    ['kit-9.json', changed((kit) => { kit.variants.supporter.lines.push(figureLine(TRANSFER_GATE)); }), null],
+    ['kit-1.json', changed((kit) => { Object.assign(kit, { kitVersion: 'kit-1', permalink: `${cfg.siteBaseUrl}/kits/v1` }); kit.variants.supporter.lines.push(figureLine(FIRST_GATE)); }), null],
+    // An organisation's opinion ends as it likes (claim-kit.v1 1.5.0); nobody else's line does, whatever its `use` says.
+    ...['We love the idea behind Purpose Source.', 'We\'re glad to be part of it.', 'Passionate Europeans, and compassionate ones, like it.'].map((text) => ['kit-9.json', changed((kit) => { kit.variants.supporter.lines.push(opinionLine(text)); }), null]),
+    ['kit-9.json', changed((kit) => { kit.variants.statusOnly = { lines: [opinionLine('We like the idea behind it.')] }; }), 'variants.statusOnly.lines[0] (opinion) must end with'],
+    ['kit-9.json', changed((kit) => { kit.variants.contributor = volunteerSet({}); kit.variants.contributor.lines.push(opinionLine('I like the idea behind it.')); }), 'variants.contributor.lines[1] (opinion) must end with'],
+    // Rule 10: what an opinion may not name (claim-kit.v1 1.5.0). The same words in a line that ends with the sentence stay free.
+    ...['certificate', 'Certified', 'licence', 'licensed', 'Entitlement', 'Entitlements', 'Pass', 'Passes', 'year', 'yearly', 'verified', '€', 'CHF', 'EUR', 'USD', 'GBP', 'francs', 'euros', 'dollars', 'pounds'].map((word) => [
+      'kit-9.json', changed((kit) => { kit.variants.supporter.lines.push(opinionLine(`We like it, ${word} and all.`)); }), `variants.supporter.lines[3] (opinion) is an opinion and names ${JSON.stringify(word)}`,
+    ]),
+    ['kit-9.json', changed((kit) => { kit.variants.supporter.lines.push({ id: 'more', use: 'line', text: `Our certificate names the year of our licence. ${cfg.verifyStatement}` }); }), null],
   ];
 
   const found = [];
@@ -520,6 +620,7 @@ fail(
   problems,
   `${files.length} claim-language kit(s) validate against the shape their schemaVersion names, are addressed at ` +
     `${cfg.siteBaseUrl}/kits/, end every claim with ${JSON.stringify(cfg.verifyStatement)}, state the pledge once, ` +
-    "carry no figure and no sample note; each example is its published kit, and the contributor variant's shape holds " +
+    "carry no figure and no sample note; only kit-1 carries the gate's first name, and an organisation's opinion names no " +
+    "certificate, licence year or figure; each example is its published kit, and the contributor variant's shape holds " +
     `${shape.refused} refusals and ${shape.admitted} admissions over ${shape.kits} kit(s) that carry it`,
 );
