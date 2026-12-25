@@ -5414,6 +5414,13 @@ gate are unchanged. The API description's copy of the example moved with it (`ed
   is the newest locked one in which such a snapshot exists, as `repo-record.v1` 1.10.0 says of a repository's own month.
 - No property, type, enum or rule changes, and every example keeps its bytes.
 
+### 1.5.1 — unreleased (2026-12-25; ops order D-358)
+
+- Wording only, a patch under policy 3: no member is added and no constraint moves.
+- `projectsRegistered` says that a registered repository GitHub no longer shows (made private or deleted) is not counted
+  while that lasts. The index has kept such a repository out of every public list and count since 20 December 2026; the
+  sentence was missing. The sum with `registry-index-meta.v1`'s `totals` stays as it was.
+
 ## publish-log.v1.json
 
 ### 1.0.0 — unreleased (2026-09-12)
