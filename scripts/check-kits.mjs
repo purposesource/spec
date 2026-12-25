@@ -21,8 +21,9 @@
  *      rename is one edit and a test run rather than a hunt.
  *   4. EVERY CLAIM ENDS WITH THE EXCLUSIVE-VERIFICATION SENTENCE, spelled from spec.config.json
  *      (CERT-027): every line whose `use` is not `clause` (a clause is words added inside a line)
- *      and every template, a contributor variant's volunteer word set included (1.3.0), and the
- *      document's own `verify` member is that sentence. The schemas pin the sentence too; this asserts it against
+ *      and every contributor template, a contributor variant's volunteer word set included (1.3.0), and the
+ *      document's own `verify` member is that sentence. An organisation's ready text may end as it likes
+ *      (1.4.0, ops decision D331): it is written to be changed. The schemas pin the sentence too; this asserts it against
  *      the configured host rather than against a literal, which is the half a rename would break.
  *   5. NO CURRENCY FIGURE, ANYWHERE IN THE DOCUMENT. A kit publishes a pattern with braced
  *      placeholders, never one organisation's filled-in claim, and a figure inside a document the
@@ -51,7 +52,10 @@
  *      its volunteer words, for another class too, with a badge or with no prohibition, a volunteer
  *      word set without a share line, with a member of its own, without its base line or with a line
  *      that does not end with the verification sentence, a face or a volunteer word set on any other
- *      variant, and `{login}` or `{projects}` in another variant's lines or templates. Each refusal
+ *      variant, and `{login}` or `{projects}` in another variant's lines or templates. Since 1.4.0 the
+ *      supporter variant may name `{project}`, end a ready text as it likes, and leave out its `binding`
+ *      and the two rules on words about money; `{project}` anywhere else, a contributor variant without
+ *      its `binding` and a contributor template without the verification sentence are refused. Each refusal
  *      must come from the member it is about: a document refused for some other reason proves nothing.
  *
  * The document rules (2 to 6) are proved able to fail: the self-test at the end runs each of them
@@ -98,8 +102,9 @@ for (const [version, id] of KIT_SCHEMA_IDS) {
 
 /**
  * Every claim a kit publishes that must end with the verification sentence, as [where, text]:
- * each line whose `use` is not `clause`, and each template, of every variant and of a contributor
- * variant's volunteer word set (1.3.0, ops decision D181), which publishes lines and templates of its
+ * each line whose `use` is not `clause`, of every variant, and each template of a contributor variant
+ * (an organisation's ready text may end as it likes, 1.4.0), those of a contributor
+ * variant's volunteer word set among them (1.3.0, ops decision D181), which publishes lines and templates of its
  * own. A member that is not a string is the schema's to report, not this rule's.
  */
 function claimsOf(kit) {
@@ -111,7 +116,7 @@ function claimsOf(kit) {
           claims.push([`${at}.lines[${index}] (${line.id})`, line.text]);
         }
       });
-      (Array.isArray(set?.templates) ? set.templates : []).forEach((template, index) => {
+      (name === 'contributor' && Array.isArray(set?.templates) ? set.templates : []).forEach((template, index) => {
         if (typeof template?.text === 'string') {
           claims.push([`${at}.templates[${index}] (${template.id})`, template.text]);
         }
@@ -323,6 +328,14 @@ function contributorShapeProblems(kit, validate, where) {
       c.volunteer.templates = [{ id: 'post', channel: 'short-post', text: `{login} volunteered on {projects}. ${verify}` }];
     })],
     ['a sponsor variant beside the contributor one', changed((v) => { v.sponsor = structuredClone(sponsor); })],
+    ['a supporter template naming {project} and ending as it likes', changed((v) => {
+      v.supporter.templates[0].text = '{organisation} holds a yearly Purpose Source licence for {project}. purposesource.org';
+    })],
+    ['a supporter variant without a binding sentence and without the two rules on words about money', changed((v) => {
+      delete v.supporter.binding;
+      v.supporter.rules = v.supporter.rules.filter((rule) => !['pledge-words-only', 'give-back-with-money-line'].includes(rule.id));
+    })],
+    ['another binding sentence on the contributor variant', changed((v, c) => { c.binding = 'the enclosed kit says exactly what this certificate proves'; })],
   ];
   const refused = [
     ['a face without the money line', '/variants/contributor/face', 'required', (v, c) => { delete c.face.moneyLine; }],
@@ -355,6 +368,14 @@ function contributorShapeProblems(kit, validate, where) {
     ['{login} in a supporter line', '/variants/supporter/lines/0/text', 'not', (v) => { v.supporter.lines[0].text = `{login} holds a Purpose Source {lane} Entitlement for {period}. ${verify}`; }],
     ['{projects} in a supporter template', '/variants/supporter/templates/0/text', 'not', (v) => { v.supporter.templates[0].text = `{organisation} covers {projects}. ${verify}`; }],
     ['{login} in a status-only line', '/variants/statusOnly/lines/0/text', 'not', (v) => { v.statusOnly.lines[0].text = `{login} is covered; coverage status: {status}. ${verify}`; }],
+    ['{project} in a status-only line', '/variants/statusOnly/lines/0/text', 'not', (v) => { v.statusOnly.lines[0].text = `{organisation} is covered for {project}; coverage status: {status}. ${verify}`; }],
+    ['{project} in a contributor line', '/variants/contributor/lines/0/text', 'not', (v, c) => { c.lines[0].text = `{login} contributed to {project}. ${verify}`; }],
+    ['{project} in a volunteer template', '/variants/contributor/volunteer/templates/0/text', 'not', (v, c) => { c.volunteer.templates = [{ id: 'post', channel: 'short-post', text: `{login} volunteered on {project}. ${verify}` }]; }],
+    ['a contributor template without the verification sentence', '/variants/contributor/templates/0/text', 'pattern', (v, c) => { c.templates = [{ id: 'post', channel: 'short-post', text: '{login} contributed to {projects}. purposesource.org' }]; }],
+    ['a volunteer template without the verification sentence', '/variants/contributor/volunteer/templates/0/text', 'pattern', (v, c) => { c.volunteer.templates = [{ id: 'post', channel: 'short-post', text: '{login} volunteered on {projects}. purposesource.org' }]; }],
+    ['a contributor variant without its binding sentence', '/variants/contributor', 'required', (v, c) => { delete c.binding; }],
+    ['a placeholder in a binding sentence', '/variants/contributor/binding', 'pattern', (v, c) => { c.binding = 'the kit says what {login} may say about this'; }],
+    ['a supporter variant without the rule on donations', '/variants/supporter/rules', 'contains', (v) => { v.supporter.rules = v.supporter.rules.filter((rule) => rule.id !== 'donation-framing'); }],
     ['{projects} in a sponsor line', '/variants/sponsor/lines/0/text', 'not', (v) => { v.sponsor = structuredClone(sponsor); v.sponsor.lines[0].text = `{organisation} sponsors {projects}. ${verify}`; }],
   ];
 
@@ -448,7 +469,9 @@ function selfTest() {
     ['kit-9.json', { ...wellFormed, schemaVersion: 2 }, 'names no published kit shape'],
     ['kit-9.json', { ...wellFormed, schemaVersion: undefined }, 'names no published kit shape'],
     ['kit-9.json', changed((kit) => { kit.variants.supporter.lines[0].text = '{organisation} holds something.'; }), 'lines[0] (holder) must end with'],
-    ['kit-9.json', changed((kit) => { kit.variants.supporter.templates[0].text = 'Verify at purposesource.org/verify.'; }), 'templates[0] (post) must end with'],
+    // An organisation's ready text may end as it likes (claim-kit.v1 1.4.0); a contributor's may not.
+    ['kit-9.json', changed((kit) => { kit.variants.supporter.templates[0].text = '{organisation} holds something. purposesource.org'; }), null],
+    ['kit-9.json', changed((kit) => { kit.variants.contributor = { ...volunteerSet({}), templates: [{ id: 'post', channel: 'short-post', text: 'Verify at purposesource.org/verify.' }] }; }), 'variants.contributor.templates[0] (post) must end with'],
     // A contributor variant's volunteer word set publishes claims of its own (claim-kit.v1 1.3.0, ops decision D181).
     ['kit-9.json', changed((kit) => { kit.variants.contributor = volunteerSet({ lines: [{ id: 'holder', use: 'base', text: '{login} volunteered on {projects}.' }] }); }), 'variants.contributor.volunteer.lines[0] (holder) must end with'],
     ['kit-9.json', changed((kit) => { kit.variants.contributor = volunteerSet({ templates: [{ id: 'post', channel: 'short-post', text: 'Happy to have volunteered on {projects}.' }] }); }), 'variants.contributor.volunteer.templates[0] (post) must end with'],

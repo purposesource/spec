@@ -4,7 +4,7 @@
   "title": "Claim-language kit — /kits/{version}.json",
   "description": "The exact wording an organisation or a contributor may use to describe a certificate publicly, the framing that is contractually excluded, and the binding statement that a certificate enclosing the kit prints on its face (since ops decision D218 item 8, the contributor participation certificate only) (CERT-050…053, FS08-070). A kit is a versioned DOCUMENT rather than a page: `kitVersion` is what a certificate payload's `claimKitVersion` pins at issuance (D17), so the wording that was in force when a certificate was issued stays readable after the wording changes. It carries only PATTERNS with braced placeholders, never a filled-in claim: a kit carrying one organisation's values would publish a single purchase's claim as if it governed every purchase. The shape is ops decision D44's (2026-09-15): several lines, share templates, named rules, a coverage badge and a give-something-back line tied to the pledge, where the first shape allowed one pattern per variant and required every variant to prohibit \"we give back\". It replaced the first shape in place on 2026-10-12 (ops decision D136, versioning policy 5): no kit under either shape has been published (`publishedAt` null).\n\nWHAT THIS SHAPE MAKES STRUCTURAL. (1) THE MONEY LINE IS THE PLEDGE OR NOTHING: the only place the document states where a Purpose Fee goes, for any claim it permits, is `pledge.text`, which must equal the canonical pledge of statutes Art. 5(5) byte for byte (a test in the publishing repositories holds that equality; JSON Schema cannot), and a line reaches it only through the `{pledge}` placeholder. (2) EVERY CLAIM ENDS WITH THE ONE VERIFICATION SENTENCE (CERT-027): every line whose `use` is `base`, `line` or `gated`, and every template, ends with it; a `clause` is added inside a line and does not. (3) THE SUPPORTER RULES ARE NAMED BY ID, and the ten ids D44 fixes are required, so a later edit cannot quietly drop one; the reviewer phrases \"we support charity\" and \"any unquantified social-impact framing\" stay required members of the supporter's `prohibited` list (FS-08 §8). (4) A BADGE IS A COVERAGE BADGE: its text is fixed to the Purpose Source name, the lane or the waiver designation, and the live status, and the supporter badge carries the EU consumer notice. (5) A GATED LINE IS CLOSED IN THE DOCUMENT: its gate names a fact the holder checks on the public record, and a published kit never opens a gate by editing itself. (6) A CONTRIBUTOR CERTIFICATE PRINTS THE KIT'S WORDS: the `contributor` variant carries `face`, the words the certificate renderer takes from the kit for a contributor certificate and its share card, each holding only the placeholders the renderer fills for it, so a published kit can neither leave a contributor render without a word nor make it print a bare brace. These are the certificate's own words; what a holder may say stays the variant's lines and templates. The variant carries them in two word sets (1.3.0, ops decision D181): its own `face`, `lines`, `permittedNotes` and `templates` are the contributor words, and `volunteer` holds the volunteer words in the same four members. A certificate whose payload carries `volunteer: true` (`certificate.v1.json` 1.7.0) prints the volunteer words, every other contributor certificate the contributor words, and the variant's badge, rules, prohibitions and binding statement hold for both. No other variant carries a face or a volunteer word set, and only the contributor's lines and templates may name `{login}` and `{projects}`.\n\nTwo variants are required: `supporter` for the payment class and `statusOnly` for the licence-status class, which offers coverage-status wording only and no supporter or impact phrasing anywhere (CERT-052, MKT-034). A third, `sponsor`, for the sponsor certificate (`supporter.sponsor`), is optional: kit-1 carries none, because that certificate's wording waits for the tax adviser's answer, and the kit that adds it needs no change to this schema. A fourth, `contributor`, for the participation certificate (`contributor.participation`), is optional too, because a contributor's words are approved on their own (ops decision D115, slice P05): kit-1 carries it since 2026-10-23, in both word sets, with the words approved under ops decision D181. No figure of any kind appears in the document. The document carries no `generatedAt`; `publishedAt` is null until the document is first published at its permalink on the apex, and immutable from then on (D32).",
   "x-psn": {
-    "specVersion": "1.3.0",
+    "specVersion": "1.4.0",
     "phase": "P-M2",
     "artifactPath": "/kits/{version}.json",
     "authoritative": true,
@@ -71,16 +71,13 @@
                     { "contains": { "properties": { "id": { "const": "own-purchase-only" } }, "required": ["id"] } },
                     { "contains": { "properties": { "id": { "const": "no-environmental-claims" } }, "required": ["id"] } },
                     { "contains": { "properties": { "id": { "const": "credential-not-licence" } }, "required": ["id"] } },
-                    { "contains": { "properties": { "id": { "const": "pledge-words-only" } }, "required": ["id"] } },
-                    { "contains": { "properties": { "id": { "const": "give-back-with-money-line" } }, "required": ["id"] } },
                     { "contains": { "properties": { "id": { "const": "badge-coverage-only" } }, "required": ["id"] } },
                     { "contains": { "properties": { "id": { "const": "one-verification-address" } }, "required": ["id"] } }
                   ]
                 },
                 "prohibited": {
                   "allOf": [
-                    { "contains": { "const": "we support charity" } },
-                    { "contains": { "const": "any unquantified social-impact framing" } }
+                    { "contains": { "const": "we support charity" } }
                   ]
                 }
               }
@@ -92,7 +89,7 @@
             { "$ref": "#/$defs/variant" },
             {
               "properties": {
-                "lines": { "items": { "properties": { "text": { "not": { "pattern": "\\{(?:amount|band|pledge|tier|figure|login|projects)\\}|give something back|Purpose Fee" } } } } },
+                "lines": { "items": { "properties": { "text": { "not": { "pattern": "\\{(?:amount|band|pledge|tier|figure|login|projects|project)\\}|give something back|Purpose Fee" } } } } },
                 "templates": { "maxItems": 0 },
                 "face": false,
                 "volunteer": false,
@@ -114,7 +111,7 @@
             { "$ref": "#/$defs/variant" },
             {
               "properties": {
-                "lines": { "items": { "properties": { "text": { "not": { "pattern": "\\{(?:pledge|lane|band|categories|figure|login|projects)\\}|give something back|Purpose Fee:" } } } } },
+                "lines": { "items": { "properties": { "text": { "not": { "pattern": "\\{(?:pledge|lane|band|categories|figure|login|projects|project)\\}|give something back|Purpose Fee:" } } } } },
                 "templates": { "maxItems": 0 },
                 "face": false,
                 "volunteer": false,
@@ -127,8 +124,11 @@
           "allOf": [
             { "$ref": "#/$defs/variant" },
             {
-              "required": ["face", "volunteer"],
+              "required": ["face", "volunteer", "binding"],
               "properties": {
+                "lines": { "items": { "properties": { "text": { "not": { "pattern": "\\{project\\}" } } } } },
+                "templates": { "items": { "properties": { "text": { "allOf": [{ "$ref": "#/$defs/claimText" }, { "not": { "pattern": "\\{project\\}" } }] } } } },
+                "volunteer": { "properties": { "lines": { "items": { "properties": { "text": { "not": { "pattern": "\\{project\\}" } } } } }, "templates": { "items": { "properties": { "text": { "allOf": [{ "$ref": "#/$defs/claimText" }, { "not": { "pattern": "\\{project\\}" } }] } } } } } },
                 "appliesTo": { "const": ["contributor.participation"] },
                 "badge": { "const": null },
                 "prohibited": { "minItems": 1, "description": "At least one prohibition: the certificate renderer refuses a contributor variant that lists none (RENDER_KIT_NO_CONTRIBUTOR_WORDS), so a kit it would refuse is refused here, when the kit is published." }
@@ -159,8 +159,8 @@
     "placeholderText": {
       "type": "string",
       "minLength": 10,
-      "pattern": "^(?:[^{}]|\\{(?:organisation|lane|period|amount|band|categories|status|tier|pledge|figure|login|projects)\\})*$",
-      "description": "Text whose only braces are the closed placeholder set: {organisation} {lane} {period} {amount} {band} {categories} {status} {tier} {pledge} {figure} {login} {projects}. {login}, the holder's GitHub login, and {projects}, the credited projects, are the contributor variant's: every other variant refuses them."
+      "pattern": "^(?:[^{}]|\\{(?:organisation|lane|period|amount|band|categories|status|tier|pledge|figure|login|projects|project)\\})*$",
+      "description": "Text whose only braces are the closed placeholder set: {organisation} {lane} {period} {amount} {band} {categories} {status} {tier} {pledge} {figure} {login} {projects} {project}. {login}, the holder's GitHub login, and {projects}, the credited projects, are the contributor variant's: every other variant refuses them. {project}, the one project a Project Entitlement covers, is the supporter variant's in the same way (1.4.0)."
     },
     "claimText": {
       "allOf": [
@@ -206,7 +206,7 @@
       "properties": {
         "id": { "$ref": "#/$defs/id" },
         "channel": { "enum": ["long-post", "short-post"] },
-        "text": { "$ref": "#/$defs/claimText" }
+        "text": { "$ref": "#/$defs/placeholderText", "description": "A ready text. A contributor's, in either word set, ends with the verification sentence, as every line does. An organisation's may end as it likes (1.4.0): it is written to be changed, and what it says about the certificate is checked at the address the certificate prints." }
       }
     },
     "badge": {
@@ -232,7 +232,7 @@
     "variant": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["appliesTo", "lines", "permittedNotes", "templates", "badge", "prohibited", "binding"],
+      "required": ["appliesTo", "lines", "permittedNotes", "templates", "badge", "prohibited"],
       "properties": {
         "appliesTo": {
           "type": "array",
@@ -255,7 +255,7 @@
         "badge": { "$ref": "#/$defs/badge" },
         "rules": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/rule" } },
         "prohibited": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 5 } },
-        "binding": { "const": "public claims about this certificate are governed by the enclosed claim-language kit", "description": "Printed only by a certificate that encloses this kit: since ops decision D218 item 8, a contributor certificate." }
+        "binding": { "type": "string", "minLength": 20, "pattern": "^[^{}]*$", "description": "What the kit says about public words on the certificate, printed only by a certificate that encloses this kit: since ops decision D218 item 8, a contributor certificate. The contributor variant requires it; any other variant may leave it out (1.4.0). kit-1 says: public claims about this certificate are governed by the enclosed claim-language kit." }
       }
     },
     "wordSet": {

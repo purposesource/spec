@@ -2216,6 +2216,24 @@ conditions themselves stay word for word. No permitted or prohibited claim moves
   before it is `7d4490fe5e33c63698a73ebe952fd39d5b164c532ee32eed116f65aec4eba92e` (28,688 bytes). The example and the
   byte copies in the website and the platform move with it, as above. No constraint moved, so the file stays 1.3.0.
 
+### 1.4.0 — unreleased (2026-12-25; ops decisions D310 and D331) — pre-release
+
+- **Pre-release** change under policy 5, a minor bump. It only widens what is accepted: `kits/kit-1.json` and its
+  example keep their bytes and stay valid, and every other kit that was valid still is. After the launch it would have
+  been a breaking change (a member that may be absent), so it is made before.
+- WHY: this contract fixed sentences that belong to a kit, not to its shape. A holder's own words about a certificate
+  are the holder's own since version 1 of the terms of use (section 5), so a later kit says so, and this contract must
+  be able to carry it.
+- `binding`, a constant sentence until now, is any sentence without a placeholder. The contributor variant requires it,
+  because a contributor certificate prints it; every other variant may leave it out.
+- The supporter variant no longer has to carry the rules `pledge-words-only` and `give-back-with-money-line`, nor the
+  prohibition "any unquantified social-impact framing". The other eight rules and "we support charity" stay required.
+- `{project}` joins the closed placeholder set, for the supporter variant alone: the one project a Project Entitlement
+  covers. Every other variant refuses it.
+- An organisation's ready text (`templates`) may end as it likes. Every line, and every contributor template in either
+  word set, still ends with the verification sentence.
+- `check:kits` proves each of these both ways.
+
 ## ct-segment.v1.json
 
 ### 1.0.0 — unreleased
