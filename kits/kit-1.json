@@ -180,9 +180,9 @@
         "classLabel": "Certificate for contributing to software that supports charities",
         "headline": "Thank you for contributing",
         "lead": "With thanks to",
-        "holderLine": "for contributing to the Purpose Source projects below",
-        "periodLine": "in {period}",
-        "statusOnlyLine": "With thanks to a contributor to the Purpose Source projects counted below, in {period}.",
+        "holderLine": "for work on the Purpose Source projects below",
+        "periodLine": "credited for {period}",
+        "statusOnlyLine": "With thanks to a contributor for work on the Purpose Source projects counted below, credited for {period}.",
         "moneyLine": "{amount} of the Purpose Fees passed on to listed charities is attributed to this credit. None of it was paid to the holder.",
         "shareLine": "For {period}, the holder's recorded choices left {share} of the amount attributed to this credit to the Association, through All categories. This records a choice, not a transfer of money.",
         "more": "+ {n} more",
@@ -193,7 +193,7 @@
         {
           "id": "holder",
           "use": "base",
-          "text": "I'm happy to have contributed in {period} to {projects}: Purpose Source software, which asks the larger companies that rely on it to give something back to charities. Where the money goes: purposesource.org/trust/money · verify only at purposesource.org/verify"
+          "text": "I'm happy to have contributed to {projects}: Purpose Source software, which asks the larger companies that rely on it to give something back to charities. Credited for {period}. Where the money goes: purposesource.org/trust/money · verify only at purposesource.org/verify"
         },
         {
           "id": "profile",
@@ -239,12 +239,12 @@
         {
           "id": "linkedin",
           "channel": "long-post",
-          "text": "I'm happy to have contributed in {period} to {projects}: Purpose Source software, which asks the larger companies that rely on it to give something back to charities. Thank you to everyone I worked with. Purpose Source publishes where the money goes: purposesource.org/trust/money · verify only at purposesource.org/verify"
+          "text": "I'm happy to have contributed to {projects}: Purpose Source software, which asks the larger companies that rely on it to give something back to charities. Credited for {period}. Thank you to everyone I worked with. Purpose Source publishes where the money goes: purposesource.org/trust/money · verify only at purposesource.org/verify"
         },
         {
           "id": "short-post",
           "channel": "short-post",
-          "text": "Happy to have contributed in {period} to {projects} (Purpose Source software). verify only at purposesource.org/verify"
+          "text": "Happy to have contributed to {projects} (Purpose Source software), credited for {period}. verify only at purposesource.org/verify"
         }
       ],
       "badge": null,
@@ -315,8 +315,8 @@
           "headline": "Thank you for volunteering",
           "lead": "With thanks to",
           "holderLine": "for volunteering on the Purpose Source projects below",
-          "periodLine": "in {period}",
-          "statusOnlyLine": "With thanks to a volunteer on the Purpose Source projects counted below, in {period}.",
+          "periodLine": "credited for {period}",
+          "statusOnlyLine": "With thanks to a volunteer for work on the Purpose Source projects counted below, credited for {period}.",
           "moneyLine": "{amount} of the Purpose Fees passed on to listed charities is attributed to this credit. None of it was paid to the holder.",
           "shareLine": "For {period}, the holder's recorded choices left {share} of the amount attributed to this credit to the Association, through All categories. This records a choice, not a transfer of money.",
           "more": "+ {n} more",
@@ -327,7 +327,7 @@
           {
             "id": "holder",
             "use": "base",
-            "text": "I'm happy to have volunteered in {period} on {projects}: Purpose Source software, which asks the larger companies that rely on it to give something back to charities. Where the money goes: purposesource.org/trust/money · verify only at purposesource.org/verify"
+            "text": "I'm happy to have volunteered on {projects}: Purpose Source software, which asks the larger companies that rely on it to give something back to charities. Credited for {period}. Where the money goes: purposesource.org/trust/money · verify only at purposesource.org/verify"
           },
           {
             "id": "profile",
@@ -373,12 +373,12 @@
           {
             "id": "linkedin",
             "channel": "long-post",
-            "text": "I'm happy to have volunteered in {period} on {projects}: Purpose Source software, which asks the larger companies that rely on it to give something back to charities. Thank you to everyone I worked with. Purpose Source publishes where the money goes: purposesource.org/trust/money · verify only at purposesource.org/verify"
+            "text": "I'm happy to have volunteered on {projects}: Purpose Source software, which asks the larger companies that rely on it to give something back to charities. Credited for {period}. Thank you to everyone I worked with. Purpose Source publishes where the money goes: purposesource.org/trust/money · verify only at purposesource.org/verify"
           },
           {
             "id": "short-post",
             "channel": "short-post",
-            "text": "Happy to have volunteered in {period} on {projects} (Purpose Source software). verify only at purposesource.org/verify"
+            "text": "Happy to have volunteered on {projects} (Purpose Source software), credited for {period}. verify only at purposesource.org/verify"
           }
         ]
       }
