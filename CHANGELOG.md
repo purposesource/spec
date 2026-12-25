@@ -2205,6 +2205,16 @@ conditions themselves stay word for word. No permitted or prohibited claim moves
   also say the licence-status class offers coverage-status wording only, the checkout statement offers the kit at
   purchase, and a published claim is checked against the document that words it. No constraint moved and kit-1
   keeps its bytes, so the file stays 1.3.0, its entry completed in place.
+- *(2026-12-25; ops decision D327, the certificate's own words.)* KIT-1'S WORDS FOR A CONTRIBUTOR AND A VOLUNTEER. In
+  `variants.contributor.face` the `holderLine` reads "for work on the Purpose Source projects below"; in both word
+  sets the `periodLine` reads "credited for {period}" and the `statusOnlyLine` says the same work and period. The
+  ready sentences of both sets say "Credited for {period}" beside the projects. Superseded: "for contributing to the
+  Purpose Source projects below", "in {period}", "contributed in {period}", "volunteered in {period}". Why: code
+  written before the period counts as long as it is still in the project. In place, before the first contributor
+  certificate names the kit; no rule or prohibition moved, and `publishedAt` stays. SHA-256
+  `0c931df22c070a5ec30127fe04d46afcc0442a3604ea62874e8cbcb23db22e86` over its raw bytes (28,804 bytes, LF); the state
+  before it is `7d4490fe5e33c63698a73ebe952fd39d5b164c532ee32eed116f65aec4eba92e` (28,688 bytes). The example and the
+  byte copies in the website and the platform move with it, as above. No constraint moved, so the file stays 1.3.0.
 
 ## ct-segment.v1.json
 
