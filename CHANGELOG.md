@@ -2234,6 +2234,33 @@ conditions themselves stay word for word. No permitted or prohibited claim moves
   word set, still ends with the verification sentence.
 - `check:kits` proves each of these both ways.
 
+### 1.5.0 — unreleased (2026-12-25; ops order D-582) — pre-release
+
+- **Pre-release** change under policy 5, a minor bump. It only widens what is accepted: whatever 1.4.0 takes, 1.5.0 takes.
+  `kits/kit-1.json` and its example keep their bytes and stay valid. After the launch it would have been more than an
+  addition (a line that may end without the verification sentence, and a second name in a closed list), so it is made before.
+- WHY: a kit after kit-1 opens its line on a figure at another fact, lets an organisation say what it thinks, and offers
+  ready texts in several voices and languages. This contract had room for none of the three.
+- THE GATE'S SECOND NAME. `$defs.line.gate.kind` gains `figure-issued-after-transferred-row`: the line opens once each
+  transfer behind the figure stands in a month's published transfers record (`transfers.v1`) as a row whose `status` is
+  `transferred`, with its `date`. The first name, `figure-issued-after-disbursed-row`, is from before that record existed. A
+  `disburse` row is a recipient's share as the month's close allocated it, written before any money leaves the fees account,
+  so a line that says "was transferred" would have opened before the transfer. The first name stays valid, because kit-1
+  carries it. The status-only and the sponsor variant, whose lines may name no `{figure}`, refuse the second name.
+- AN ORGANISATION'S OPINION. A line's `use` may be `free`, in the supporter variant alone: an opinion of Purpose Source, to
+  use by itself or beside any line, which needs no verification sentence. It names no certificate, no licence year and no
+  figure: the schema refuses it any placeholder and any digit (`$defs.opinionText`), and `check:kits` refuses the words for a
+  certificate, a licence, an Entitlement, a Pass, a year, a verification and a currency. It has no gate. Every other variant,
+  the volunteer words included, refuses such a line, and every other line of an organisation still ends with the sentence.
+- A TITLE AND A LANGUAGE. A template may carry a `title`, three to sixty characters without a placeholder, for example whose
+  voice it is in, and a `language` where it is not the document's own. Both are optional.
+- EVERY LANGUAGE. A language is written as BCP 47 writes it (`$defs.languageTag`): two or three letters, then the script and the
+  region where the text needs them (`de`, `fil`, `pt-BR`, `es-419`, `zh-Hant`). 1.4.0 keyed `translations` by two letters
+  alone, which has no room for Brazilian Portuguese or for Chinese in its two scripts. A rendering's address may carry the
+  language in front, as the website writes its own (`/de/kits/v1`), or behind.
+- `check:kits` proves each of these both ways, over every kit. Two rules are new: only kit-1 may carry the gate's first name
+  (rule 9), so a later kit copied from it does not bring the name back, and an opinion names none of the words above (rule 10).
+
 ## ct-segment.v1.json
 
 ### 1.0.0 — unreleased
