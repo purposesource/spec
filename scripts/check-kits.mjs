@@ -362,10 +362,10 @@ function contributorShapeProblems(kit, validate, where) {
   /** An organisation's opinion, and a line that states a figure behind `kind` (1.5.0), each to stand first among a variant's lines. */
   const opinion = (text = 'We like the idea behind it.') => ({ id: 'opinion', use: 'free', text });
   const figure = (kind = TRANSFER_GATE, text = `The figure was transferred. ${verify}`) => ({ id: 'figure', use: 'gated', text, gate: { kind, state: 'closed' } });
-  /** The kit with one thing changed: `change(variants, contributor)`. */
+  /** The kit with one thing changed: `change(variants, contributor, document)`. */
   const changed = (change) => {
     const doc = structuredClone(kit);
-    change(doc.variants, doc.variants.contributor);
+    change(doc.variants, doc.variants.contributor, doc);
     return doc;
   };
 
@@ -390,6 +390,12 @@ function contributorShapeProblems(kit, validate, where) {
     ['the gate\'s second name in both contributor word sets', changed((v, c) => { c.lines.unshift(figure()); c.volunteer.lines.unshift(figure()); })],
     ['an organisation\'s opinion without the verification sentence', changed((v) => { v.supporter.lines.unshift(opinion()); })],
     ['a supporter template with a title and a language', changed((v) => { Object.assign(v.supporter.templates[0], { title: 'Von Ihnen', language: 'de' }); })],
+    ...['de', 'fil', 'pt-BR', 'es-419', 'zh-Hant', 'zh-Hant-HK'].flatMap((language) => [
+      [`a template in ${language}`, changed((v) => { v.supporter.templates[0].language = language; })],
+      [`an approved rendering in ${language}, at both addresses`, changed((v, c, doc) => {
+        doc.translations = { [language]: { approvedRendering: true, document: `https://purposesource.org/kits/v1/${language}` }, de: { approvedRendering: true, document: `https://purposesource.org/${language}/kits/v1` } };
+      })],
+    ]),
     ['a title of three and of sixty characters', changed((v) => {
       v.supporter.templates = ['You', 'Y'.repeat(60)].map((title, index) => ({ ...v.supporter.templates[0], id: `post-${index}`, title }));
     })],
@@ -456,7 +462,12 @@ function contributorShapeProblems(kit, validate, where) {
     ['a title of sixty-one characters', '/variants/supporter/templates/0/title', 'maxLength', (v) => { v.supporter.templates[0].title = 'Y'.repeat(61); }],
     ['a placeholder in a title', '/variants/supporter/templates/0/title', 'pattern', (v) => { v.supporter.templates[0].title = 'From {organisation}'; }],
     ['a language in capital letters', '/variants/supporter/templates/0/language', 'pattern', (v) => { v.supporter.templates[0].language = 'DE'; }],
-    ['a language of three letters', '/variants/supporter/templates/0/language', 'pattern', (v) => { v.supporter.templates[0].language = 'deu'; }],
+    ...['german', 'd', 'pt-br', 'pt_BR', 'zh-hant', 'zh-HK-Hant', 'de-', 'de CH'].map((language) => [
+      `a language written ${language}`, '/variants/supporter/templates/0/language', 'pattern', (v) => { v.supporter.templates[0].language = language; },
+    ]),
+    ['a rendering keyed by a word', '/translations', 'propertyNames', (v, c, doc) => { doc.translations = { german: { approvedRendering: true, document: 'https://purposesource.org/kits/v1/de' } }; }],
+    ['a rendering at another host', '/translations/de/document', 'pattern', (v, c, doc) => { doc.translations = { de: { approvedRendering: true, document: 'https://example.org/de/kits/v1' } }; }],
+    ['a rendering without its language in the address', '/translations/de/document', 'pattern', (v, c, doc) => { doc.translations = { de: { approvedRendering: true, document: 'https://purposesource.org/kits/v1' } }; }],
     ['a ready text with a title and a language on the status-only variant', '/variants/statusOnly/templates', 'maxItems', (v) => { v.statusOnly.templates = [{ ...v.supporter.templates[0], title: 'Von Ihnen', language: 'de' }]; }],
     ['a ready text with a title and a language on a sponsor variant', '/variants/sponsor/templates', 'maxItems', (v) => { v.sponsor = { ...structuredClone(sponsor), templates: [{ ...v.supporter.templates[0], title: 'Von Ihnen', language: 'de' }] }; }],
     ['{projects} in a sponsor line', '/variants/sponsor/lines/0/text', 'not', (v) => { v.sponsor = structuredClone(sponsor); v.sponsor.lines[0].text = `{organisation} sponsors {projects}. ${verify}`; }],

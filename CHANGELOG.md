@@ -2254,6 +2254,10 @@ conditions themselves stay word for word. No permitted or prohibited claim moves
   the volunteer words included, refuses such a line, and every other line of an organisation still ends with the sentence.
 - A TITLE AND A LANGUAGE. A template may carry a `title`, three to sixty characters without a placeholder, for example whose
   voice it is in, and a `language` where it is not the document's own. Both are optional.
+- EVERY LANGUAGE. A language is written as BCP 47 writes it (`$defs.languageTag`): two or three letters, then the script and the
+  region where the text needs them (`de`, `fil`, `pt-BR`, `es-419`, `zh-Hant`). 1.4.0 keyed `translations` by two letters
+  alone, which has no room for Brazilian Portuguese or for Chinese in its two scripts. A rendering's address may carry the
+  language in front, as the website writes its own (`/de/kits/v1`), or behind.
 - `check:kits` proves each of these both ways, over every kit. Two rules are new: only kit-1 may carry the gate's first name
   (rule 9), so a later kit copied from it does not bring the name back, and an opinion names none of the words above (rule 10).
 

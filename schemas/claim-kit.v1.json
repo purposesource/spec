@@ -140,15 +140,15 @@
     },
     "translations": {
       "type": "object",
-      "description": "Counsel-approved renderings, keyed by ISO 639-1 language code. Empty is the honest state at this phase and not a gap: a rendering nobody has approved would be a builder's own translation of a legal constraint. German and French ship at P-M3 (CERT-056), each marked as an approved rendering, and the English text of this document is controlling in every case.",
-      "propertyNames": { "pattern": "^[a-z]{2}$" },
+      "description": "Counsel-approved renderings, keyed by language tag (`$defs.languageTag`; until 1.4.0 two letters alone). Empty is the honest state at this phase and not a gap: a rendering nobody has approved would be a builder's own translation of a legal constraint. German and French ship at P-M3 (CERT-056), each marked as an approved rendering, and the English text of this document is controlling in every case.",
+      "propertyNames": { "$ref": "#/$defs/languageTag" },
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,
         "required": ["approvedRendering", "document"],
         "properties": {
           "approvedRendering": { "const": true },
-          "document": { "type": "string", "pattern": "^https://purposesource\\.org/kits/v[0-9]+/[a-z]{2}$" }
+          "document": { "type": "string", "pattern": "^https://purposesource\\.org/(?:kits/v[0-9]+/[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|[0-9]{3}))?|[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|[0-9]{3}))?/kits/v[0-9]+)$", "description": "The rendering's page, with the language behind the kit's address or in front of it, as the website writes the addresses of its pages (`/de/kits/v1`)." }
         }
       }
     },
@@ -167,6 +167,11 @@
         { "$ref": "#/$defs/placeholderText" },
         { "pattern": "(?:verify only at purposesource.org/verify)$" }
       ]
+    },
+    "languageTag": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|[0-9]{3}))?$",
+      "description": "A language as BCP 47 writes it (1.5.0): its code of two or three letters (`de`, `fil`), then, only where the text needs it, the script (`zh-Hant`) and the country or region (`pt-BR`, `es-419`)."
     },
     "opinionText": {
       "type": "string",
@@ -220,7 +225,7 @@
         "id": { "$ref": "#/$defs/id" },
         "channel": { "enum": ["long-post", "short-post"] },
         "title": { "type": "string", "minLength": 3, "maxLength": 60, "pattern": "^[^{}]*$", "description": "What a page or a panel that offers the text calls it, for example whose voice it is in (1.5.0). No placeholder. Absent, the text is offered by its channel." },
-        "language": { "type": "string", "pattern": "^[a-z]{2}$", "description": "The text's language, ISO 639-1, where it is not the document's own (1.5.0). A ready text in another language is a text of its own, never a rendering of this document: `translations` holds those." },
+        "language": { "$ref": "#/$defs/languageTag", "description": "The text's language, where it is not the document's own (1.5.0). A ready text in another language is a text of its own, never a rendering of this document: `translations` holds those." },
         "text": { "$ref": "#/$defs/placeholderText", "description": "A ready text. A contributor's, in either word set, ends with the verification sentence, as every line does. An organisation's may end as it likes (1.4.0): it is written to be changed, and what it says about the certificate is checked at the address the certificate prints." }
       }
     },
