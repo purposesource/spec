@@ -5333,6 +5333,16 @@ gate are unchanged. The API description's copy of the example moved with it (`ed
   same reason: that transfer leaves the fees account in US dollars (D84 item 1). No value, member or rule moved, and the
   example keeps its bytes.
 
+### 1.5.0 — unreleased (2026-12-26; ops decision D342 item 3; PS-5420) — **pre-release** change under versioning policy 5
+
+- The badge of an unknown id says `purposesource.org` in `brightgreen`, the colour of a registered repository's badge. It said
+  `not registered` in `inactive`. Whoever has just put the badge into a README sees the site's name until the repository is
+  registered, and in a stranger's README the badge says nothing untrue.
+- `isError` stays `true` on that body, and its description now says what it does: for such a body shields.io ignores a message or a
+  colour written into the badge's address, and it sets no colour of its own.
+- `status: see registry` for a suspended, quit or delisted repository, `registered`, and every word of a certificate's badge stay as
+  they were. No member, type or pattern moved: a body published before stays valid, and `inactive` stays in the pattern.
+
 ## stats.v1.json
 
 ### 1.0.0 — unreleased
@@ -8086,6 +8096,18 @@ of change each entry was.
   certificate and of the certificate of a registered size end where they are complete. They no longer add that no waiver has
   been granted and that no size registration can be recorded. The reason why no steward certificate is issued no longer adds
   that no ledger row exists. No permitted or prohibited claim moves, and `policyVersion` stays 1.
+
+### 1.33.0 — unreleased (2026-12-26; `badge.v1` 1.5.0; ops decision D342 item 3; PS-5420) — **pre-release** change under versioning policy 5
+
+- `getBadge`: an unknown id's body says `purposesource.org` in `brightgreen`, as `badge.v1` 1.5.0 does, and the example follows. It
+  said `not registered` in `inactive`.
+- `getRepositoryBadge`: the flat badge of an unknown id says `purposesource.org`. Its 420×88 card and its README strip say "The licence
+  that supports charities" with purposesource.org. The strip said "Shows here once this repository is registered". They speak of the
+  licence and never of the repository, so they are true in any README.
+- A suspended, quit or delisted repository, an outage and every registered repository are answered as before.
+- No route, operation, parameter, status code, cache class, error code or schema member moves.
+- `coverage/waiver-certificate-vectors.json` names this version, as `check:certificate-vectors` requires of it. No vector, certificate or
+  key set moved.
 
 ## coverage/cov-v1.ts
 
