@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: Purpose Source Network — public read API
-  version: 1.32.2
+  version: 1.33.0
   summary: Keyless, unauthenticated read access to every published artifact of the Purpose Source Network.
   description: |
     Every route here is **unauthenticated, keyless and CORS-open for GET**. There is no
@@ -1082,9 +1082,11 @@ paths:
         The body a shields.io endpoint badge renders.
 
         Two behaviours are deliberate and may look odd from the outside. First, an
-        **unknown repository answers 200**, with `isError: true` and the message "not
-        registered" — shields renders errors from bodies, not from status codes, so a 404
-        here would show a reader nothing at all. Second, a **suspended, quit or delisted**
+        **unknown repository answers 200**, with `isError: true` and the message
+        "purposesource.org", in the colour of a registered repository's badge — shields
+        renders what a body says, not a status code, so a 404 here would show a reader
+        nothing at all. The badge then names the site and says nothing about the
+        repository. Second, a **suspended, quit or delisted**
         repository renders the neutral form: a stale cached badge must never keep
         asserting registration, so the worker serves neutral whenever the registry index
         contradicts the cached artifact.
@@ -1141,13 +1143,13 @@ paths:
                     color: lightgrey
                     cacheSeconds: 3600
                 unknown:
-                  summary: Unknown repository — 200 with an error-shaped body
+                  summary: Unknown repository — 200, the site's name and no status
                   value:
                     schemaVersion: 1
                     isError: true
                     label: purpose source
-                    message: not registered
-                    color: inactive
+                    message: purposesource.org
+                    color: brightgreen
         '400':
           description: |
             The value in the path is not a repository node id in either form GitHub
@@ -1697,9 +1699,10 @@ paths:
         and say what the shields.io endpoint `/badge/{nodeId}.json` says, from the same published
         badge artifact and the same delist set: `registered`, the neutral `status: see registry`
         for a suspended, quit or delisted repository (a stale artifact never keeps asserting
-        registration), and `not registered` for an unknown id, at `200` so a README never shows a
+        registration), and `purposesource.org` for an unknown id, at `200` so a README never shows a
         broken image. The card adds the repository's name and licence version from its published
-        registry record while it is registered. The flat badge carries Purpose Source's mark in front
+        registry record while it is registered; for an unknown id it says "The licence that supports
+        charities" and purposesource.org, and no status. The flat badge carries Purpose Source's mark in front
         of the words "purpose source", on the same near-black as GitHub's own workflow badge, in every
         state. The card is text only, with no mark: repositories are what organisations display. The
         shields.io endpoint stays as it is, beside these.
@@ -1718,7 +1721,8 @@ paths:
         licence's version and the month the repository became registered. A suspended, quit or
         delisted repository, an outage, and a registered repository whose record cannot be read get
         the slim neutral strip "Status: see the registry page" (440×56), which asserts nothing; an
-        unknown id gets the strip "Shows here once this repository is registered", at `200` so a
+        unknown id gets the strip "The licence that supports charities" with purposesource.org (440×56),
+        which speaks of the licence and never of the repository, at `200` so a
         README never shows a broken image. The owner's picture is fetched by the edge from GitHub by
         the record's owner id and embedded in the card, which is drawn without it when GitHub does not
         give it or the owner objected to it. The README cards may carry Purpose Source's mark, only
@@ -1727,7 +1731,7 @@ paths:
 
         **The cards are served only where the deployment's README card switch is on.** Where it is
         off, a card name is read as before the cards existed: as the flat badge
-        of a node id that ends in the card's suffix, which answers `not registered` for an id in the
+        of a node id that ends in the card's suffix, which answers `purposesource.org` for an id in the
         current form and `400 invalid_repo_id` for a legacy one. Nothing should embed a card before
         its deployment serves them: the adoption pull request writes none until then, and the badge
         kits offer none.
